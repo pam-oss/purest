@@ -78,7 +78,7 @@ const cards = await Promise.all(
         place === "center" && index === 0 && "lg:col-start-2",
       ]}>
         <a href={card.href} class:list={["flex h-full w-full flex-col text-center", centerOnPhone && "max-w-[calc(50%-0.5rem)] lg:max-w-none"]}>
-          <span class="relative block aspect-square w-full overflow-hidden bg-[#fafafa] ring-1 ring-inset ring-black/10">
+          <span class="relative block aspect-square w-full overflow-hidden bg-white ring-1 ring-inset ring-black/15">
             {card.image ? (
               <img
                 src={card.image.url}

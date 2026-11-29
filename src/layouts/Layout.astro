@@ -202,10 +202,10 @@ const flavorUpsells = FLAVOR_GROUPS.flatMap((group) => {
     <div id="email-popup" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(0,0,0,0.55);backdrop-filter:blur(2px)">
       <div class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
         <!-- Close -->
-        <button id="popup-close" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700 text-xl w-8 h-8 flex items-center justify-center" aria-label="Close">&times;</button>
+        <button id="popup-close" class="absolute top-4 right-4 text-black/40 hover:text-black text-xl w-8 h-8 flex items-center justify-center" aria-label="Close">&times;</button>
 
         <!-- Hero image strip -->
-        <div class="h-40 bg-stone-100 overflow-hidden">
+        <div class="h-40 bg-white overflow-hidden">
           <img src="/images/lifestyle-all-flavors.jpg" alt="Purest Electrolyte" class="w-full h-full object-cover object-center" />
         </div>
 
@@ -213,8 +213,8 @@ const flavorUpsells = FLAVOR_GROUPS.flatMap((group) => {
         <div class="px-8 py-7">
           <div class="text-center mb-5">
             <div class="inline-block border border-foreground px-3 py-1 text-xs font-medium uppercase tracking-widest mb-3">Limited Time</div>
-            <h2 class="font-serif text-2xl text-stone-900 leading-snug">Get 10% off your<br/>first order</h2>
-            <p class="text-stone-500 text-sm mt-2">Real Fruit. Real Salt. Real Hydration.<br/>Join thousands of athletes who already switched.</p>
+            <h2 class="font-serif text-2xl text-black leading-snug">Get 10% off your<br/>first order</h2>
+            <p class="text-black/60 text-sm mt-2">Real organic fruit. French grey sea salt.<br/>Join thousands of athletes who already switched.</p>
           </div>
 
           <form id="popup-form" class="space-y-3">
@@ -223,12 +223,12 @@ const flavorUpsells = FLAVOR_GROUPS.flatMap((group) => {
               id="popup-email"
               placeholder="Your email address"
               required
-              class="w-full border border-stone-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400"
+              class="w-full border border-black/20 bg-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
             />
             <button
               type="submit"
               id="popup-submit"
-              class="w-full bg-stone-900 text-white rounded-lg px-4 py-3 text-sm font-semibold hover:bg-stone-700 transition-colors"
+              class="w-full border border-black bg-white text-black rounded-lg px-4 py-3 text-sm font-semibold hover:bg-black hover:text-white transition-colors"
             >
               Claim my 10% off
             </button>
@@ -237,14 +237,14 @@ const flavorUpsells = FLAVOR_GROUPS.flatMap((group) => {
           <!-- Success state (hidden initially) -->
           <div id="popup-success" class="hidden text-center py-2">
             <div class="text-3xl mb-2">📬</div>
-            <div class="font-serif font-semibold text-stone-900 text-lg">Check your inbox!</div>
-            <div class="text-stone-500 text-sm mt-2 leading-relaxed">Your 10% off code is on its way.<br/>Click the link in your email to confirm<br/>and grab your discount.</div>
-            <button id="popup-shop" class="mt-5 w-full bg-stone-900 text-white rounded-lg px-4 py-3 text-sm font-semibold hover:bg-stone-700 transition-colors">
+            <div class="font-serif font-semibold text-black text-lg">Check your inbox!</div>
+            <div class="text-black/60 text-sm mt-2 leading-relaxed">Your 10% off code is on its way.<br/>Click the link in your email to confirm<br/>and grab your discount.</div>
+            <button id="popup-shop" class="mt-5 w-full border border-black bg-white text-black rounded-lg px-4 py-3 text-sm font-semibold hover:bg-black hover:text-white transition-colors">
               Got it &rarr;
             </button>
           </div>
 
-          <p class="text-center text-xs text-stone-400 mt-4">No spam. Unsubscribe anytime.</p>
+          <p class="text-center text-xs text-black/40 mt-4">No spam. Unsubscribe anytime.</p>
         </div>
       </div>
     </div>

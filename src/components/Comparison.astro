@@ -14,19 +14,19 @@
 
   <div class="mx-auto max-w-2xl overflow-hidden rounded-sm border border-black/15">
     <!-- Header -->
-    <div class="grid grid-cols-3 bg-foreground text-background">
+    <div class="grid grid-cols-3 border-b border-black/15 bg-white">
       <div class="p-4 text-sm font-medium"></div>
       <div class="p-4 text-center text-sm font-medium">Purest</div>
-      <div class="p-4 text-center text-sm font-medium text-background/60">Typical Brands</div>
+      <div class="p-4 text-center text-sm font-medium text-foreground/50">Typical brands</div>
     </div>
 
     <!-- Rows -->
     {[
-      ["Real fruit ingredients", true, false],
+      ["Real organic fruit", true, false],
       ["No artificial flavors", true, false],
       ["No synthetic dyes", true, false],
       ["Full mineral spectrum", true, false],
-      ["No mystery 'natural flavors'", true, false],
+      ['No "natural flavors"', true, false],
     ].map(([label, purest, them]) => (
       <div class="grid grid-cols-3 border-t border-black/15 bg-white">
         <div class="p-4 text-sm text-foreground/80">{label}</div>
