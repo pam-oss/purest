@@ -1,11 +1,11 @@
 {
   "brand": {
     "name": "Purest Electrolyte",
-    "tagline": "Real fruit. Real salt. Real hydration."
+    "tagline": "Real fruit, real salt, real hydration."
   },
   "hero": {
     "headline": "Your new <em>hydration ritual</em>",
-    "subheadline": "Real Fruit. Real Salt. Real Hydration.",
+    "subheadline": "Real fruit, real salt, real hydration.",
     "cta": "Shop now",
     "ctaHref": "/products",
     "image": "/images/hero-all-flavors.webp",
