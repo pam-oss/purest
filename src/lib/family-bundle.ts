@@ -31,11 +31,35 @@ export function isQualifyingJar(item: Pick<CartItem, "productId" | "sellingPlanI
   return PRODUCT_IDS.has(productKey(item.productId));
 }
 
-export function familyBundleOffer(items: CartItem[]): { amount: number; jarCount: number } | null {
-  const jars = items.filter(isQualifyingJar);
-  const jarCount = jars.reduce((sum, item) => sum + item.quantity, 0);
-  if (jarCount < FAMILY_BUNDLE_MIN_JARS) return null;
-  const jarSubtotal = jars.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const amount = Math.round(jarSubtotal * (FAMILY_BUNDLE_PERCENT / 100) * 100) / 100;
-  return { amount, jarCount };
+function money(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+/** The free jar is the least expensive one in that bundle. Ties use the last of those jars. */
+export function freeBundleLine(lines: CartItem[]): CartItem | null {
+  if (!lines.length) return null;
+  return lines.reduce((cheapest, line) => {
+    if (line.price < cheapest.price) return line;
+    if (line.price === cheapest.price && (line.bundleSlot ?? 0) > (cheapest.bundleSlot ?? 0)) return line;
+    return cheapest;
+  });
+}
+
+/** What the shopper sees: bundle price is four jars, and jars outside the bundle stay full price. */
+export function visibleCartTotal(items: CartItem[]): number {
+  const seen = new Set<string>();
+  let total = 0;
+  for (const item of items) {
+    if (!item.bundleId) {
+      total += item.price * item.quantity;
+      continue;
+    }
+    if (seen.has(item.bundleId)) continue;
+    seen.add(item.bundleId);
+    const lines = items.filter((entry) => entry.bundleId === item.bundleId);
+    const free = freeBundleLine(lines);
+    const full = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+    total += full - (free ? free.price * free.quantity : 0);
+  }
+  return money(total);
 }

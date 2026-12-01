@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { Minus, Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,7 +11,6 @@ import {
 import {
   $cart,
   $cartOpen,
-  $cartSubtotal,
   addToCart,
   closeCart,
   removeBundle,
@@ -23,8 +22,8 @@ import {
 } from "@/lib/cart-store";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import { displayProductTitle } from "@/lib/product-title";
-import { familyBundleOffer } from "@/lib/family-bundle";
-import { createCheckout, readAutomaticDiscount } from "@/lib/shopify";
+import { freeBundleLine, visibleCartTotal } from "@/lib/family-bundle";
+import { createCheckout } from "@/lib/shopify";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { subscribeDetail } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
@@ -47,40 +46,11 @@ export interface CartUpsell {
 export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
   const items = useStore($cart);
   const open = useStore($cartOpen);
-  const subtotal = useStore($cartSubtotal);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const currency = items[0]?.currencyCode ?? "USD";
-  const bundle = familyBundleOffer(items);
-  const cartSignature = items.map((item) => `${item.variantId}:${item.quantity}:${item.sellingPlanId ?? ""}`).join("|");
-  const [liveDiscount, setLiveDiscount] = useState<{ signature: string; amount: number } | null>(null);
-  const discountAmount = bundle
-    ? liveDiscount?.signature === cartSignature
-      ? liveDiscount.amount
-      : bundle.amount
-    : null;
-
-  useEffect(() => {
-    if (!bundle) return;
-    let cancel = false;
-    void readAutomaticDiscount(
-      items.map((item) => ({
-        variantId: item.variantId,
-        quantity: item.quantity,
-        sellingPlanId: item.sellingPlanId,
-      })),
-    ).then((result) => {
-      if (!cancel && result && result.amount > 0) {
-        setLiveDiscount({ signature: cartSignature, amount: result.amount });
-      }
-    });
-    return () => {
-      cancel = true;
-    };
-    // The signature is the cart contents. `items` is read from that same snapshot.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartSignature, bundle?.jarCount]);
+  const due = visibleCartTotal(items);
 
   const inCart = new Set(items.flatMap((item) => [item.productId, item.title]));
   const offers = items.some((item) => item.bundleId)
@@ -107,6 +77,12 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
                 { key: "_bundle_id", value: item.bundleId },
                 { key: "_bundle_slot", value: String(item.bundleSlot ?? "") },
                 { key: "_bundle_size", value: item.bundleServings === 20 ? "large" : "original" },
+                {
+                  key: "_bundle_free",
+                  value: freeBundleLine(items.filter((entry) => entry.bundleId === item.bundleId))?.lineId === item.lineId
+                    ? "true"
+                    : "false",
+                },
               ]
             : undefined,
         })),
@@ -123,7 +99,7 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
             item_price: Math.round(item.price * 100) / 100,
           })),
           currency,
-          value: Math.round(subtotal * 100) / 100,
+          value: due,
           num_items: numItems,
         }),
         new Promise((resolve) => setTimeout(resolve, 1200)),
@@ -203,7 +179,7 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-black">Subtotal</span>
                 <span className="font-medium tabular-nums text-black">
-                  {formatPrice(discountAmount !== null ? Math.round((subtotal - discountAmount) * 100) / 100 : subtotal, currency)}
+                  {formatPrice(due, currency)}
                 </span>
               </div>
               {checkoutError && (
@@ -257,9 +233,16 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
   const first = lines[0];
   if (!first?.bundleId) return null;
   const quantity = first.quantity;
+  const free = freeBundleLine(lines);
   const full = money(lines.reduce((sum, line) => sum + line.price * line.quantity, 0));
-  const sale = money(full * 0.8);
+  const sale = money(full - (free ? free.price * free.quantity : 0));
   const sizeName = first.bundleServings === 20 ? "Large jar" : "Original jar";
+  const paid = new Map<string, number>();
+  for (const line of lines) {
+    if (free && line.lineId === free.lineId) continue;
+    const name = displayProductTitle(line.title);
+    paid.set(name, (paid.get(name) ?? 0) + 1);
+  }
   return (
     <li className="flex gap-4 py-4">
       {first.imageUrl && (
@@ -282,13 +265,18 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
           <span>{formatPrice(sale, first.currencyCode)}</span>
         </div>
         <ul className="mt-2 space-y-0.5 text-xs leading-snug text-black">
-          {[...lines.reduce((groups, line) => {
-            const name = displayProductTitle(line.title);
-            groups.set(name, (groups.get(name) ?? 0) + line.quantity);
-            return groups;
-          }, new Map<string, number>())].map(([name, count]) => (
-            <li key={name}>{name} x{count / (first.quantity || 1)}</li>
+          {[...paid].map(([name, count]) => (
+            <li key={name}>{name} x{count}</li>
           ))}
+          {free && (
+            <li className="flex items-baseline justify-between gap-2">
+              <span>FREE {displayProductTitle(free.title)}</span>
+              <span className="shrink-0 tabular-nums">
+                <span className="mr-1 line-through">{formatPrice(free.price, free.currencyCode)}</span>
+                <span>$0.00</span>
+              </span>
+            </li>
+          )}
           <li>{sizeName}</li>
           <li>One time purchase</li>
         </ul>

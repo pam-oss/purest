@@ -288,7 +288,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           )}
           {purchaseType === "bundle" && (
             <div className="mb-3 text-center text-sm text-black">
-              <p>Pick any 5 jars. 5th jar free.</p>
+              <p>Buy 4, get the 5th free.</p>
               <p className="mt-1 tabular-nums" data-bundle-count={bundleCount}>{bundleCount} of 5 jars</p>
             </div>
           )}
@@ -359,7 +359,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           <div className="overflow-hidden rounded-xl border border-black bg-white" data-bundle-price>
             <div className="flex w-full items-center gap-3 px-4 py-3">
               <RadioMark selected />
-              <span className="flex-1 text-sm font-medium text-black">One time purchase</span>
+              <span className="flex-1 text-sm font-medium text-black">Buy 4, get the 5th free</span>
               <span className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-black">
                 <span className="mr-1.5 line-through">{formatPrice(bundleFull, currency)}</span>
                 <span>{formatPrice(bundleSale, currency)}</span>
