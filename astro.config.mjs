@@ -8,6 +8,12 @@ import vercel from "@astrojs/vercel";
 export default defineConfig({
   output: "static",
   adapter: vercel(),
+  redirects: {
+    "/science/the-synergy-of-nature-how-glucose-from-freeze-dried-fruit-enhances-mineral-absorption": {
+      status: 301,
+      destination: "/science/water-follows-sugar-and-salt",
+    },
+  },
   integrations: [
     react(),
     // applyBaseStyles:false means we control Tailwind imports in src/styles/global.css.

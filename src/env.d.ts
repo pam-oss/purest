@@ -32,6 +32,11 @@ interface ImportMetaEnv {
   readonly KLAVIYO_PRIVATE_KEY?: string;
 }
 
+declare module "*.md?raw" {
+  const content: string;
+  export default content;
+}
+
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

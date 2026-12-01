@@ -1,0 +1,105 @@
+---
+import articleSource from "@/data/science/water-follows-sugar-and-salt.md?raw";
+import Layout from "@/layouts/Layout.astro";
+import { FLAVOR_GROUPS } from "@/lib/flavors";
+import { brandPageTitle } from "@/lib/page-title";
+import { applyLargeJarPrice, renderScienceBody } from "@/lib/science-markdown";
+import {
+  WATER_FOLLOWS_DESCRIPTION,
+  WATER_FOLLOWS_HANDLE,
+  WATER_FOLLOWS_IMAGE,
+  WATER_FOLLOWS_PUBLISHED_AT,
+  WATER_FOLLOWS_TITLE,
+  formatScienceDate,
+} from "@/lib/science-overrides";
+import { getProducts } from "@/lib/shopify";
+import { formatPrice } from "@/lib/utils";
+
+const products = await getProducts();
+const largeJarPrices = new Set<string>();
+for (const group of FLAVOR_GROUPS) {
+  const product = products.find((item) => item.handle === group.handles[20]);
+  const variant = product?.variants.find((item) => item.availableForSale) ?? product?.variants[0];
+  if (!variant) continue;
+  largeJarPrices.add(formatPrice(variant.price.amount, variant.price.currencyCode));
+}
+if (largeJarPrices.size > 1) {
+  throw new Error(`Large jar prices differ across flavors: ${[...largeJarPrices].join(", ")}`);
+}
+const catalogPrice = [...largeJarPrices][0] ?? null;
+
+const source = applyLargeJarPrice(articleSource, catalogPrice);
+const prose = source
+  .replace(/\[[^\]]+\]\([^)]+\)/g, " ")
+  .replace(/^#{1,6}\s+/gm, "")
+  .replace(/^[-*]\s+/gm, "")
+  .replace(/^\d+\.\s+/gm, "");
+if (/[\u2010\u2011\u2012\u2013\u2014\u2212]/.test(prose) || / - /.test(prose)) {
+  throw new Error("Science article copy uses a dash as a sentence separator");
+}
+const bodyHtml = renderScienceBody(source);
+const publishedLabel = formatScienceDate(WATER_FOLLOWS_PUBLISHED_AT);
+const canonical = `https://www.purestelectrolyte.com/science/${WATER_FOLLOWS_HANDLE}`;
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: WATER_FOLLOWS_TITLE,
+  description: WATER_FOLLOWS_DESCRIPTION,
+  mainEntityOfPage: canonical,
+  datePublished: WATER_FOLLOWS_PUBLISHED_AT,
+  dateModified: WATER_FOLLOWS_PUBLISHED_AT,
+  author: { "@type": "Organization", name: "Purest Electrolyte", url: "https://www.purestelectrolyte.com/about" },
+  publisher: { "@type": "Organization", name: "Purest Electrolyte", url: "https://www.purestelectrolyte.com" },
+  image: [WATER_FOLLOWS_IMAGE.url],
+};
+---
+
+<Layout
+  title={brandPageTitle(WATER_FOLLOWS_TITLE)}
+  description={WATER_FOLLOWS_DESCRIPTION}
+  canonical={canonical}
+  type="article"
+  publishedTime={WATER_FOLLOWS_PUBLISHED_AT}
+  modifiedTime={WATER_FOLLOWS_PUBLISHED_AT}
+  image={WATER_FOLLOWS_IMAGE.url}
+>
+  <Fragment slot="head">
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema).replace(/</g, "\\u003c")} />
+  </Fragment>
+  <article class="bg-white">
+    <section class="container max-w-3xl bg-white py-16 md:py-20">
+      <a href="/science" class="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground">← The Science</a>
+      <div class="mb-8 aspect-video overflow-hidden rounded-xl bg-white">
+        <img
+          src={WATER_FOLLOWS_IMAGE.url}
+          alt={WATER_FOLLOWS_IMAGE.altText}
+          class="h-full w-full object-cover"
+        />
+      </div>
+      <p class="text-xs text-muted-foreground">
+        <time datetime={WATER_FOLLOWS_PUBLISHED_AT}>{publishedLabel}</time>
+      </p>
+      <h1 class="mt-3 font-serif text-3xl tracking-tight text-foreground md:text-4xl">{WATER_FOLLOWS_TITLE}</h1>
+      <div class="science-copy mt-8 space-y-6 text-base leading-relaxed text-foreground" set:html={bodyHtml} />
+      <div class="mt-16 border-t border-foreground/15 pt-8">
+        <p class="mb-4 text-sm leading-relaxed">
+          <a href="/science/sea-salt-heavy-metal-test-results" class="text-foreground underline underline-offset-4">See our French sea salt sourcing and heavy metal test results</a>
+        </p>
+        <a href="/science" class="text-sm text-muted-foreground hover:text-foreground">← Back to The Science</a>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .science-copy :global(a),
+  .science-copy :global(a:visited),
+  .science-copy :global(a:hover) {
+    color: #171717;
+  }
+  .science-copy :global(h2),
+  .science-copy :global(strong) {
+    color: #171717;
+  }
+</style>
