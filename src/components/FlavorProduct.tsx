@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart-store";
@@ -20,10 +20,12 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const [ingredientsOpen, setIngredientsOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const initialPlans = plansFor(initial);
-  const [purchaseType, setPurchaseType] = useState<"one-time" | "subscribe">(
+  const [purchaseType, setPurchaseType] = useState<"one-time" | "subscribe" | "bundle">(
     initialPlans.length > 0 ? "subscribe" : "one-time",
   );
   const [planId, setPlanId] = useState(initialPlans[0]?.id ?? "");
+  const purchaseTypeRef = useRef(purchaseType);
+  purchaseTypeRef.current = purchaseType;
 
   const selected = sizes.find((size) => size.servings === servings) ?? sizes[0];
 
@@ -41,9 +43,10 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   useEffect(() => {
     if (!selected) return;
     const nextPlans = plansFor(selected);
-    setPurchaseType(nextPlans.length > 0 ? "subscribe" : "one-time");
+    const keepBundle = purchaseTypeRef.current === "bundle";
+    setPurchaseType(keepBundle ? "bundle" : nextPlans.length > 0 ? "subscribe" : "one-time");
     setPlanId(nextPlans[0]?.id ?? "");
-    setQuantity(1);
+    setQuantity(keepBundle ? 5 : 1);
   }, [selected?.product.id]);
 
   useEffect(() => {
@@ -227,11 +230,41 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           })}
         </ul>
 
+        <div className={`bg-white ${purchaseType === "bundle" ? "border-2 border-black" : "border border-black"}`}>
+          <button
+            type="button"
+            aria-pressed={purchaseType === "bundle"}
+            onClick={() => {
+              setPurchaseType("bundle");
+              setQuantity(5);
+            }}
+            className="flex w-full items-start gap-3 bg-white px-4 py-3 text-left"
+          >
+            <span className="mt-0.5">
+              <RadioMark selected={purchaseType === "bundle"} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-sm font-medium text-black">Family Bundle. Buy 4 jars, get the 5th free.</span>
+                <span className="inline-flex shrink-0 items-center border border-black bg-white px-1.5 py-0.5 text-[11px] font-medium tracking-wide text-black">
+                  Best Deal
+                </span>
+              </span>
+              <span className="mt-1 block text-xs leading-relaxed text-black">
+                Mix any flavors. Lowest priced jar is free at checkout.
+              </span>
+            </span>
+          </button>
+        </div>
+
         {hasSubscription && (
           <div className="overflow-hidden rounded-xl border border-neutral-300 bg-white">
             <button
               type="button"
-              onClick={() => setPurchaseType("one-time")}
+              onClick={() => {
+                setPurchaseType("one-time");
+                if (purchaseType === "bundle") setQuantity(1);
+              }}
               className={`flex w-full items-center gap-3 border-b border-neutral-300 bg-white px-4 py-3 text-left ${
                 purchaseType === "one-time" ? "bg-neutral-100" : "hover:bg-neutral-100"
               }`}
@@ -242,7 +275,10 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             </button>
             <button
               type="button"
-              onClick={() => setPurchaseType("subscribe")}
+              onClick={() => {
+                setPurchaseType("subscribe");
+                if (purchaseType === "bundle") setQuantity(1);
+              }}
               className={`flex w-full items-center gap-3 bg-white px-4 py-3 text-left ${
                 purchaseType === "subscribe" ? "bg-neutral-100" : "hover:bg-neutral-100"
               }`}
