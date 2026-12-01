@@ -283,7 +283,7 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
             </li>
           )}
           <li>{sizeName}</li>
-          <li>One time purchase</li>
+          {!first.sellingPlanId && <li>One time purchase</li>}
         </ul>
         <div className="mt-3">
           <QuantityStepper value={quantity} onChange={(next) => updateBundleQuantity(first.bundleId!, next)} />
