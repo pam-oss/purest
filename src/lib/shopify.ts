@@ -10,6 +10,7 @@
 
 import mockProducts from "@/data/products.json";
 import { applyProductClaims, rewriteApprovedClaims } from "@/lib/claims";
+import { editedLabelUrl } from "@/lib/edited-labels";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
 
@@ -398,7 +399,7 @@ export async function getProduct(handle: string): Promise<Product & { images: Pr
     console.warn('[shopify] getProduct partial errors:', errors.map(e => e.message).join('; '));
   }
   const p = data.product;
-  const images = p.images.edges.map((e: any) => e.node);
+  const images = p.images.edges.map((e: any) => ({ ...e.node, url: editedLabelUrl(e.node.url) }));
   const copy = applyProductClaims(p.handle, p.description, p.descriptionHtml ?? "");
   return applyCurrentPrice(withDisplayTitle({
     id: p.id, title: p.title, description: copy.description, descriptionHtml: copy.descriptionHtml, handle: p.handle,
