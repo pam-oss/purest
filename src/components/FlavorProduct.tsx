@@ -189,13 +189,13 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
 
         <div>
           <h1 className="font-serif text-3xl tracking-tight md:text-4xl">{heading}</h1>
-          <p className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">Flavor</p>
+          <p className="mt-4 text-xs uppercase tracking-widest text-black">Flavor</p>
           <p className="mt-1 font-serif text-4xl italic leading-none tracking-tight md:text-5xl">{flavorName}</p>
         </div>
 
         {(shortCopy || moreCopy) && (
           <div>
-            <p className={`text-base leading-relaxed text-foreground/75 ${expanded ? "" : "line-clamp-2"}`}>
+            <p className={`text-base leading-relaxed text-black ${expanded ? "" : "line-clamp-2"}`}>
               {expanded && moreCopy ? `${shortCopy} ${moreCopy}` : shortCopy}
             </p>
             {moreCopy && (
@@ -318,6 +318,12 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                           ) : (
                             <span className="block h-full w-full" />
                           )}
+                          {free && (
+                            <span className="absolute left-0.5 top-0.5 flex items-center gap-0.5 bg-white px-0.5 text-[8px] font-medium leading-none text-black">
+                              <Gift className="h-3 w-3" aria-hidden="true" />
+                              FREE
+                            </span>
+                          )}
                           <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center bg-white text-black">
                             <X className="h-3 w-3" />
                           </span>
@@ -382,7 +388,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                         <span className="block h-full w-full" />
                       )}
                     </span>
-                    <span className="mt-2 block text-xs leading-tight text-black sm:text-sm">{tile.name}</span>
+                    <span className="mt-2 flex h-8 items-center justify-center text-center text-xs leading-4 text-black sm:text-sm">{tile.name}</span>
                   </a>
                 </li>
               );
@@ -391,7 +397,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
         </div>
 
         {purchaseType === "bundle" ? (
-          <div className="overflow-hidden rounded-xl border border-neutral-300 bg-neutral-100" data-bundle-price>
+          <div className="overflow-hidden rounded-xl border border-black bg-white" data-bundle-price>
             <div className="flex w-full items-center gap-3 px-4 py-3">
               <RadioMark selected />
               <span className="flex-1 text-sm font-medium text-black">One time purchase</span>
@@ -402,7 +408,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             </div>
           </div>
         ) : (
-        <div className="overflow-hidden rounded-xl border border-neutral-300 bg-white">
+        <div className="overflow-hidden rounded-xl border border-black bg-white">
             <button
               type="button"
               onClick={() => {
@@ -410,9 +416,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                 if (purchaseType === "bundle") setQuantity(1);
               }}
               className={`flex w-full items-center gap-3 bg-white px-4 py-3 text-left ${
-                hasSubscription && purchaseType !== "bundle" ? "border-b border-neutral-300" : ""
-              } ${
-                purchaseType !== "subscribe" ? "bg-neutral-100" : "hover:bg-neutral-100"
+                hasSubscription && purchaseType !== "bundle" ? "border-b border-black" : ""
               }`}
             >
               <RadioMark selected={purchaseType !== "subscribe"} />
@@ -430,9 +434,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             <button
               type="button"
               onClick={() => setPurchaseType("subscribe")}
-              className={`flex w-full items-start gap-3 bg-white px-4 py-3 text-left ${
-                purchaseType === "subscribe" ? "bg-neutral-100" : "hover:bg-neutral-100"
-              }`}
+              className="flex w-full items-start gap-3 bg-white px-4 py-3 text-left"
             >
               <span className="mt-0.5">
                 <RadioMark selected={purchaseType === "subscribe"} />
@@ -602,7 +604,7 @@ function DoseStat({
         <span className="font-serif text-3xl leading-none">{value}</span>
         <span className="ml-1 text-xs">{unit}</span>
       </p>
-      <p className="mt-1 min-h-8 whitespace-pre-line text-xs leading-tight text-muted-foreground">{label}</p>
+      <p className="mt-1 min-h-8 whitespace-pre-line text-xs leading-tight text-black">{label}</p>
     </li>
   );
 }

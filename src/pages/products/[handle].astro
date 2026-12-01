@@ -252,7 +252,7 @@ const productSchema = flavorView
 <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />
   {flavorView ? (
     <section class="container py-8 md:py-12">
-      <a href="/products" class="mb-6 inline-block text-sm text-muted-foreground hover:text-foreground">
+      <a href="/products" class="mb-6 inline-block text-sm text-black">
         ← All flavors
       </a>
       <FlavorProduct client:load model={flavorView} />
@@ -497,13 +497,13 @@ const productSchema = flavorView
             {copy.story && (
               <div>
                 <h2 class="font-serif text-2xl mb-3">The flavor</h2>
-                <p class="text-foreground/70 leading-relaxed">{withoutDashes(copy.story)}</p>
+                <p class="text-black leading-relaxed">{withoutDashes(copy.story)}</p>
               </div>
             )}
             {copy.flavorNote && (
               <div class="border-l-4 border-black pl-4">
-                <p class="text-sm font-medium text-foreground/50 uppercase tracking-wider mb-1">Taste notes</p>
-                <p class="text-foreground/80 italic">{withoutDashes(copy.flavorNote)}</p>
+                <p class="text-sm font-medium text-black uppercase tracking-wider mb-1">Taste notes</p>
+                <p class="text-black italic">{withoutDashes(copy.flavorNote)}</p>
               </div>
             )}
             {flavorView ? (
@@ -522,8 +522,8 @@ const productSchema = flavorView
               <h3 class="font-serif text-xl mb-4">Best for</h3>
               <ul class="space-y-2">
                 {copy.bestFor.map((item: string) => (
-                  <li class="flex items-center gap-2 text-foreground/70 text-sm">
-                    <span class="text-neutral-400">→</span> {withoutDashes(item)}
+                  <li class="flex items-center gap-2 text-black text-sm">
+                    <span class="text-black">→</span> {withoutDashes(item)}
                   </li>
                 ))}
               </ul>
@@ -555,9 +555,9 @@ const productSchema = flavorView
         <div class="faq-item py-4 cursor-pointer" data-index={String(i)}>
           <button class="w-full text-left flex justify-between items-center gap-4 font-medium">
             <span>{withoutDashes(item.q)}</span>
-            <span class="faq-icon flex-shrink-0 text-foreground/40 transition-transform">+</span>
+            <span class="faq-icon flex-shrink-0 text-black transition-transform">+</span>
           </button>
-          <div class="faq-answer hidden mt-3 text-sm text-foreground/65 leading-relaxed pr-8">{withoutDashes(item.a)}</div>
+          <div class="faq-answer hidden mt-3 text-sm text-black leading-relaxed pr-8">{withoutDashes(item.a)}</div>
         </div>
       ))}
     </div>
