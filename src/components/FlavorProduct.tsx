@@ -333,35 +333,39 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
         <p className="text-center font-sans text-[15px] font-light italic tracking-[0.08em] text-black">
           Free shipping over $45
         </p>
-
-        <div>
-          <h2 className="font-serif text-lg tracking-tight">Dose it your way</h2>
-          <ul className="mt-3 grid grid-cols-3 divide-x divide-black/15">
-            <DoseStat
-              icon={<ScoopMark className="h-11 w-auto" />}
-              value="1"
-              unit="scoop"
-              label="Light day"
-            />
-            <DoseStat
-              icon={<TwoScoops />}
-              value="2"
-              unit="scoops"
-              label={"Hard\ntraining day"}
-            />
-            <DoseStat
-              icon={<CheckIcon className="h-9 w-9" />}
-              value="0"
-              unit="waste"
-              label="Wasted product"
-            />
-          </ul>
-        </div>
       </div>
 
       {ingredientsOpen && (
         <IngredientsDialog size={selected} flavorName={flavorName} onClose={() => setIngredientsOpen(false)} />
       )}
+    </div>
+  );
+}
+
+export function DoseItYourWay() {
+  return (
+    <div>
+      <h2 className="font-serif text-lg tracking-tight text-black">Dose it your way</h2>
+      <ul className="mt-3 grid grid-cols-3 divide-x divide-black/15">
+        <DoseStat
+          icon={<ScoopMark className="h-11 w-auto" />}
+          value="1"
+          unit="scoop"
+          label="Light day"
+        />
+        <DoseStat
+          icon={<TwoScoops />}
+          value="2"
+          unit="scoops"
+          label={"Hard\ntraining day"}
+        />
+        <DoseStat
+          icon={<CheckIcon className="h-9 w-9" />}
+          value="0"
+          unit="waste"
+          label="Wasted product"
+        />
+      </ul>
     </div>
   );
 }
