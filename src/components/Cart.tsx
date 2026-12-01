@@ -233,7 +233,8 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
   const first = lines[0];
   if (!first?.bundleId) return null;
   const quantity = first.quantity;
-  const free = freeBundleLine(lines);
+  const subscribed = lines.some((line) => line.sellingPlanId);
+  const free = subscribed ? null : freeBundleLine(lines);
   const full = money(lines.reduce((sum, line) => sum + line.price * line.quantity, 0));
   const sale = bundlePaidTotal(lines);
   const sizeName = first.bundleServings === 20 ? "Large jar" : "Original jar";
