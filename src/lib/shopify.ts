@@ -251,17 +251,30 @@ export async function getProducts(): Promise<Product[]> {
  * In mock mode (no Shopify creds), redirects to /thank-you instead.
  */
 export async function createCheckout(
-  lines: { variantId: string; quantity: number; sellingPlanId?: string }[],
+  lines: {
+    variantId: string;
+    quantity: number;
+    sellingPlanId?: string;
+    attributes?: { key: string; value: string }[];
+  }[],
 ): Promise<string> {
   if (!hasShopify) {
     return "/thank-you";
   }
   const cartLines = lines
-    .map((l) => {
-      const base = `merchandiseId: "${l.variantId}", quantity: ${l.quantity}`;
-      return l.sellingPlanId
-        ? `{ ${base}, sellingPlanId: "${l.sellingPlanId}" }`
-        : `{ ${base} }`;
+    .map((line) => {
+      const parts = [
+        `merchandiseId: ${JSON.stringify(line.variantId)}`,
+        `quantity: ${line.quantity}`,
+      ];
+      if (line.sellingPlanId) parts.push(`sellingPlanId: ${JSON.stringify(line.sellingPlanId)}`);
+      if (line.attributes?.length) {
+        const attributes = line.attributes
+          .map((attribute) => `{ key: ${JSON.stringify(attribute.key)}, value: ${JSON.stringify(attribute.value)} }`)
+          .join(", ");
+        parts.push(`attributes: [${attributes}]`);
+      }
+      return `{ ${parts.join(", ")} }`;
     })
     .join(", ");
   const query = `mutation {

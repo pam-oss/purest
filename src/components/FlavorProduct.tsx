@@ -128,32 +128,30 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   function handleAdd() {
     if (purchaseType === "bundle") {
       if (bundleSlots.some((handle) => !handle)) return;
-      const counts = new Map<string, number>();
-      for (const handle of bundleSlots) {
-        if (!handle) continue;
-        counts.set(handle, (counts.get(handle) ?? 0) + 1);
-      }
-      const chosen = [...counts.keys()].flatMap((handle) => {
-        const tile = tiles.find((item) => item.handle10 === handle);
-        return tile ? [tile] : [];
+      const picked = bundleSlots.flatMap((handle, index) => {
+        const tile = handle ? tiles.find((item) => item.handle10 === handle) : undefined;
+        const jar = tile ? bundleJar(tile) : null;
+        return tile && jar ? [{ tile, jar, slot: index + 1 }] : [];
       });
-      if (chosen.some((tile) => !bundleJar(tile)?.available)) return;
-      for (const tile of chosen) {
-        const jar = bundleJar(tile);
-        const count = counts.get(tile.handle10) ?? 0;
-        if (!jar || count < 1) continue;
+      if (picked.length !== 5 || picked.some((entry) => !entry.jar.available)) return;
+      const bundleId = `bundle-${Date.now().toString(36)}`;
+      for (const entry of picked) {
         addToCart(
           {
-            variantId: jar.variantId,
-            productId: jar.productId,
-            title: tile.name,
+            lineId: `${bundleId}:${entry.slot}`,
+            bundleId,
+            bundleSlot: entry.slot,
+            bundleServings,
+            variantId: entry.jar.variantId,
+            productId: entry.jar.productId,
+            title: entry.tile.name,
             variantTitle: bundleServings === 20 ? "20 Serving Jar" : "10 Serving Jar",
-            price: jar.price,
-            currencyCode: jar.currencyCode,
-            imageUrl: bundleServings === 20 ? tile.image20 ?? tile.image10 : tile.image10 ?? tile.image20,
-            handle: bundleServings === 20 ? tile.handle20 ?? tile.handle10 : tile.handle10,
+            price: entry.jar.price,
+            currencyCode: entry.jar.currencyCode,
+            imageUrl: bundleServings === 20 ? entry.tile.image20 ?? entry.tile.image10 : entry.tile.image10 ?? entry.tile.image20,
+            handle: bundleServings === 20 ? entry.tile.handle20 ?? entry.tile.handle10 : entry.tile.handle10,
           },
-          count,
+          1,
         );
       }
       return;
@@ -324,7 +322,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                             <X className="h-3 w-3" />
                           </span>
                         </button>
-                        <span className="mt-1 block h-8 text-[10px] leading-4 text-black sm:text-xs">{tile.name}</span>
+                        <span className="mt-1 flex h-8 items-center justify-center text-center text-[10px] leading-4 text-black">{tile.name}</span>
                       </>
                     ) : (
                       <div className="flex aspect-square w-full flex-col items-center justify-center border border-dashed border-black bg-white px-0.5 text-black">
@@ -338,7 +336,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             </div>
           )}
           <ul
-            className={`grid gap-1.5 sm:gap-2 ${purchaseType === "bundle" ? "grid-cols-5 items-stretch" : "grid-cols-3 items-start sm:grid-cols-5 sm:gap-3"}`}
+            className={`grid gap-1.5 sm:gap-2 ${purchaseType === "bundle" ? "grid-cols-3 items-stretch sm:grid-cols-5" : "grid-cols-3 items-start sm:grid-cols-5 sm:gap-3"}`}
             data-bundle-picker={purchaseType === "bundle" ? "true" : "false"}
             data-bundle-count={purchaseType === "bundle" ? bundleCount : undefined}
             data-bundle-size={purchaseType === "bundle" ? bundleServings : undefined}
@@ -363,7 +361,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                           <span className="block h-full w-full" />
                         )}
                       </span>
-                      <span className="mt-1 flex h-8 w-full items-start justify-center text-center text-[10px] leading-4 text-black sm:text-xs">{tile.name}</span>
+                      <span className="mt-1 flex h-8 w-full items-center justify-center text-center text-[11px] leading-4 text-black sm:text-xs">{tile.name}</span>
                     </button>
                   </li>
                 );
@@ -501,7 +499,12 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           )}
           <Button
             size="lg"
-            className="h-14 flex-1 rounded-full text-base"
+            className={
+              purchaseType === "bundle"
+                ? "h-14 flex-1 rounded-full bg-black text-base text-white hover:bg-black disabled:bg-black disabled:text-white disabled:opacity-40"
+                : "h-14 flex-1 rounded-full text-base"
+            }
+            style={purchaseType === "bundle" ? { backgroundColor: "#000000", color: "#ffffff" } : undefined}
             disabled={purchaseType === "bundle" ? bundleCount !== 5 : soldOut}
             onClick={handleAdd}
           >

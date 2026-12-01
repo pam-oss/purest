@@ -14,9 +14,12 @@ import {
   $cartSubtotal,
   addToCart,
   closeCart,
+  removeBundle,
   removeFromCart,
+  updateBundleQuantity,
   updateQuantity,
   updateSellingPlan,
+  type CartItem,
 } from "@/lib/cart-store";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import { displayProductTitle } from "@/lib/product-title";
@@ -80,7 +83,7 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
   }, [cartSignature, bundle?.jarCount]);
 
   const inCart = new Set(items.flatMap((item) => [item.productId, item.title]));
-  const offers = bundle
+  const offers = items.some((item) => item.bundleId)
     ? []
     : upsells.filter(
     (offer) =>
@@ -99,6 +102,13 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
           variantId: item.variantId,
           quantity: item.quantity,
           sellingPlanId: item.sellingPlanId,
+          attributes: item.bundleId
+            ? [
+                { key: "_bundle_id", value: item.bundleId },
+                { key: "_bundle_slot", value: String(item.bundleSlot ?? "") },
+                { key: "_bundle_size", value: item.bundleServings === 20 ? "large" : "original" },
+              ]
+            : undefined,
         })),
       );
       const numItems = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -142,105 +152,14 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
         ) : (
           <>
             <ul className="divide-y overflow-y-auto px-6">
-              {items.map((item) => (
-                <li key={item.variantId} className="flex gap-4 py-4">
-                  {item.imageUrl && (
-                    <img
-                      src={item.imageUrl}
-                      alt=""
-                      className="h-20 w-20 flex-shrink-0 rounded-md bg-secondary object-cover"
-                    />
-                  )}
-                  <div className="flex flex-1 flex-col">
-                    <div className="flex justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-medium leading-tight">
-                          {displayProductTitle(item.title)}
-                        </div>
-                        {item.variantTitle &&
-                          item.variantTitle !== "Default Title" && (
-                            <div className="text-xs text-muted-foreground">
-                              {item.variantTitle}
-                            </div>
-                          )}
-                      </div>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${displayProductTitle(item.title)}`}
-                        onClick={() => removeFromCart(item.variantId)}
-                        className="text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-
-                    {/* Subscribe & Save frequency dropdown */}
-                    {item.availablePlans && item.availablePlans.length > 0 && (
-                      <div className="mt-2">
-                        <p className="text-xs text-muted-foreground mb-1">Subscribe &amp; Save Frequency</p>
-                        <div className="relative inline-block">
-                          <select
-                            value={item.sellingPlanId ?? ""}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              if (!val) {
-                                updateSellingPlan(item.variantId, null);
-                              } else {
-                                const plan = item.availablePlans!.find((p) => p.id === val);
-                                if (plan) updateSellingPlan(item.variantId, plan);
-                              }
-                            }}
-                            className="appearance-none rounded-md border border-input bg-background pl-3 pr-8 py-1.5 text-sm font-medium cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring"
-                          >
-                            <option value="">One time</option>
-                            {item.availablePlans.map((plan) => (
-                              <option key={plan.id} value={plan.id}>
-                                {plan.name}
-                              </option>
-                            ))}
-                          </select>
-                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">▾</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mt-auto flex items-center justify-between pt-2">
-                      <QuantityStepper
-                        value={item.quantity}
-                        onChange={(q) => updateQuantity(item.variantId, q)}
-                      />
-                      <div className="text-sm font-medium">
-                        {item.sellingPlanId && item.availablePlans ? (() => {
-                          const plan = item.availablePlans.find(p => p.id === item.sellingPlanId);
-                          const disc = plan?.discountPct ?? 0;
-                          const subPrice = item.price * item.quantity * (1 - disc / 100);
-                          return (
-                            <>
-                              <span className="mr-1 line-through text-black">
-                                {formatPrice(item.price * item.quantity, item.currencyCode)}
-                              </span>
-                              <span>
-                                {formatPrice(subPrice, item.currencyCode)}
-                              </span>
-                            </>
-                          );
-                        })() : (
-                          formatPrice(item.price * item.quantity, item.currencyCode)
-                        )}
-                      </div>
-                    </div>
-                    {item.sellingPlanId && item.availablePlans ? (() => {
-                      const plan = item.availablePlans.find((entry) => entry.id === item.sellingPlanId);
-                      const disc = plan?.discountPct ?? 0;
-                      return disc > 0 ? (
-                        <p className="mt-1 text-xs leading-relaxed text-black">{subscribeDetail(disc)}</p>
-                      ) : null;
-                    })() : null}
-                  </div>
-                </li>
-              ))}
+              {cartRows(items).map((row) =>
+                row.type === "bundle" ? (
+                  <BundleRow key={row.id} lines={row.lines} />
+                ) : (
+                  <ItemRow key={row.item.lineId ?? row.item.variantId} item={row.item} />
+                ),
+              )}
             </ul>
-
             {offers.length > 0 && (
               <div className="min-w-0 border-t bg-white px-6 py-4">
                 <p className="text-xs uppercase tracking-widest text-muted-foreground">Complete your order</p>
@@ -281,42 +200,175 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
             )}
 
             <div className="border-t px-6 py-4">
-              {discountAmount !== null && (
-                <div className="mb-2 flex items-center justify-between gap-3 text-sm text-black">
-                  <span>Family Bundle, 20% off</span>
-                  <span className="shrink-0 tabular-nums">−{formatPrice(discountAmount, currency)}</span>
-                </div>
-              )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-black">Subtotal</span>
-                {discountAmount !== null ? (
-                  <span className="font-medium tabular-nums text-black">
-                    <span className="mr-1.5 line-through">{formatPrice(subtotal, currency)}</span>
-                    <span>{formatPrice(Math.round((subtotal - discountAmount) * 100) / 100, currency)}</span>
-                  </span>
-                ) : (
-                  <span className="font-medium">{formatPrice(subtotal, currency)}</span>
-                )}
+                <span className="font-medium tabular-nums text-black">
+                  {formatPrice(discountAmount !== null ? Math.round((subtotal - discountAmount) * 100) / 100 : subtotal, currency)}
+                </span>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Shipping and taxes calculated at checkout.
-              </p>
               {checkoutError && (
                 <p className="mt-2 text-xs text-destructive">{checkoutError}</p>
               )}
               <Button
-                className="mt-4 w-full"
+                className="mt-4 w-full bg-black text-white hover:bg-black"
                 size="lg"
                 disabled={isCheckingOut}
                 onClick={handleCheckout}
               >
                 {isCheckingOut ? "Redirecting…" : "Checkout"}
               </Button>
+              <p className="mt-3 text-center font-sans text-[15px] font-light italic tracking-[0.08em] text-black">
+                Free shipping over $45
+              </p>
             </div>
           </>
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+function cartRows(items: CartItem[]): Array<{ type: "bundle"; id: string; lines: CartItem[] } | { type: "item"; item: CartItem }> {
+  const rows: Array<{ type: "bundle"; id: string; lines: CartItem[] } | { type: "item"; item: CartItem }> = [];
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (item.bundleId) {
+      if (seen.has(item.bundleId)) continue;
+      seen.add(item.bundleId);
+      rows.push({
+        type: "bundle",
+        id: item.bundleId,
+        lines: items
+          .filter((entry) => entry.bundleId === item.bundleId)
+          .sort((a, b) => (a.bundleSlot ?? 0) - (b.bundleSlot ?? 0)),
+      });
+    } else {
+      rows.push({ type: "item", item });
+    }
+  }
+  return rows;
+}
+
+function money(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+function BundleRow({ lines }: { lines: CartItem[] }) {
+  const first = lines[0];
+  if (!first?.bundleId) return null;
+  const quantity = first.quantity;
+  const full = money(lines.reduce((sum, line) => sum + line.price * line.quantity, 0));
+  const sale = money(full * 0.8);
+  const sizeName = first.bundleServings === 20 ? "Large jar" : "Original jar";
+  return (
+    <li className="flex gap-4 py-4">
+      {first.imageUrl && (
+        <img src={first.imageUrl} alt="" className="h-20 w-20 flex-shrink-0 bg-white object-contain" />
+      )}
+      <div className="flex flex-1 flex-col">
+        <div className="flex justify-between gap-2">
+          <div className="text-sm font-medium leading-tight text-black">Family Bundle</div>
+          <button
+            type="button"
+            aria-label="Remove Family Bundle"
+            onClick={() => removeBundle(first.bundleId!)}
+            className="text-black"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mt-1 text-sm font-medium tabular-nums text-black">
+          <span className="mr-1.5 line-through">{formatPrice(full, first.currencyCode)}</span>
+          <span>{formatPrice(sale, first.currencyCode)}</span>
+        </div>
+        <ul className="mt-2 space-y-0.5 text-xs leading-snug text-black">
+          {lines.map((line) => (
+            <li key={line.lineId ?? `${line.bundleId}-${line.bundleSlot}`}>
+              {line.bundleSlot === 5 ? "Free jar" : `Jar ${line.bundleSlot}`}: {displayProductTitle(line.title)}
+            </li>
+          ))}
+          <li>{sizeName}</li>
+          <li>One time purchase</li>
+        </ul>
+        <div className="mt-3">
+          <QuantityStepper value={quantity} onChange={(next) => updateBundleQuantity(first.bundleId!, next)} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function ItemRow({ item }: { item: CartItem }) {
+  return (
+    <li className="flex gap-4 py-4">
+      {item.imageUrl && (
+        <img src={item.imageUrl} alt="" className="h-20 w-20 flex-shrink-0 rounded-md bg-secondary object-cover" />
+      )}
+      <div className="flex flex-1 flex-col">
+        <div className="flex justify-between gap-2">
+          <div>
+            <div className="text-sm font-medium leading-tight">{displayProductTitle(item.title)}</div>
+            {item.variantTitle && item.variantTitle !== "Default Title" && (
+              <div className="text-xs text-muted-foreground">{item.variantTitle}</div>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-label={`Remove ${displayProductTitle(item.title)}`}
+            onClick={() => removeFromCart(item.variantId)}
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        {item.availablePlans && item.availablePlans.length > 0 && (
+          <div className="mt-2">
+            <p className="mb-1 text-xs text-muted-foreground">Subscribe &amp; Save Frequency</p>
+            <select
+              value={item.sellingPlanId ?? ""}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (!value) {
+                  updateSellingPlan(item.variantId, null);
+                  return;
+                }
+                const plan = item.availablePlans?.find((entry) => entry.id === value);
+                if (plan) updateSellingPlan(item.variantId, plan);
+              }}
+              className="rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium"
+            >
+              <option value="">One time</option>
+              {item.availablePlans.map((plan) => (
+                <option key={plan.id} value={plan.id}>{plan.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <QuantityStepper value={item.quantity} onChange={(next) => updateQuantity(item.variantId, next)} />
+          <div className="text-sm font-medium">
+            {item.sellingPlanId && item.availablePlans ? (() => {
+              const plan = item.availablePlans.find((entry) => entry.id === item.sellingPlanId);
+              const disc = plan?.discountPct ?? 0;
+              const subPrice = item.price * item.quantity * (1 - disc / 100);
+              return (
+                <>
+                  <span className="mr-1 line-through text-black">{formatPrice(item.price * item.quantity, item.currencyCode)}</span>
+                  <span>{formatPrice(subPrice, item.currencyCode)}</span>
+                </>
+              );
+            })() : (
+              formatPrice(item.price * item.quantity, item.currencyCode)
+            )}
+          </div>
+        </div>
+        {item.sellingPlanId && item.availablePlans ? (() => {
+          const plan = item.availablePlans.find((entry) => entry.id === item.sellingPlanId);
+          const disc = plan?.discountPct ?? 0;
+          return disc > 0 ? <p className="mt-1 text-xs leading-relaxed text-black">{subscribeDetail(disc)}</p> : null;
+        })() : null}
+      </div>
+    </li>
   );
 }
 
