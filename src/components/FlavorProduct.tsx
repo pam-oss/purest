@@ -21,9 +21,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const [ingredientsOpen, setIngredientsOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const initialPlans = plansFor(initial);
-  const [purchaseType, setPurchaseType] = useState<"one-time" | "subscribe" | "bundle">(
-    initialPlans.length > 0 ? "subscribe" : "one-time",
-  );
+  const [purchaseType, setPurchaseType] = useState<"one-time" | "subscribe" | "bundle">("one-time");
   const [planId, setPlanId] = useState(initialPlans[0]?.id ?? "");
   const purchaseTypeRef = useRef(purchaseType);
   purchaseTypeRef.current = purchaseType;
@@ -45,7 +43,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
     if (!selected) return;
     const nextPlans = plansFor(selected);
     const keepBundle = purchaseTypeRef.current === "bundle";
-    setPurchaseType(keepBundle ? "bundle" : nextPlans.length > 0 ? "subscribe" : "one-time");
+    setPurchaseType(keepBundle ? "bundle" : "one-time");
     setPlanId(nextPlans[0]?.id ?? "");
     setQuantity(keepBundle ? 5 : 1);
   }, [selected?.product.id]);
@@ -81,11 +79,20 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
 
   function chooseSize(next: 10 | 20) {
     if (!sizes.some((size) => size.servings === next)) return;
+    if (purchaseType === "bundle") {
+      setPurchaseType("one-time");
+      setQuantity(1);
+    }
     setServings(next);
     const url = new URL(window.location.href);
     url.searchParams.set("size", String(next));
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     trackSize(sizes, flavorName, next);
+  }
+
+  function chooseBundle() {
+    setPurchaseType("bundle");
+    setQuantity(5);
   }
 
   function handleAdd() {
@@ -151,10 +158,10 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           View Ingredients
         </button>
 
-        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Jar size">
+        <div className="grid grid-cols-3 items-stretch gap-2 pt-3" role="radiogroup" aria-label="Jar option">
           {sizes.map((size) => {
-            const active = size.servings === selected.servings;
-            const price = size.product.variants[0]?.price ?? size.product.priceRange.minVariantPrice;
+            const active = purchaseType !== "bundle" && size.servings === selected.servings;
+            const name = size.servings === 20 ? "Large jar" : "Original jar";
             return (
               <a
                 key={size.servings}
@@ -166,123 +173,79 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                   event.preventDefault();
                   chooseSize(size.servings);
                 }}
-                className={`relative flex flex-col justify-center rounded-md bg-white px-3 py-3 text-left transition-colors ${
-                  active ? "border-2 border-black" : "border border-neutral-300 hover:border-black"
+                className={`flex h-full flex-col items-center justify-center bg-white px-1 py-3 text-center text-xs font-medium text-black sm:text-sm ${
+                  active ? "border-2 border-black" : "border border-black"
                 }`}
               >
-                <span className="text-sm font-medium">{size.label}</span>
-                <span className="mt-1 text-2xl font-medium">{formatPrice(price.amount, price.currencyCode)}</span>
-                <span className="mt-1 text-xs text-muted-foreground">
-                  {size.servings === 20 ? "20 to 40 drinks" : "10 to 20 drinks"}
-                </span>
+                {name}
               </a>
             );
           })}
+          <div className="relative">
+            <span className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-black bg-white px-1.5 py-0.5 text-[10px] font-medium leading-none text-black">
+              Best Deal
+            </span>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={purchaseType === "bundle"}
+              onClick={chooseBundle}
+              className={`flex h-full w-full flex-col items-center justify-center bg-white px-1 py-3 text-center text-black ${
+                purchaseType === "bundle" ? "border-2 border-black" : "border border-black"
+              }`}
+            >
+              <span className="text-xs font-medium sm:text-sm">Family Bundle</span>
+              <span className="mt-1 text-[10px] leading-tight sm:text-xs">Buy 4, get the 5th free. Save 20%.</span>
+            </button>
+          </div>
         </div>
 
-        <div>
-          <h2 className="font-serif text-lg tracking-tight">Dose it your way</h2>
-          <ul className="mt-3 grid grid-cols-3 divide-x divide-black/15">
-            <DoseStat
-              icon={<ScoopMark className="h-11 w-auto" />}
-              value="1"
-              unit="scoop"
-              label="Light day"
-            />
-            <DoseStat
-              icon={<TwoScoops />}
-              value="2"
-              unit="scoops"
-              label={"Hard\ntraining day"}
-            />
-            <DoseStat
-              icon={<CheckIcon className="h-9 w-9" />}
-              value="0"
-              unit="waste"
-              label="Wasted product"
-            />
-          </ul>
-        </div>
-
-        <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:pb-0">
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
           {tiles.map((tile) => {
             const href = servings === 20 && tile.handle20 ? `/products/${tile.handle20}` : `/products/${tile.handle10}`;
             const image = servings === 20 ? tile.image20 ?? tile.image10 : tile.image10 ?? tile.image20;
             return (
-              <li key={tile.name} className="w-52 shrink-0 snap-start lg:w-auto">
+              <li key={tile.name}>
                 <a href={href} aria-current={tile.current ? "true" : undefined} className="group block text-center">
                   <span
-                    className={`relative block aspect-square overflow-hidden rounded-lg bg-white p-6 ${
+                    className={`relative block aspect-square overflow-hidden bg-white p-2 sm:p-3 ${
                       tile.current ? "ring-2 ring-black" : "ring-1 ring-black"
                     }`}
                   >
                     {image ? (
-                      <img src={image} alt="" className="h-full w-full origin-center scale-[1.15] object-contain" />
+                      <img src={image} alt="" className="h-full w-full object-contain" />
                     ) : (
                       <span className="block h-full w-full" />
                     )}
                   </span>
-                  {tile.badge && (
-                    <span className="mt-4 block font-serif text-sm italic text-foreground/60">{tile.badge}</span>
-                  )}
-                  <span className={`${tile.badge ? "mt-1" : "mt-4"} block font-serif text-base tracking-tight`}>
-                    {tile.name}
-                  </span>
+                  <span className="mt-2 block text-xs leading-tight text-black sm:text-sm">{tile.name}</span>
                 </a>
               </li>
             );
           })}
         </ul>
 
-        <div className={`bg-white ${purchaseType === "bundle" ? "border-2 border-black" : "border border-black"}`}>
-          <button
-            type="button"
-            aria-pressed={purchaseType === "bundle"}
-            onClick={() => {
-              setPurchaseType("bundle");
-              setQuantity(5);
-            }}
-            className="flex w-full items-start gap-3 bg-white px-4 py-3 text-left"
-          >
-            <span className="mt-0.5">
-              <RadioMark selected={purchaseType === "bundle"} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="min-w-0 text-sm font-medium leading-snug text-black">Family Bundle. Buy 4 jars, get the 5th free. Save 20%.</span>
-                <span className="inline-flex shrink-0 items-center border border-black bg-white px-1.5 py-0.5 text-[11px] font-medium tracking-wide text-black">
-                  Best Deal
-                </span>
-              </span>
-              <span className="mt-1 block text-xs leading-relaxed text-black">
-                Mix any flavors and sizes.
-              </span>
-            </span>
-          </button>
-        </div>
-
-        {hasSubscription && (
-          <div className="overflow-hidden rounded-xl border border-neutral-300 bg-white">
+        <div className="overflow-hidden rounded-xl border border-neutral-300 bg-white">
             <button
               type="button"
               onClick={() => {
                 setPurchaseType("one-time");
                 if (purchaseType === "bundle") setQuantity(1);
               }}
-              className={`flex w-full items-center gap-3 border-b border-neutral-300 bg-white px-4 py-3 text-left ${
-                purchaseType === "one-time" ? "bg-neutral-100" : "hover:bg-neutral-100"
+              className={`flex w-full items-center gap-3 bg-white px-4 py-3 text-left ${
+                hasSubscription && purchaseType !== "bundle" ? "border-b border-neutral-300" : ""
+              } ${
+                purchaseType !== "subscribe" ? "bg-neutral-100" : "hover:bg-neutral-100"
               }`}
             >
-              <RadioMark selected={purchaseType === "one-time"} />
+              <RadioMark selected={purchaseType !== "subscribe"} />
               <span className="flex-1 text-sm font-medium">One time purchase</span>
               <span className="text-sm font-medium">{formatPrice(unit, currency)}</span>
             </button>
+            {hasSubscription && purchaseType !== "bundle" && (
             <button
               type="button"
-              onClick={() => {
-                setPurchaseType("subscribe");
-                if (purchaseType === "bundle") setQuantity(1);
-              }}
+              onClick={() => setPurchaseType("subscribe")}
               className={`flex w-full items-start gap-3 bg-white px-4 py-3 text-left ${
                 purchaseType === "subscribe" ? "bg-neutral-100" : "hover:bg-neutral-100"
               }`}
@@ -303,6 +266,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                 <span className="mt-0.5 block text-xs leading-relaxed text-black">{subscribeNote}</span>
               </span>
             </button>
+            )}
             {purchaseType === "subscribe" && plans.length > 1 && (
               <div className="border-t border-neutral-300 bg-white px-4 py-3">
                 <label className="mb-1 block text-xs text-muted-foreground" htmlFor="delivery-frequency">
@@ -322,8 +286,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                 </select>
               </div>
             )}
-          </div>
-        )}
+        </div>
 
         <div className="flex items-center gap-2">
           <div className="inline-flex items-center rounded-full border border-neutral-300 bg-white">
@@ -352,9 +315,33 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-black">
           <span>Satisfaction guaranteed</span>
           <span>Free shipping over $45</span>
+        </div>
+
+        <div>
+          <h2 className="font-serif text-lg tracking-tight">Dose it your way</h2>
+          <ul className="mt-3 grid grid-cols-3 divide-x divide-black/15">
+            <DoseStat
+              icon={<ScoopMark className="h-11 w-auto" />}
+              value="1"
+              unit="scoop"
+              label="Light day"
+            />
+            <DoseStat
+              icon={<TwoScoops />}
+              value="2"
+              unit="scoops"
+              label={"Hard\ntraining day"}
+            />
+            <DoseStat
+              icon={<CheckIcon className="h-9 w-9" />}
+              value="0"
+              unit="waste"
+              label="Wasted product"
+            />
+          </ul>
         </div>
       </div>
 
