@@ -249,7 +249,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-sm font-medium text-black">Family Bundle. Buy any 5 jars, save 20%.</span>
+                <span className="min-w-0 text-sm font-medium leading-snug text-black">Family Bundle. Buy 4 jars, get the 5th free. Save 20%.</span>
                 <span className="inline-flex shrink-0 items-center border border-black bg-white px-1.5 py-0.5 text-[11px] font-medium tracking-wide text-black">
                   Best Deal
                 </span>
