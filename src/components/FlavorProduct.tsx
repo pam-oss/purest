@@ -164,7 +164,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           {sizes.map((size) => {
             const active = purchaseType !== "bundle" && size.servings === selected.servings;
             const name = size.servings === 20 ? "Large jar" : "Original jar";
-            const detail = size.servings === 20 ? "20 servings" : "10 servings";
+            const detail = size.servings === 20 ? "20 to 40 servings" : "10 to 20 servings";
             return (
               <div key={size.servings} className="flex flex-col">
                 <span className="invisible mx-auto mb-[-7px] px-1.5 py-0.5 text-[10px] leading-none" aria-hidden="true">
