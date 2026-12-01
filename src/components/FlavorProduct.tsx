@@ -265,7 +265,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               }`}
             >
               <span className="font-serif text-[13px] font-normal leading-tight tracking-tight text-black sm:text-sm">Family Bundle</span>
-              <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-black sm:text-[11px]">Buy 3, get the 4th free.</span>
+              <span className="mt-1 font-sans text-[10px] font-bold not-italic leading-snug tracking-wide text-black sm:text-[11px]">Buy 3, get the 4th free.</span>
             </button>
           </div>
         </div>
@@ -302,7 +302,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           )}
           {purchaseType === "bundle" && (
             <div className="mb-3 text-center text-sm text-black">
-              <p>Buy 3, get the 4th free.</p>
+              <p className="font-bold">Buy 3, get the 4th free.</p>
               <p className="mt-1 tabular-nums" data-bundle-count={bundleCount}>{bundleCount} of 4 jars</p>
             </div>
           )}
