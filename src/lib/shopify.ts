@@ -12,6 +12,7 @@ import mockProducts from "@/data/products.json";
 import { applyProductClaims, rewriteApprovedClaims } from "@/lib/claims";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
+import { replaceLegacyScienceHref, withoutPreviewScienceArticles } from "@/lib/science-overrides";
 
 const domain = import.meta.env.PUBLIC_SHOPIFY_STORE_DOMAIN;
 const token = import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN;
@@ -108,6 +109,9 @@ export function repairArticleLinks(html: string): string {
     if (/^\/products\/cranberry-mint\/?(?:[?#].*)?$/.test(href)) {
       return `href=${quote}/products/10-servings-cranberry${quote}`;
     }
+
+    const scienceHref = replaceLegacyScienceHref(href);
+    if (scienceHref) return `href=${quote}${scienceHref}${quote}`;
 
     return match;
   });
@@ -342,7 +346,8 @@ export async function getBlogArticles(blogHandle: string): Promise<{ handle: str
     seen.add(next);
     after = next;
   }
-  return [...new Map(articles.map((article) => [article.handle, article])).values()];
+  const unique = [...new Map(articles.map((article) => [article.handle, article])).values()];
+  return blogHandle === "science" ? withoutPreviewScienceArticles(unique) : unique;
 }
 
 /** Fetches a single product by handle with all images. */

@@ -1,8 +1,26 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import {
+  REPLACED_SCIENCE_HANDLE,
+  WATER_FOLLOWS_DESCRIPTION,
+  WATER_FOLLOWS_HANDLE,
+  WATER_FOLLOWS_IMAGE,
+  WATER_FOLLOWS_PUBLISHED_AT,
+  WATER_FOLLOWS_TITLE,
+  formatScienceDate,
+} from "@/lib/science-overrides";
 import { getBlogArticles } from "@/lib/shopify";
 
-const articles = await getBlogArticles("science");
+const hiddenHandles = new Set([
+  "sea-salt-heavy-metal-test-results",
+  "trace-minerals-in-electrolytes",
+  "electrolyte-in-a-glass-jar",
+  "why-water-doesnt-hydrate-you",
+  REPLACED_SCIENCE_HANDLE,
+  WATER_FOLLOWS_HANDLE,
+]);
+const articles = (await getBlogArticles("science")).filter((article) => !hiddenHandles.has(article.handle));
+const waterFollowsDate = formatScienceDate(WATER_FOLLOWS_PUBLISHED_AT);
 ---
 
 <Layout title="Purest Electrolyte | The Science of Real Fruit Electrolytes" description="Explore Purest’s sea salt heavy metal test results, ingredient sourcing and research behind our real fruit electrolyte.">
@@ -14,9 +32,17 @@ const articles = await getBlogArticles("science");
     </header>
 
     <div class="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <a href={`/science/${WATER_FOLLOWS_HANDLE}`} class="group block rounded-xl border border-border/60 bg-white p-6 transition-shadow hover:shadow-md">
+        <div class="mb-4 aspect-video overflow-hidden rounded-lg bg-white">
+          <img src={WATER_FOLLOWS_IMAGE.url} alt={WATER_FOLLOWS_IMAGE.altText} class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" loading="eager" />
+        </div>
+        <p class="text-xs text-muted-foreground">{waterFollowsDate}</p>
+        <h2 class="mt-2 font-serif text-xl tracking-tight transition-opacity group-hover:opacity-70">{WATER_FOLLOWS_TITLE}</h2>
+        <p class="mt-2 line-clamp-3 text-sm text-muted-foreground">{WATER_FOLLOWS_DESCRIPTION}</p>
+      </a>
       <a href="/science/sea-salt-heavy-metal-test-results" class="group block rounded-xl border border-border/60 bg-white p-6 transition-shadow hover:shadow-md">
         <div class="mb-4 aspect-video overflow-hidden rounded-lg bg-stone-100">
-          <img src="/images/blog/pam-sweeney-salt-farmer-france.webp" alt="Pam, the founder, with one of our salt farmers beside sea salt in Guérande, France" width="1199" height="1600" class="h-full w-full object-cover object-[50%_20%]" loading="eager" />
+          <img src="/images/blog/pam-sweeney-salt-farmer-france.webp" alt="Pam, the founder, with one of our salt farmers beside sea salt in Guérande, France" width="1199" height="1600" class="h-full w-full object-cover object-[50%_20%]" loading="lazy" />
         </div>
         <p class="text-xs text-muted-foreground">November 8, 2026</p>
         <h2 class="mt-2 font-serif text-xl tracking-tight transition-opacity group-hover:opacity-70">Purest Electrolyte Sea Salt Test Results</h2>
@@ -48,7 +74,7 @@ const articles = await getBlogArticles("science");
         <p class="mt-2 text-sm text-muted-foreground">Read more about water, electrolytes and the minerals involved in hydration.</p>
       </a>
 
-      {articles.filter((article) => !["sea-salt-heavy-metal-test-results", "trace-minerals-in-electrolytes", "electrolyte-in-a-glass-jar", "why-water-doesnt-hydrate-you"].includes(article.handle)).map((article) => (
+      {articles.map((article) => (
         <a href={`/science/${article.handle}`} class="group block rounded-xl border border-border/60 bg-white p-6 transition-shadow hover:shadow-md">
           {article.image && (
             <div class="mb-4 aspect-video overflow-hidden rounded-lg bg-stone-100">
