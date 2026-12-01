@@ -72,6 +72,8 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const currency = variant?.price.currencyCode ?? selected.product.priceRange.minVariantPrice.currencyCode;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
   const subscribeAmount = selectedPlan ? discounted(selectedPlan, unit) : null;
+  const subscribePercent = savingsPercent(unit, subscribeAmount);
+  const subscribeLabel = subscribePercent ? `Subscribe and save ${subscribePercent}%` : "Subscribe and save";
   const subtitle = `${flavorName}, ${selected.label}`;
   const images = galleryImages(selected);
 
@@ -279,13 +281,16 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                 setPurchaseType("subscribe");
                 if (purchaseType === "bundle") setQuantity(1);
               }}
-              className={`flex w-full items-center gap-3 bg-white px-4 py-3 text-left ${
+              className={`flex w-full items-start gap-3 bg-white px-4 py-3 text-left ${
                 purchaseType === "subscribe" ? "bg-neutral-100" : "hover:bg-neutral-100"
               }`}
             >
-              <RadioMark selected={purchaseType === "subscribe"} />
+              <span className="mt-0.5">
+                <RadioMark selected={purchaseType === "subscribe"} />
+              </span>
               <span className="flex-1">
-                <span className="block text-sm font-medium">Subscribe and save</span>
+                <span className="block text-sm font-medium text-black">{subscribeLabel}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-black">Free shipping on every subscription order.</span>
                 {purchaseType === "subscribe" && selectedPlan && (
                   <span className="mt-0.5 block text-xs text-muted-foreground">{selectedPlan.name}</span>
                 )}
@@ -339,7 +344,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             </button>
           </div>
           <Button size="lg" className="h-14 flex-1 rounded-full text-base" disabled={soldOut} onClick={handleAdd}>
-            {soldOut ? "Sold out" : purchaseType === "subscribe" && hasSubscription ? "Subscribe and save" : "Add to cart"}
+            {soldOut ? "Sold out" : purchaseType === "subscribe" && hasSubscription ? subscribeLabel : "Add to cart"}
           </Button>
         </div>
 
@@ -424,6 +429,16 @@ function plansFor(size: FlavorSizeOption | undefined): SellingPlan[] {
 function galleryImages(size: FlavorSizeOption): ProductImage[] {
   const images = size.product.images.length > 0 ? size.product.images : size.product.image ? [size.product.image] : [];
   return withLifestyleFirst(images);
+}
+
+/** Percent off, from the subscribe price shown next to the one time price. */
+function savingsPercent(oneTime: number, subscribe: number | null): number | null {
+  if (subscribe === null || !Number.isFinite(oneTime) || oneTime <= 0) return null;
+  const full = Math.round(oneTime * 100) / 100;
+  const sale = Math.round(subscribe * 100) / 100;
+  if (sale >= full) return null;
+  const percent = Math.round((1 - sale / full) * 100);
+  return percent > 0 ? percent : null;
 }
 
 function discountPercent(plan: SellingPlan): number {
