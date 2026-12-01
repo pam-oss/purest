@@ -15,6 +15,14 @@ export interface FlavorTile {
   image20: string | null;
   current: boolean;
   badge: string | null;
+  /** Original 10 serving jar. The Family Bundle picker adds these variants. */
+  jar10: {
+    variantId: string;
+    productId: string;
+    price: number;
+    currencyCode: string;
+    available: boolean;
+  } | null;
 }
 
 export interface FlavorSizeOption {

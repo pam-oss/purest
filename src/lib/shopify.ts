@@ -65,6 +65,7 @@ export interface Product {
   descriptionHtml: string;
   priceRange: { minVariantPrice: Money };
   image: ProductImage | null;
+  images?: ProductImage[];
   variants: ProductVariant[];
   sellingPlanGroups: SellingPlanGroup[];
 }
@@ -146,7 +147,7 @@ export async function getProducts(): Promise<Product[]> {
     if (import.meta.env.PUBLIC_PUREST_PUBLIC_CATALOG === "1") {
       const { loadPublicCatalog } = await import("@/lib/public-catalog");
       const products = await loadPublicCatalog();
-      return products.map(({ images: _images, ...product }) => product);
+      return products;
     }
     return (mockProducts as Product[]).map((product) => {
       const copy = applyProductClaims(product.handle, product.description, product.descriptionHtml ?? "");
@@ -162,7 +163,7 @@ export async function getProducts(): Promise<Product[]> {
           description
           handle
           priceRange { minVariantPrice { amount currencyCode } }
-          images(first: 1) { edges { node { url altText } } }
+          images(first: 12) { edges { node { url altText } } }
           variants(first: 10) {
             edges {
               node {
@@ -227,6 +228,7 @@ export async function getProducts(): Promise<Product[]> {
       handle: node.handle,
       priceRange: node.priceRange,
       image: node.images.edges[0]?.node ?? null,
+      images: node.images.edges.map((edge) => edge.node),
       variants: node.variants.edges.map((e) => e.node),
       sellingPlanGroups: (node.sellingPlanGroups?.edges ?? []).map((g: any) => ({
         name: g.node.name,

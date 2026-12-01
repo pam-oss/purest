@@ -137,8 +137,13 @@ if (flavorMatch) {
     const tenProduct = allProducts.find((item) => item.handle === group.handles[10]);
     const twentyProduct = allProducts.find((item) => item.handle === group.handles[20]);
     if (!tenProduct && !twentyProduct) return [];
-    const jar20 = twentyProduct?.image?.url && isPlainJarImage(twentyProduct.image.url) ? twentyProduct.image.url : null;
-    const jar10 = tenProduct?.image?.url && isPlainJarImage(tenProduct.image.url) ? tenProduct.image.url : null;
+    const plainJar = (item: { image?: { url: string } | null; images?: { url: string }[] } | undefined) => {
+      const images = item?.images ?? (item?.image ? [item.image] : []);
+      return images.find((image) => isPlainJarImage(image.url))?.url ?? null;
+    };
+    const jar20 = plainJar(twentyProduct);
+    const jar10 = plainJar(tenProduct);
+    const original = tenProduct?.variants.find((entry) => entry.availableForSale) ?? tenProduct?.variants[0];
     return [{
       name: group.name,
       handle10: group.handles[10],
@@ -147,6 +152,15 @@ if (flavorMatch) {
       image20: jar20 ?? jar10,
       current: group.name === flavorMatch.name,
       badge: group.badge ?? null,
+      jar10: tenProduct && original
+        ? {
+            variantId: original.id,
+            productId: tenProduct.id,
+            price: parseFloat(original.price.amount),
+            currencyCode: original.price.currencyCode,
+            available: original.availableForSale,
+          }
+        : null,
     }];
   });
   const reviewOwner = ten ?? product;

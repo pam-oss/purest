@@ -20,6 +20,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const [expanded, setExpanded] = useState(false);
   const [ingredientsOpen, setIngredientsOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [bundleCounts, setBundleCounts] = useState<Record<string, number>>({});
   const initialPlans = plansFor(initial);
   const [purchaseType, setPurchaseType] = useState<"one-time" | "subscribe" | "bundle">("one-time");
   const [planId, setPlanId] = useState(initialPlans[0]?.id ?? "");
@@ -69,8 +70,10 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const soldOut = !variant?.availableForSale;
   const unit = variant ? parseFloat(variant.price.amount) : parseFloat(selected.product.priceRange.minVariantPrice.amount);
   const currency = variant?.price.currencyCode ?? selected.product.priceRange.minVariantPrice.currencyCode;
-  const bundleFull = Math.round(unit * 5 * 100) / 100;
-  const bundleSale = Math.round(bundleFull * 0.8 * 100) / 100;
+  const bundleCount = tiles.reduce((sum, tile) => sum + (bundleCounts[tile.handle10] ?? 0), 0);
+  const bundleQuote = quoteBundle(tiles, bundleCounts, unit, currency);
+  const bundleFull = bundleQuote.full;
+  const bundleSale = bundleQuote.sale;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
   const subscribeAmount = subscribeUnitPrice(selectedPlan, unit);
   const subscribeOff = subscribePercent(selectedPlan, unit);
@@ -94,10 +97,46 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
 
   function chooseBundle() {
     setPurchaseType("bundle");
-    setQuantity(5);
+    setBundleCounts({});
+  }
+
+  function changeBundle(handle: string, delta: number) {
+    setBundleCounts((current) => {
+      const total = tiles.reduce((sum, tile) => sum + (current[tile.handle10] ?? 0), 0);
+      const nextQty = (current[handle] ?? 0) + delta;
+      if (delta > 0 && (total >= 5 || nextQty < 0)) return current;
+      if (nextQty <= 0) {
+        const { [handle]: _removed, ...rest } = current;
+        return rest;
+      }
+      return { ...current, [handle]: nextQty };
+    });
   }
 
   function handleAdd() {
+    if (purchaseType === "bundle") {
+      if (bundleCount !== 5) return;
+      const chosen = tiles.filter((tile) => (bundleCounts[tile.handle10] ?? 0) > 0);
+      if (chosen.some((tile) => !tile.jar10?.available)) return;
+      for (const tile of chosen) {
+        const jar = tile.jar10;
+        const count = bundleCounts[tile.handle10] ?? 0;
+        if (!jar || count < 1) continue;
+        addToCart(
+          {
+            variantId: jar.variantId,
+            productId: jar.productId,
+            title: tile.name,
+            variantTitle: "10 Serving Jar",
+            price: jar.price,
+            currencyCode: jar.currencyCode,
+            imageUrl: tile.image10,
+          },
+          count,
+        );
+      }
+      return;
+    }
     if (!variant || soldOut) return;
     const subscribing = purchaseType === "subscribe" && selectedPlan;
     addToCart(
@@ -208,30 +247,89 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           </div>
         </div>
 
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
-          {tiles.map((tile) => {
-            const href = servings === 20 && tile.handle20 ? `/products/${tile.handle20}` : `/products/${tile.handle10}`;
-            const image = servings === 20 ? tile.image20 ?? tile.image10 : tile.image10 ?? tile.image20;
-            return (
-              <li key={tile.name}>
-                <a href={href} aria-current={tile.current ? "true" : undefined} className="group block text-center">
-                  <span
-                    className={`relative block aspect-square overflow-hidden bg-white p-2 sm:p-3 ${
-                      tile.current ? "ring-2 ring-black" : "ring-1 ring-black"
-                    }`}
-                  >
-                    {image ? (
-                      <img src={image} alt="" className="h-full w-full object-contain" />
-                    ) : (
-                      <span className="block h-full w-full" />
-                    )}
-                  </span>
-                  <span className="mt-2 block text-xs leading-tight text-black sm:text-sm">{tile.name}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <div>
+          {purchaseType === "bundle" && (
+            <p className="mb-3 text-center font-sans text-sm text-black" data-bundle-progress>
+              Choose any 5 jars. <span className="tabular-nums">{bundleCount} of 5</span> selected.
+            </p>
+          )}
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3" data-bundle-picker={purchaseType === "bundle" ? "true" : "false"}>
+            {tiles.map((tile) => {
+              if (purchaseType === "bundle") {
+                const count = bundleCounts[tile.handle10] ?? 0;
+                const canAdd = bundleCount < 5 && Boolean(tile.jar10?.available);
+                return (
+                  <li key={tile.name}>
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        aria-label={`${tile.name} jar`}
+                        disabled={!canAdd}
+                        onClick={() => changeBundle(tile.handle10, 1)}
+                        className={`relative block aspect-square w-full overflow-hidden bg-white p-2 disabled:opacity-100 sm:p-3 ${
+                          count > 0 ? "ring-2 ring-black" : "ring-1 ring-black"
+                        }`}
+                      >
+                        {tile.image10 ? (
+                          <img src={tile.image10} alt="" className={`h-full w-full object-contain ${tile.jar10?.available ? "" : "opacity-40"}`} />
+                        ) : (
+                          <span className="block h-full w-full" />
+                        )}
+                        {count > 0 && (
+                          <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center border border-black bg-white px-1 text-xs font-medium text-black">
+                            {count}
+                          </span>
+                        )}
+                      </button>
+                      <span className="mt-2 block text-xs leading-tight text-black sm:text-sm">{tile.name}</span>
+                      <div className="mx-auto mt-1 inline-flex items-center border border-black bg-white">
+                        <button
+                          type="button"
+                          aria-label={`Remove one ${tile.name} jar`}
+                          disabled={count === 0}
+                          onClick={() => changeBundle(tile.handle10, -1)}
+                          className="inline-flex h-7 w-6 items-center justify-center disabled:opacity-30"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="w-4 text-center text-xs tabular-nums" aria-live="polite">{count}</span>
+                        <button
+                          type="button"
+                          aria-label={`Add one ${tile.name} jar`}
+                          disabled={!canAdd}
+                          onClick={() => changeBundle(tile.handle10, 1)}
+                          className="inline-flex h-7 w-6 items-center justify-center disabled:opacity-30"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              }
+              const href = servings === 20 && tile.handle20 ? `/products/${tile.handle20}` : `/products/${tile.handle10}`;
+              const image = servings === 20 ? tile.image20 ?? tile.image10 : tile.image10 ?? tile.image20;
+              return (
+                <li key={tile.name}>
+                  <a href={href} aria-current={tile.current ? "true" : undefined} className="group block text-center">
+                    <span
+                      className={`relative block aspect-square overflow-hidden bg-white p-2 sm:p-3 ${
+                        tile.current ? "ring-2 ring-black" : "ring-1 ring-black"
+                      }`}
+                    >
+                      {image ? (
+                        <img src={image} alt="" className="h-full w-full object-contain" />
+                      ) : (
+                        <span className="block h-full w-full" />
+                      )}
+                    </span>
+                    <span className="mt-2 block text-xs leading-tight text-black sm:text-sm">{tile.name}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
         <div className="overflow-hidden rounded-xl border border-neutral-300 bg-white">
             <button
@@ -304,29 +402,42 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex items-center rounded-full border border-neutral-300 bg-white">
-            <button
-              type="button"
-              aria-label="Decrease quantity"
-              className="inline-flex h-12 w-10 items-center justify-center"
-              onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-            <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">
-              {quantity}
-            </span>
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              className="inline-flex h-12 w-10 items-center justify-center"
-              onClick={() => setQuantity((value) => value + 1)}
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-          </div>
-          <Button size="lg" className="h-14 flex-1 rounded-full text-base" disabled={soldOut} onClick={handleAdd}>
-            {soldOut ? "Sold out" : purchaseType === "subscribe" && hasSubscription ? "Subscribe" : "Add to cart"}
+          {purchaseType !== "bundle" && (
+            <div className="inline-flex items-center rounded-full border border-neutral-300 bg-white">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                className="inline-flex h-12 w-10 items-center justify-center"
+                onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                className="inline-flex h-12 w-10 items-center justify-center"
+                onClick={() => setQuantity((value) => value + 1)}
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          <Button
+            size="lg"
+            className="h-14 flex-1 rounded-full text-base"
+            disabled={purchaseType === "bundle" ? bundleCount !== 5 : soldOut}
+            onClick={handleAdd}
+          >
+            {purchaseType === "bundle"
+              ? "Add to cart"
+              : soldOut
+                ? "Sold out"
+                : purchaseType === "subscribe" && hasSubscription
+                  ? "Subscribe"
+                  : "Add to cart"}
           </Button>
         </div>
 
@@ -340,6 +451,27 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
       )}
     </div>
   );
+}
+
+function quoteBundle(
+  tiles: FlavorPageModel["tiles"],
+  counts: Record<string, number>,
+  fallbackUnit: number,
+  fallbackCurrency: string,
+) {
+  const priced = tiles.filter((tile) => tile.jar10);
+  const unit = priced[0]?.jar10?.price ?? fallbackUnit;
+  const currencyCode = priced[0]?.jar10?.currencyCode ?? fallbackCurrency;
+  let selectedTotal = 0;
+  let selectedCount = 0;
+  for (const tile of priced) {
+    const count = counts[tile.handle10] ?? 0;
+    if (!count || !tile.jar10) continue;
+    selectedTotal += tile.jar10.price * count;
+    selectedCount += count;
+  }
+  const full = Math.round((selectedTotal + unit * Math.max(0, 5 - selectedCount)) * 100) / 100;
+  return { full, sale: Math.round(full * 0.8 * 100) / 100, currencyCode };
 }
 
 export function DoseItYourWay() {
