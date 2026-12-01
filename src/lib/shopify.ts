@@ -286,6 +286,62 @@ export async function createCheckout(
 }
 
 /**
+ * Reads automatic discount allocations from a Storefront cart.
+ * Returns null when Shopify has no active discount, so the preview can use the scheduled rule locally.
+ */
+export async function readAutomaticDiscount(
+  lines: { variantId: string; quantity: number; sellingPlanId?: string }[],
+): Promise<{ amount: number; currencyCode: string } | null> {
+  if (!hasShopify || lines.length === 0) return null;
+  const query = `mutation CartDiscount($lines: [CartLineInput!]!) {
+    cartCreate(input: { lines: $lines }) {
+      cart {
+        discountAllocations { discountedAmount { amount currencyCode } }
+        lines(first: 30) {
+          edges { node { discountAllocations { discountedAmount { amount currencyCode } } } }
+        }
+      }
+      userErrors { message }
+    }
+  }`;
+  type Money = { amount: string; currencyCode: string };
+  type Allocation = { discountedAmount: Money };
+  type Resp = {
+    cartCreate: {
+      cart: {
+        discountAllocations: Allocation[];
+        lines: { edges: { node: { discountAllocations: Allocation[] } }[] };
+      } | null;
+      userErrors: { message: string }[];
+    };
+  };
+  try {
+    const { data, errors } = await shopifyFetch<Resp>(query, {
+      lines: lines.map((line) => ({
+        merchandiseId: line.variantId,
+        quantity: line.quantity,
+        ...(line.sellingPlanId ? { sellingPlanId: line.sellingPlanId } : {}),
+      })),
+    });
+    const cart = data?.cartCreate.cart;
+    if (errors?.length || data?.cartCreate.userErrors.length || !cart) return null;
+    const lineAmount = cart.lines.edges.reduce(
+      (sum, edge) => sum + edge.node.discountAllocations.reduce((inner, entry) => inner + Number(entry.discountedAmount.amount), 0),
+      0,
+    );
+    const cartAmount = cart.discountAllocations.reduce((sum, entry) => sum + Number(entry.discountedAmount.amount), 0);
+    const amount = Math.round((lineAmount > 0 ? lineAmount : cartAmount) * 100) / 100;
+    if (!(amount > 0)) return null;
+    const currencyCode = cart.discountAllocations[0]?.discountedAmount.currencyCode
+      ?? cart.lines.edges[0]?.node.discountAllocations[0]?.discountedAmount.currencyCode
+      ?? "USD";
+    return { amount, currencyCode };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * checkout.purestelectrolyte.com is now configured as the checkout subdomain
  * in Shopify Admin. Shopify returns correct checkout URLs directly — no rewrite needed.
  */

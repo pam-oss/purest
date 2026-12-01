@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { Minus, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -20,7 +20,8 @@ import {
 } from "@/lib/cart-store";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import { displayProductTitle } from "@/lib/product-title";
-import { createCheckout } from "@/lib/shopify";
+import { familyBundleOffer } from "@/lib/family-bundle";
+import { createCheckout, readAutomaticDiscount } from "@/lib/shopify";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { subscribeDetail } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
@@ -48,8 +49,40 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const currency = items[0]?.currencyCode ?? "USD";
+  const bundle = familyBundleOffer(items);
+  const cartSignature = items.map((item) => `${item.variantId}:${item.quantity}:${item.sellingPlanId ?? ""}`).join("|");
+  const [liveDiscount, setLiveDiscount] = useState<{ signature: string; amount: number } | null>(null);
+  const discountAmount = bundle
+    ? liveDiscount?.signature === cartSignature
+      ? liveDiscount.amount
+      : bundle.amount
+    : null;
+
+  useEffect(() => {
+    if (!bundle) return;
+    let cancel = false;
+    void readAutomaticDiscount(
+      items.map((item) => ({
+        variantId: item.variantId,
+        quantity: item.quantity,
+        sellingPlanId: item.sellingPlanId,
+      })),
+    ).then((result) => {
+      if (!cancel && result && result.amount > 0) {
+        setLiveDiscount({ signature: cartSignature, amount: result.amount });
+      }
+    });
+    return () => {
+      cancel = true;
+    };
+    // The signature is the cart contents. `items` is read from that same snapshot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartSignature, bundle?.jarCount]);
+
   const inCart = new Set(items.flatMap((item) => [item.productId, item.title]));
-  const offers = upsells.filter(
+  const offers = bundle
+    ? []
+    : upsells.filter(
     (offer) =>
       !inCart.has(offer.productId) &&
       !inCart.has(offer.name) &&
@@ -248,9 +281,22 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
             )}
 
             <div className="border-t px-6 py-4">
+              {discountAmount !== null && (
+                <div className="mb-2 flex items-center justify-between gap-3 text-sm text-black">
+                  <span>Family Bundle, 20% off</span>
+                  <span className="shrink-0 tabular-nums">−{formatPrice(discountAmount, currency)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-medium">{formatPrice(subtotal, currency)}</span>
+                <span className="text-black">Subtotal</span>
+                {discountAmount !== null ? (
+                  <span className="font-medium tabular-nums text-black">
+                    <span className="mr-1.5 line-through">{formatPrice(subtotal, currency)}</span>
+                    <span>{formatPrice(Math.round((subtotal - discountAmount) * 100) / 100, currency)}</span>
+                  </span>
+                ) : (
+                  <span className="font-medium">{formatPrice(subtotal, currency)}</span>
+                )}
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
                 Shipping and taxes calculated at checkout.

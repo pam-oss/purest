@@ -28,6 +28,7 @@ export interface CartItem {
   price: number;
   currencyCode: string;
   imageUrl: string | null;
+  handle?: string;
   quantity: number;
   sellingPlanId?: string;
   sellingPlanName?: string;

@@ -143,7 +143,17 @@ if (flavorMatch) {
     };
     const jar20 = plainJar(twentyProduct);
     const jar10 = plainJar(tenProduct);
-    const original = tenProduct?.variants.find((entry) => entry.availableForSale) ?? tenProduct?.variants[0];
+    const bundleJar = (item: (typeof allProducts)[number] | undefined) => {
+      const variant = item?.variants.find((entry) => entry.availableForSale) ?? item?.variants[0];
+      if (!item || !variant) return null;
+      return {
+        variantId: variant.id,
+        productId: item.id,
+        price: parseFloat(variant.price.amount),
+        currencyCode: variant.price.currencyCode,
+        available: variant.availableForSale,
+      };
+    };
     return [{
       name: group.name,
       handle10: group.handles[10],
@@ -152,15 +162,8 @@ if (flavorMatch) {
       image20: jar20 ?? jar10,
       current: group.name === flavorMatch.name,
       badge: group.badge ?? null,
-      jar10: tenProduct && original
-        ? {
-            variantId: original.id,
-            productId: tenProduct.id,
-            price: parseFloat(original.price.amount),
-            currencyCode: original.price.currencyCode,
-            available: original.availableForSale,
-          }
-        : null,
+      jar10: bundleJar(tenProduct),
+      jar20: bundleJar(twentyProduct),
     }];
   });
   const reviewOwner = ten ?? product;
