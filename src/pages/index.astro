@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import SaleBanner from "@/components/SaleBanner.astro";
 import Hero from "@/components/Hero.astro";
+import FamilyBundlePromo from "@/components/FamilyBundlePromo.astro";
 import HomeProductCards from "@/components/HomeProductCards.astro";
 import SubscriptionCTA from "@/components/SubscriptionCTA.astro";
 import Testimonials from "@/components/Testimonials.astro";
@@ -95,19 +96,22 @@ if (missing.length || missingFlavors.length) {
   <SaleBanner />
   <Hero />
 
-  <section id="flavors" class="container py-16 md:py-24">
-    <h2 class="font-serif text-3xl tracking-tight md:text-4xl">Shop Purest</h2>
-    <div class="mt-10">
-      <HomeProductCards items={flavorItems} />
-    </div>
-    {moreItems.length > 0 && (
-      <div class="mt-14">
-        <h3 class="text-xs uppercase tracking-widest text-muted-foreground">Kits and accessories</h3>
-        <div class="mt-6">
-          <HomeProductCards items={moreItems} place="center" />
-        </div>
+  <section id="flavors" class="scroll-mt-16 bg-white">
+    <FamilyBundlePromo />
+    <div class="container py-16 md:py-24">
+      <h2 id="jars" class="scroll-mt-24 font-serif text-3xl tracking-tight md:text-4xl">Shop Purest</h2>
+      <div class="mt-10">
+        <HomeProductCards items={flavorItems} />
       </div>
-    )}
+      {moreItems.length > 0 && (
+        <div class="mt-14">
+          <h3 class="text-xs uppercase tracking-widest text-muted-foreground">Kits and accessories</h3>
+          <div class="mt-6">
+            <HomeProductCards items={moreItems} place="center" />
+          </div>
+        </div>
+      )}
+    </div>
   </section>
 
   <Comparison />
