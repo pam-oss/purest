@@ -183,8 +183,8 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                     active ? "border-[3px] border-black" : "border border-black"
                   }`}
                 >
-                  <span className="text-xs font-medium sm:text-sm">{name}</span>
-                  <span className="mt-0.5 text-[10px] font-normal leading-tight sm:text-xs">{detail}</span>
+                  <span className="font-serif text-[13px] font-normal leading-tight tracking-tight text-black sm:text-sm">{name}</span>
+                  <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-neutral-500 sm:text-[11px]">{detail}</span>
                 </a>
               </div>
             );
@@ -202,8 +202,8 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                 purchaseType === "bundle" ? "border-[3px] border-black" : "border border-black"
               }`}
             >
-              <span className="text-xs font-medium sm:text-sm">Family Bundle</span>
-              <span className="mt-1 text-[10px] leading-tight sm:text-xs">Buy 4, get the 5th free. Save 20%.</span>
+              <span className="font-serif text-[13px] font-normal leading-tight tracking-tight text-black sm:text-sm">Family Bundle</span>
+              <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-neutral-500 sm:text-[11px]">Buy 4, get the 5th free. Save 20%.</span>
             </button>
           </div>
         </div>
@@ -330,10 +330,9 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-black">
-          <span>Satisfaction guaranteed</span>
-          <span>Free shipping over $45</span>
-        </div>
+        <p className="text-center font-sans text-xs font-light italic tracking-[0.12em] text-neutral-600">
+          Free shipping over $45
+        </p>
 
         <div>
           <h2 className="font-serif text-lg tracking-tight">Dose it your way</h2>
