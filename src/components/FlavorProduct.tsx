@@ -681,7 +681,6 @@ function IngredientsDialog({
         </div>
         <p className="mt-1 text-sm text-muted-foreground">{flavorName}, {size.label}</p>
         {size.ingredientText && <p className="mt-4 text-sm leading-relaxed">{size.ingredientText}</p>}
-        {size.citricNote && <p className="mt-3 text-sm leading-relaxed text-foreground/75">{size.citricNote}</p>}
         {size.labelImages.length > 0 && (
           <div className="mt-4 space-y-4">
             {size.labelImages.map((image) => (
