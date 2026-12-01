@@ -10,6 +10,7 @@
 
 import mockProducts from "@/data/products.json";
 import { applyProductClaims, rewriteApprovedClaims } from "@/lib/claims";
+import { editedLabelUrl } from "@/lib/edited-labels";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
 
@@ -64,6 +65,7 @@ export interface Product {
   descriptionHtml: string;
   priceRange: { minVariantPrice: Money };
   image: ProductImage | null;
+  images?: ProductImage[];
   variants: ProductVariant[];
   sellingPlanGroups: SellingPlanGroup[];
 }
@@ -145,7 +147,7 @@ export async function getProducts(): Promise<Product[]> {
     if (import.meta.env.PUBLIC_PUREST_PUBLIC_CATALOG === "1") {
       const { loadPublicCatalog } = await import("@/lib/public-catalog");
       const products = await loadPublicCatalog();
-      return products.map(({ images: _images, ...product }) => product);
+      return products;
     }
     return (mockProducts as Product[]).map((product) => {
       const copy = applyProductClaims(product.handle, product.description, product.descriptionHtml ?? "");
@@ -161,7 +163,7 @@ export async function getProducts(): Promise<Product[]> {
           description
           handle
           priceRange { minVariantPrice { amount currencyCode } }
-          images(first: 1) { edges { node { url altText } } }
+          images(first: 12) { edges { node { url altText } } }
           variants(first: 10) {
             edges {
               node {
@@ -226,6 +228,7 @@ export async function getProducts(): Promise<Product[]> {
       handle: node.handle,
       priceRange: node.priceRange,
       image: node.images.edges[0]?.node ?? null,
+      images: node.images.edges.map((edge) => edge.node),
       variants: node.variants.edges.map((e) => e.node),
       sellingPlanGroups: (node.sellingPlanGroups?.edges ?? []).map((g: any) => ({
         name: g.node.name,
@@ -248,17 +251,30 @@ export async function getProducts(): Promise<Product[]> {
  * In mock mode (no Shopify creds), redirects to /thank-you instead.
  */
 export async function createCheckout(
-  lines: { variantId: string; quantity: number; sellingPlanId?: string }[],
+  lines: {
+    variantId: string;
+    quantity: number;
+    sellingPlanId?: string;
+    attributes?: { key: string; value: string }[];
+  }[],
 ): Promise<string> {
   if (!hasShopify) {
     return "/thank-you";
   }
   const cartLines = lines
-    .map((l) => {
-      const base = `merchandiseId: "${l.variantId}", quantity: ${l.quantity}`;
-      return l.sellingPlanId
-        ? `{ ${base}, sellingPlanId: "${l.sellingPlanId}" }`
-        : `{ ${base} }`;
+    .map((line) => {
+      const parts = [
+        `merchandiseId: ${JSON.stringify(line.variantId)}`,
+        `quantity: ${line.quantity}`,
+      ];
+      if (line.sellingPlanId) parts.push(`sellingPlanId: ${JSON.stringify(line.sellingPlanId)}`);
+      if (line.attributes?.length) {
+        const attributes = line.attributes
+          .map((attribute) => `{ key: ${JSON.stringify(attribute.key)}, value: ${JSON.stringify(attribute.value)} }`)
+          .join(", ");
+        parts.push(`attributes: [${attributes}]`);
+      }
+      return `{ ${parts.join(", ")} }`;
     })
     .join(", ");
   const query = `mutation {
@@ -280,6 +296,62 @@ export async function createCheckout(
     throw new Error(all || "Failed to create checkout");
   }
   return rewriteToShopifyDomain(data.cartCreate.cart.checkoutUrl);
+}
+
+/**
+ * Reads automatic discount allocations from a Storefront cart.
+ * Returns null when Shopify has no active discount, so the preview can use the scheduled rule locally.
+ */
+export async function readAutomaticDiscount(
+  lines: { variantId: string; quantity: number; sellingPlanId?: string }[],
+): Promise<{ amount: number; currencyCode: string } | null> {
+  if (!hasShopify || lines.length === 0) return null;
+  const query = `mutation CartDiscount($lines: [CartLineInput!]!) {
+    cartCreate(input: { lines: $lines }) {
+      cart {
+        discountAllocations { discountedAmount { amount currencyCode } }
+        lines(first: 30) {
+          edges { node { discountAllocations { discountedAmount { amount currencyCode } } } }
+        }
+      }
+      userErrors { message }
+    }
+  }`;
+  type Money = { amount: string; currencyCode: string };
+  type Allocation = { discountedAmount: Money };
+  type Resp = {
+    cartCreate: {
+      cart: {
+        discountAllocations: Allocation[];
+        lines: { edges: { node: { discountAllocations: Allocation[] } }[] };
+      } | null;
+      userErrors: { message: string }[];
+    };
+  };
+  try {
+    const { data, errors } = await shopifyFetch<Resp>(query, {
+      lines: lines.map((line) => ({
+        merchandiseId: line.variantId,
+        quantity: line.quantity,
+        ...(line.sellingPlanId ? { sellingPlanId: line.sellingPlanId } : {}),
+      })),
+    });
+    const cart = data?.cartCreate.cart;
+    if (errors?.length || data?.cartCreate.userErrors.length || !cart) return null;
+    const lineAmount = cart.lines.edges.reduce(
+      (sum, edge) => sum + edge.node.discountAllocations.reduce((inner, entry) => inner + Number(entry.discountedAmount.amount), 0),
+      0,
+    );
+    const cartAmount = cart.discountAllocations.reduce((sum, entry) => sum + Number(entry.discountedAmount.amount), 0);
+    const amount = Math.round((lineAmount > 0 ? lineAmount : cartAmount) * 100) / 100;
+    if (!(amount > 0)) return null;
+    const currencyCode = cart.discountAllocations[0]?.discountedAmount.currencyCode
+      ?? cart.lines.edges[0]?.node.discountAllocations[0]?.discountedAmount.currencyCode
+      ?? "USD";
+    return { amount, currencyCode };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -398,7 +470,7 @@ export async function getProduct(handle: string): Promise<Product & { images: Pr
     console.warn('[shopify] getProduct partial errors:', errors.map(e => e.message).join('; '));
   }
   const p = data.product;
-  const images = p.images.edges.map((e: any) => e.node);
+  const images = p.images.edges.map((e: any) => ({ ...e.node, url: editedLabelUrl(e.node.url) }));
   const copy = applyProductClaims(p.handle, p.description, p.descriptionHtml ?? "");
   return applyCurrentPrice(withDisplayTitle({
     id: p.id, title: p.title, description: copy.description, descriptionHtml: copy.descriptionHtml, handle: p.handle,

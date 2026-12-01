@@ -28,7 +28,13 @@ export interface CartItem {
   price: number;
   currencyCode: string;
   imageUrl: string | null;
+  handle?: string;
   quantity: number;
+  /** Groups five jar lines into one Family Bundle row. Shopify still receives each jar. */
+  lineId?: string;
+  bundleId?: string;
+  bundleSlot?: number;
+  bundleServings?: 10 | 20;
   sellingPlanId?: string;
   sellingPlanName?: string;
   availablePlans?: CartPlan[];
@@ -76,16 +82,23 @@ if (typeof window !== "undefined") {
 
 // --- Actions ---------------------------------------------------------------
 
+function sameLine(left: CartItem, right: Omit<CartItem, "quantity">): boolean {
+  if (right.bundleId && right.bundleSlot) {
+    return left.bundleId === right.bundleId && left.bundleSlot === right.bundleSlot;
+  }
+  return !left.bundleId && left.variantId === right.variantId;
+}
+
 export function addToCart(item: Omit<CartItem, "quantity">, quantity = 1): void {
   const titled = { ...item, title: displayProductTitle(item.title) };
   const current = $cart.get();
-  const existing = current.find((c) => c.variantId === titled.variantId);
+  const existing = current.find((entry) => sameLine(entry, titled));
   if (existing) {
     $cart.set(
-      current.map((c) =>
-        c.variantId === titled.variantId
-          ? { ...c, title: titled.title, quantity: c.quantity + quantity }
-          : c,
+      current.map((entry) =>
+        sameLine(entry, titled)
+          ? { ...entry, title: titled.title, quantity: entry.quantity + quantity }
+          : entry,
       ),
     );
   } else {
@@ -118,12 +131,26 @@ export function updateQuantity(variantId: string, quantity: number): void {
     return;
   }
   $cart.set(
-    $cart.get().map((c) => (c.variantId === variantId ? { ...c, quantity } : c)),
+    $cart.get().map((c) => (c.variantId === variantId && !c.bundleId ? { ...c, quantity } : c)),
   );
 }
 
 export function removeFromCart(variantId: string): void {
-  $cart.set($cart.get().filter((c) => c.variantId !== variantId));
+  $cart.set($cart.get().filter((c) => c.variantId !== variantId || c.bundleId));
+}
+
+export function updateBundleQuantity(bundleId: string, quantity: number): void {
+  if (quantity <= 0) {
+    removeBundle(bundleId);
+    return;
+  }
+  $cart.set(
+    $cart.get().map((item) => (item.bundleId === bundleId ? { ...item, quantity } : item)),
+  );
+}
+
+export function removeBundle(bundleId: string): void {
+  $cart.set($cart.get().filter((item) => item.bundleId !== bundleId));
 }
 
 export function updateSellingPlan(variantId: string, plan: CartPlan | null): void {

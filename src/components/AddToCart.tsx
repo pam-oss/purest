@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart-store";
 import { displayProductTitle } from "@/lib/product-title";
 import type { Product, SellingPlan } from "@/lib/shopify";
+import { subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
 
 export default function AddToCart({ product }: { product: Product }) {
@@ -39,13 +40,10 @@ export default function AddToCart({ product }: { product: Product }) {
   );
 
   const selectedPlan = allPlans.find((p) => p.id === selectedPlanId);
-
-  // Try to extract discount percentage from the plan's price adjustments
-  function getPlanDiscount(plan: SellingPlan): string {
-    const adj = plan.priceAdjustments?.[0]?.adjustmentValue as any;
-    if (adj?.adjustmentPercentage) return `${adj.adjustmentPercentage}% off`;
-    return "discounted";
-  }
+  const unit = variant ? parseFloat(variant.price.amount) : 0;
+  const currency = variant?.price.currencyCode ?? "USD";
+  const subscribeAmount = subscribeUnitPrice(selectedPlan, unit);
+  const subscribeOff = subscribePercent(selectedPlan, unit);
 
   function handleAdd() {
     if (!variant) return;
@@ -148,10 +146,17 @@ export default function AddToCart({ product }: { product: Product }) {
                 <span className="w-2 h-2 rounded-full bg-foreground block" />
               )}
             </span>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">Subscribe &amp; Save</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-sm font-medium leading-snug text-black">{subscribeLabel(subscribeOff)}</span>
+                <span className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-black">
+                  {subscribeAmount !== null && (
+                    <span className="mr-1.5 line-through">{formatPrice(unit, currency)}</span>
+                  )}
+                  <span>{formatPrice(subscribeAmount ?? unit, currency)}</span>
+                </span>
               </div>
+              <p className="mt-0.5 text-xs leading-relaxed text-black">{subscribeDetail(subscribeOff)}</p>
               {/* Plan frequency selector */}
               {purchaseType === "subscribe" && allPlans.length > 1 && (
                 <select
@@ -181,7 +186,7 @@ export default function AddToCart({ product }: { product: Product }) {
         disabled={soldOut}
         onClick={handleAdd}
       >
-        {soldOut ? "Sold out" : purchaseType === "subscribe" ? "Subscribe & Save" : "Add to cart"}
+        {soldOut ? "Sold out" : purchaseType === "subscribe" ? "Subscribe" : "Add to cart"}
       </Button>
 
       {/* Trust badges */}

@@ -7,6 +7,14 @@ import { flavorCopyFor } from "@/lib/flavor-copy";
 import type { ReviewSummary } from "@/lib/reviews";
 import type { Product, ProductImage } from "@/lib/shopify";
 
+export interface BundleJar {
+  variantId: string;
+  productId: string;
+  price: number;
+  currencyCode: string;
+  available: boolean;
+}
+
 export interface FlavorTile {
   name: string;
   handle10: string;
@@ -15,6 +23,8 @@ export interface FlavorTile {
   image20: string | null;
   current: boolean;
   badge: string | null;
+  jar10: BundleJar | null;
+  jar20: BundleJar | null;
 }
 
 export interface FlavorSizeOption {
