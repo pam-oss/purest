@@ -43,12 +43,10 @@ export default function ProductCard({ product }: Props) {
   // Get subscribe price for a given plan
   function getPlanPrice(plan: SellingPlan): string | null {
     if (!plan || !price) return null;
-    const adj = plan.priceAdjustments?.[0]?.adjustmentValue as any;
     const basePrice = parseFloat(price.amount);
-    if (adj?.adjustmentPercentage) {
-      const subPrice = basePrice * (1 - adj.adjustmentPercentage / 100);
-      return formatPrice(subPrice.toFixed(2), price.currencyCode);
-    }
+    const subscribed = subscribeUnitPrice(plan, basePrice);
+    if (subscribed !== null) return formatPrice(subscribed, price.currencyCode);
+    const adj = plan.priceAdjustments?.[0]?.adjustmentValue as any;
     if (adj?.adjustmentAmount?.amount) {
       const subPrice = basePrice - parseFloat(adj.adjustmentAmount.amount);
       return formatPrice(subPrice.toFixed(2), price.currencyCode);

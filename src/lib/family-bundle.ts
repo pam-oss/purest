@@ -47,12 +47,38 @@ function outsideCharge(item: CartItem): number {
   return unit * item.quantity;
 }
 
-/** Three paid jars. Subscription takes 13.33% off that amount once, so the cents match the picker. */
+/**
+ * Three paid jars. A subscribed bundle takes 13% off each paid line.
+ * The cheapest line stays free, so the total is the sum of those line prices.
+ */
 export function bundlePaidTotal(lines: CartItem[]): number {
   const free = freeBundleLine(lines);
-  const full = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-  const paid = full - (free ? free.price * free.quantity : 0);
-  return lines.some((line) => line.sellingPlanId) ? money((paid * 13) / 15) : money(paid);
+  const subscribed = lines.some((line) => line.sellingPlanId);
+  let total = 0;
+  for (const line of lines) {
+    if (free && line.lineId === free.lineId) continue;
+    const unit = subscribed ? subscribeUnitPrice(undefined, line.price) ?? line.price : line.price;
+    total += unit * line.quantity;
+  }
+  return money(total);
+}
+
+/** One bundle of jar prices. The least expensive jar is free. Ties free the last of those jars. */
+export function chargeForJarPrices(prices: number[], subscribed: boolean): { full: number; due: number } {
+  const full = money(prices.reduce((sum, price) => sum + price, 0));
+  if (!prices.length) return { full: 0, due: 0 };
+  let freeAt = 0;
+  for (let index = 1; index < prices.length; index += 1) {
+    const price = prices[index];
+    if (price < prices[freeAt] || price === prices[freeAt]) freeAt = index;
+  }
+  let due = 0;
+  prices.forEach((price, index) => {
+    if (index === freeAt) return;
+    const unit = subscribed ? subscribeUnitPrice(undefined, price) ?? price : price;
+    due += unit;
+  });
+  return { full, due: money(due) };
 }
 
 /** Bundle price is three paid jars. Jars outside the bundle stay at full price, or their own subscribe price. */

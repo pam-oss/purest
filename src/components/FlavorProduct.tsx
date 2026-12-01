@@ -5,6 +5,7 @@ import { addToCart } from "@/lib/cart-store";
 import { withLifestyleFirst, type FlavorPageModel, type FlavorSizeOption } from "@/lib/flavors";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import type { ProductImage, SellingPlan } from "@/lib/shopify";
+import { chargeForJarPrices } from "@/lib/family-bundle";
 import { deliveryLabel, monthlyPlan, subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
 
@@ -76,7 +77,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const bundleQuote = quoteBundle(tiles, bundleCounts, bundleServings, unit, currency);
   const bundleFull = bundleQuote.full;
   const bundleSale = bundleQuote.sale;
-  const bundleSubscribe = Math.round(((bundleSale * 13) / 15) * 100) / 100;
+  const bundleSubscribe = bundleQuote.subscribe;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
   const subscribeAmount = subscribeUnitPrice(selectedPlan, unit);
   const subscribeOff = subscribePercent(selectedPlan, unit);
@@ -554,17 +555,15 @@ function quoteBundle(
   });
   const unit = priced[0]?.jar.price ?? fallbackUnit;
   const currencyCode = priced[0]?.jar.currencyCode ?? fallbackCurrency;
-  let selectedTotal = 0;
-  let selectedCount = 0;
+  const prices: number[] = [];
   for (const { tile, jar } of priced) {
     const count = counts[tile.handle10] ?? 0;
-    if (!count) continue;
-    selectedTotal += jar.price * count;
-    selectedCount += count;
+    for (let copy = 0; copy < count; copy += 1) prices.push(jar.price);
   }
-  const full = Math.round((selectedTotal + unit * Math.max(0, 4 - selectedCount)) * 100) / 100;
-  const sale = Math.round((full - unit) * 100) / 100;
-  return { full, sale: sale > 0 ? sale : 0, currencyCode };
+  while (prices.length < 4) prices.push(unit);
+  const oneTime = chargeForJarPrices(prices, false);
+  const subscribed = chargeForJarPrices(prices, true);
+  return { full: oneTime.full, sale: oneTime.due, subscribe: subscribed.due, currencyCode };
 }
 
 export function DoseItYourWay() {

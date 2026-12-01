@@ -1,19 +1,22 @@
 import type { SellingPlan } from "@/lib/shopify";
 
-/** Preview rate Pam set. Shopify and Appstle still use the old plan until they are updated. */
-export const SUBSCRIBE_PERCENT = 13.33;
+/** Flat 13% off, matching the live Appstle selling plans. */
+export const SUBSCRIBE_PERCENT = 13;
 
 export function money(amount: number): number {
   return Math.round(amount * 100) / 100;
 }
 
 /**
- * 13.33% is 2/15, the rate that turns $45 into $39.
- * Multiply by 13/15 so the cents match Pam's prices.
+ * 13% off one line. The discount is rounded to the cent, then taken off the line,
+ * which is how Shopify and Appstle price a percentage selling plan.
+ * $25.99 becomes $22.61. $52.00 becomes $45.24.
  */
 export function subscribeUnitPrice(_plan: SellingPlan | undefined, oneTime: number): number | null {
   if (!Number.isFinite(oneTime)) return null;
-  return money((oneTime * 13) / 15);
+  const cents = Math.round(oneTime * 100);
+  const discountCents = Math.round((cents * SUBSCRIBE_PERCENT) / 100);
+  return (cents - discountCents) / 100;
 }
 
 export function subscribePercent(plan: SellingPlan | undefined, oneTime: number): number | null {
