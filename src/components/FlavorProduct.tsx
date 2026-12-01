@@ -72,8 +72,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const currency = variant?.price.currencyCode ?? selected.product.priceRange.minVariantPrice.currencyCode;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
   const subscribeAmount = selectedPlan ? discounted(selectedPlan, unit) : null;
-  const subscribePercent = savingsPercent(unit, subscribeAmount);
-  const subscribeLabel = subscribePercent ? `Subscribe and save ${subscribePercent}%` : "Subscribe and save";
+  const subscribeLabel = "Subscribe and save up to 20%";
   const subtitle = `${flavorName}, ${selected.label}`;
   const images = galleryImages(selected);
 
@@ -290,7 +289,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               </span>
               <span className="flex-1">
                 <span className="block text-sm font-medium text-black">{subscribeLabel}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-black">Free shipping on every subscription order.</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-black">10% off to start, more the longer you stay. Free US shipping on every order.</span>
                 {purchaseType === "subscribe" && selectedPlan && (
                   <span className="mt-0.5 block text-xs text-muted-foreground">{selectedPlan.name}</span>
                 )}
@@ -429,16 +428,6 @@ function plansFor(size: FlavorSizeOption | undefined): SellingPlan[] {
 function galleryImages(size: FlavorSizeOption): ProductImage[] {
   const images = size.product.images.length > 0 ? size.product.images : size.product.image ? [size.product.image] : [];
   return withLifestyleFirst(images);
-}
-
-/** Percent off, from the subscribe price shown next to the one time price. */
-function savingsPercent(oneTime: number, subscribe: number | null): number | null {
-  if (subscribe === null || !Number.isFinite(oneTime) || oneTime <= 0) return null;
-  const full = Math.round(oneTime * 100) / 100;
-  const sale = Math.round(subscribe * 100) / 100;
-  if (sale >= full) return null;
-  const percent = Math.round((1 - sale / full) * 100);
-  return percent > 0 ? percent : null;
 }
 
 function discountPercent(plan: SellingPlan): number {
