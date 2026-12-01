@@ -13,7 +13,7 @@ const categoryFaqs = [
   },
   {
     q: "Does Purest contain natural flavors?",
-    a: "No. Purest does not use natural flavors, artificial dyes, maltodextrin, or anti-caking agents."
+    a: "No. Purest does not use natural flavors, artificial dyes, maltodextrin, or anti caking agents."
   },
   {
     q: "Which real fruit electrolyte flavors are available?",
@@ -47,7 +47,7 @@ const categoryFaqs = [
       Purest is a <strong>real fruit electrolyte packaged in a clear glass jar</strong>. We combine real freeze dried fruit with French gray sea salt and make the ingredients visible through the glass.
     </p>
     <p class="text-base text-foreground/75 mb-12 leading-relaxed">
-      No natural flavors, artificial dyes, maltodextrin, preservatives, or anti-caking agents. The flavor and natural color come from the fruit itself.
+      No natural flavors, artificial dyes, maltodextrin, preservatives, or anti caking agents. The flavor and natural color come from the fruit itself.
     </p>
 
     <div class="space-y-12">
@@ -63,9 +63,33 @@ const categoryFaqs = [
             <h3 class="font-serif font-semibold text-lg mb-1">French Gray Sea Salt</h3>
             <p class="text-sm text-muted-foreground">Hand-harvested from France's Atlantic coast. Unrefined, unbleached, naturally rich in 85+ trace minerals. Not the cheap table salt used in most sports drinks.</p>
           </div>
-          <div class="border-l-4 border-foreground pl-5 py-1 sm:col-span-2">
+          <div class="border-l-4 border-foreground pl-5 py-1">
             <h3 class="font-serif font-semibold text-lg mb-1">Citric Acid</h3>
-            <p class="text-sm text-muted-foreground">Our citric acid is fermented from cassava root and is non GMO. It gives each fruit flavor its bright, tart taste.</p>
+            <p class="text-sm text-muted-foreground">Our citric acid is fermented from cassava root and is non GMO. It gives each fruit flavor its bright, tart taste. It is on every flavor label except Chocolate.</p>
+          </div>
+          <div class="border-l-4 border-foreground pl-5 py-1">
+            <h3 class="font-serif font-semibold text-lg mb-1">Sodium Bicarbonate</h3>
+            <p class="text-sm text-muted-foreground">Gives a light fizz and adds sodium. It is on every flavor label.</p>
+          </div>
+          <div class="border-l-4 border-foreground pl-5 py-1">
+            <h3 class="font-serif font-semibold text-lg mb-1">Organic Monk Fruit</h3>
+            <p class="text-sm text-muted-foreground">On Ginger Lime, Hibiscus Lime, Passion Cherry, and Chocolate. 10 serving labels say organic monk fruit. 20 serving labels say organic monk fruit extract. Cranberry does not list it.</p>
+          </div>
+          <div class="border-l-4 border-foreground pl-5 py-1">
+            <h3 class="font-serif font-semibold text-lg mb-1">Stevia Leaf Extract</h3>
+            <p class="text-sm text-muted-foreground">On Cranberry, Passion Cherry, and Chocolate, and on the Hibiscus Lime 20 serving label. 10 serving labels say stevia leaf extract. 20 serving labels say organic stevia leaf extract. Ginger Lime does not list it.</p>
+          </div>
+          <div class="border-l-4 border-foreground pl-5 py-1">
+            <h3 class="font-serif font-semibold text-lg mb-1">Organic Cacao</h3>
+            <p class="text-sm text-muted-foreground">Chocolate labels list organic cacao.</p>
+          </div>
+          <div class="border-l-4 border-foreground pl-5 py-1">
+            <h3 class="font-serif font-semibold text-lg mb-1">Organic Cordyceps</h3>
+            <p class="text-sm text-muted-foreground">Chocolate 10 serving labels say organic cordyceps mushroom. Chocolate 20 serving labels say organic cordyceps (fruiting body).</p>
+          </div>
+          <div class="border-l-4 border-foreground pl-5 py-1 sm:col-span-2">
+            <h3 class="font-serif font-semibold text-lg mb-1">Dried Coconut Water</h3>
+            <p class="text-sm text-muted-foreground">Hibiscus Lime only. 10 serving labels say dried coconut water. 20 serving labels say organic freeze dried coconut water powder.</p>
           </div>
         </div>
       </div>
@@ -80,7 +104,7 @@ const categoryFaqs = [
             ["Maltodextrin", "A cheap filler that spikes blood sugar. Not here."],
             ["Natural flavors", "An industry loophole for lab-made chemicals. We use actual fruit."],
             ["Preservatives", "Nothing to extend shelf life artificially"],
-            ["Anti-caking agents", "No silicon dioxide or other processing aids"],
+            ["Anti caking agents", "No silicon dioxide or other processing aids"],
           ].map(([title, desc]) => (
             <div class="flex gap-3 items-start p-3 border-b border-border last:border-0">
               <div>
