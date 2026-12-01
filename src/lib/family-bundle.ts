@@ -1,5 +1,6 @@
 import type { CartItem } from "@/lib/cart-store";
 import { FLAVOR_GROUPS } from "@/lib/flavors";
+import { money, subscribeUnitPrice } from "@/lib/subscribe-offer";
 
 /** Same rule as Shopify automatic discount 2051882254524: 20% off once any 5 of these jars are in the cart. */
 export const FAMILY_BUNDLE_PERCENT = 20;
@@ -31,10 +32,6 @@ export function isQualifyingJar(item: Pick<CartItem, "productId" | "sellingPlanI
   return PRODUCT_IDS.has(productKey(item.productId));
 }
 
-function money(amount: number): number {
-  return Math.round(amount * 100) / 100;
-}
-
 /** The free jar is the least expensive one in that bundle. Ties use the last of those jars. */
 export function freeBundleLine(lines: CartItem[]): CartItem | null {
   if (!lines.length) return null;
@@ -45,21 +42,31 @@ export function freeBundleLine(lines: CartItem[]): CartItem | null {
   });
 }
 
-/** What the shopper sees: bundle price is four jars, and jars outside the bundle stay full price. */
+function outsideCharge(item: CartItem): number {
+  const unit = item.sellingPlanId ? subscribeUnitPrice(undefined, item.price) ?? item.price : item.price;
+  return unit * item.quantity;
+}
+
+/** Three paid jars. Subscription takes 13.33% off that amount once, so the cents match the picker. */
+export function bundlePaidTotal(lines: CartItem[]): number {
+  const free = freeBundleLine(lines);
+  const full = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+  const paid = full - (free ? free.price * free.quantity : 0);
+  return lines.some((line) => line.sellingPlanId) ? money((paid * 13) / 15) : money(paid);
+}
+
+/** Bundle price is three paid jars. Jars outside the bundle stay at full price, or their own subscribe price. */
 export function visibleCartTotal(items: CartItem[]): number {
   const seen = new Set<string>();
   let total = 0;
   for (const item of items) {
     if (!item.bundleId) {
-      total += item.price * item.quantity;
+      total += outsideCharge(item);
       continue;
     }
     if (seen.has(item.bundleId)) continue;
     seen.add(item.bundleId);
-    const lines = items.filter((entry) => entry.bundleId === item.bundleId);
-    const free = freeBundleLine(lines);
-    const full = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-    total += full - (free ? free.price * free.quantity : 0);
+    total += bundlePaidTotal(items.filter((entry) => entry.bundleId === item.bundleId));
   }
   return money(total);
 }

@@ -5,7 +5,7 @@ import { addToCart } from "@/lib/cart-store";
 import { withLifestyleFirst, type FlavorPageModel, type FlavorSizeOption } from "@/lib/flavors";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import type { ProductImage, SellingPlan } from "@/lib/shopify";
-import { subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
+import { deliveryLabel, monthlyPlan, subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
 
 /**
@@ -24,6 +24,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const [bundleServings, setBundleServings] = useState<10 | 20>(10);
   const initialPlans = plansFor(initial);
   const [purchaseType, setPurchaseType] = useState<"one-time" | "subscribe" | "bundle">("one-time");
+  const [bundlePlan, setBundlePlan] = useState<"subscribe" | "one-time">("subscribe");
   const [planId, setPlanId] = useState(initialPlans[0]?.id ?? "");
   const purchaseTypeRef = useRef(purchaseType);
   purchaseTypeRef.current = purchaseType;
@@ -75,6 +76,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const bundleQuote = quoteBundle(tiles, bundleCounts, bundleServings, unit, currency);
   const bundleFull = bundleQuote.full;
   const bundleSale = bundleQuote.sale;
+  const bundleSubscribe = Math.round(((bundleSale * 13) / 15) * 100) / 100;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
   const subscribeAmount = subscribeUnitPrice(selectedPlan, unit);
   const subscribeOff = subscribePercent(selectedPlan, unit);
@@ -97,9 +99,13 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   }
 
   function chooseBundle() {
+    const ten = sizes.find((size) => size.servings === 10) ?? selected;
+    const plan = monthlyPlan(plansFor(ten));
     setPurchaseType("bundle");
+    setBundlePlan("subscribe");
     setBundleCounts({});
     setBundleServings(10);
+    if (plan) setPlanId(plan.id);
   }
 
   function bundleJar(tile: (typeof tiles)[number]) {
@@ -109,22 +115,23 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   function setFlavorCount(handle: string, next: number) {
     setBundleCounts((current) => {
       const others = tiles.reduce((sum, tile) => sum + (tile.handle10 === handle ? 0 : (current[tile.handle10] ?? 0)), 0);
-      const value = Math.max(0, Math.min(next, 5 - others));
+      const value = Math.max(0, Math.min(next, 4 - others));
       return { ...current, [handle]: value };
     });
   }
 
   function handleAdd() {
     if (purchaseType === "bundle") {
-      if (bundleCount !== 5) return;
+      if (bundleCount !== 4) return;
       const picked = tiles.flatMap((tile) => {
         const count = bundleCounts[tile.handle10] ?? 0;
         const jar = bundleJar(tile);
         return count > 0 && jar ? [{ tile, jar, count }] : [];
       });
       const total = picked.reduce((sum, entry) => sum + entry.count, 0);
-      if (total !== 5 || picked.some((entry) => !entry.jar.available)) return;
+      if (total !== 4 || picked.some((entry) => !entry.jar.available)) return;
       const bundleId = `bundle-${Date.now().toString(36)}`;
+      const subscribing = bundlePlan === "subscribe" && selectedPlan;
       let slot = 1;
       for (const entry of picked) {
         for (let copy = 0; copy < entry.count; copy += 1) {
@@ -142,6 +149,8 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               currencyCode: entry.jar.currencyCode,
               imageUrl: bundleServings === 20 ? entry.tile.image20 ?? entry.tile.image10 : entry.tile.image10 ?? entry.tile.image20,
               handle: bundleServings === 20 ? entry.tile.handle20 ?? entry.tile.handle10 : entry.tile.handle10,
+              sellingPlanId: subscribing ? selectedPlan.id : undefined,
+              sellingPlanName: subscribing ? selectedPlan.name : undefined,
             },
             1,
           );
@@ -256,7 +265,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               }`}
             >
               <span className="font-serif text-[13px] font-normal leading-tight tracking-tight text-black sm:text-sm">Family Bundle</span>
-              <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-black sm:text-[11px]">Buy 4, get the 5th free. Save 20%.</span>
+              <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-black sm:text-[11px]">Buy 3, get the 4th free.</span>
             </button>
           </div>
         </div>
@@ -274,7 +283,12 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => setBundleServings(size)}
+                    onClick={() => {
+                      setBundleServings(size);
+                      const next = sizes.find((entry) => entry.servings === size);
+                      const plan = monthlyPlan(plansFor(next));
+                      if (plan) setPlanId(plan.id);
+                    }}
                     className={`flex flex-col items-center justify-center bg-white px-1 py-3 text-center text-black ${
                       active ? "border-[3px] border-black" : "border border-black"
                     }`}
@@ -288,8 +302,8 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           )}
           {purchaseType === "bundle" && (
             <div className="mb-3 text-center text-sm text-black">
-              <p>Buy 4, get the 5th free.</p>
-              <p className="mt-1 tabular-nums" data-bundle-count={bundleCount}>{bundleCount} of 5 jars</p>
+              <p>Buy 3, get the 4th free.</p>
+              <p className="mt-1 tabular-nums" data-bundle-count={bundleCount}>{bundleCount} of 4 jars</p>
             </div>
           )}
           <ul
@@ -322,7 +336,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                           onChange={(event) => setFlavorCount(tile.handle10, Number(event.target.value))}
                           className="w-full border border-black bg-white px-1 py-1 text-center text-sm text-black disabled:opacity-40"
                         >
-                          {Array.from({ length: (bundleCounts[tile.handle10] ?? 0) + (5 - bundleCount) + 1 }, (_, value) => (
+                          {Array.from({ length: (bundleCounts[tile.handle10] ?? 0) + (4 - bundleCount) + 1 }, (_, value) => (
                             <option key={value} value={value}>{value}</option>
                           ))}
                         </select>
@@ -357,14 +371,50 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
 
         {purchaseType === "bundle" ? (
           <div className="overflow-hidden rounded-xl border border-black bg-white" data-bundle-price>
-            <div className="flex w-full items-center gap-3 px-4 py-3">
-              <RadioMark selected />
-              <span className="flex-1 text-sm font-medium text-black">Buy 4, get the 5th free</span>
+            <button
+              type="button"
+              onClick={() => setBundlePlan("subscribe")}
+              className="flex w-full items-start gap-3 bg-white px-4 py-3 text-left"
+            >
+              <span className="mt-0.5"><RadioMark selected={bundlePlan === "subscribe"} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-start justify-between gap-2">
+                  <span className="text-sm font-medium text-black">Subscribe & Save</span>
+                  <span className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-black">
+                    <span className="mr-1.5 line-through">{formatPrice(bundleFull, currency)}</span>
+                    <span>{formatPrice(bundleSubscribe, currency)}</span>
+                  </span>
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-black">{subscribeNote}</span>
+              </span>
+            </button>
+            {bundlePlan === "subscribe" && (
+              <div className="border-t border-black bg-white px-4 py-3">
+                <label className="mb-1 block text-xs text-black" htmlFor="bundle-frequency">Deliver every</label>
+                <select
+                  id="bundle-frequency"
+                  value={planId}
+                  onChange={(event) => setPlanId(event.target.value)}
+                  className="w-full border border-black bg-white px-3 py-2 text-sm text-black"
+                >
+                  {(plans.length ? plans : [{ id: planId, name: "Monthly Subscription" }]).map((plan) => (
+                    <option key={plan.id || plan.name} value={plan.id}>{deliveryLabel(plan.name)}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setBundlePlan("one-time")}
+              className="flex w-full items-center gap-3 border-t border-black bg-white px-4 py-3 text-left"
+            >
+              <RadioMark selected={bundlePlan === "one-time"} />
+              <span className="flex-1 text-sm font-medium text-black">One time purchase</span>
               <span className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-black">
                 <span className="mr-1.5 line-through">{formatPrice(bundleFull, currency)}</span>
                 <span>{formatPrice(bundleSale, currency)}</span>
               </span>
-            </div>
+            </button>
           </div>
         ) : (
         <div className="overflow-hidden rounded-xl border border-black bg-white">
@@ -466,7 +516,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                 : "h-14 flex-1 rounded-full text-base"
             }
             style={purchaseType === "bundle" ? { backgroundColor: "#000000", color: "#ffffff" } : undefined}
-            disabled={purchaseType === "bundle" ? bundleCount !== 5 : soldOut}
+            disabled={purchaseType === "bundle" ? bundleCount !== 4 : soldOut}
             onClick={handleAdd}
           >
             {purchaseType === "bundle"
@@ -512,8 +562,9 @@ function quoteBundle(
     selectedTotal += jar.price * count;
     selectedCount += count;
   }
-  const full = Math.round((selectedTotal + unit * Math.max(0, 5 - selectedCount)) * 100) / 100;
-  return { full, sale: Math.round(full * 0.8 * 100) / 100, currencyCode };
+  const full = Math.round((selectedTotal + unit * Math.max(0, 4 - selectedCount)) * 100) / 100;
+  const sale = Math.round((full - unit) * 100) / 100;
+  return { full, sale: sale > 0 ? sale : 0, currencyCode };
 }
 
 export function DoseItYourWay() {

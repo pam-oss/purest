@@ -22,10 +22,10 @@ import {
 } from "@/lib/cart-store";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import { displayProductTitle } from "@/lib/product-title";
-import { freeBundleLine, visibleCartTotal } from "@/lib/family-bundle";
+import { bundlePaidTotal, freeBundleLine, visibleCartTotal } from "@/lib/family-bundle";
+import { deliveryLabel, subscribeDetail, subscribeUnitPrice } from "@/lib/subscribe-offer";
 import { createCheckout } from "@/lib/shopify";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
-import { subscribeDetail } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
 
 export interface CartUpsell {
@@ -235,7 +235,7 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
   const quantity = first.quantity;
   const free = freeBundleLine(lines);
   const full = money(lines.reduce((sum, line) => sum + line.price * line.quantity, 0));
-  const sale = money(full - (free ? free.price * free.quantity : 0));
+  const sale = bundlePaidTotal(lines);
   const sizeName = first.bundleServings === 20 ? "Large jar" : "Original jar";
   const paid = new Map<string, number>();
   for (const line of lines) {
@@ -264,6 +264,11 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
           <span className="mr-1.5 line-through">{formatPrice(full, first.currencyCode)}</span>
           <span>{formatPrice(sale, first.currencyCode)}</span>
         </div>
+        {first.sellingPlanId && (
+          <p className="mt-1 text-xs leading-relaxed text-black">
+            Subscribe & Save. Deliver every {deliveryLabel(first.sellingPlanName)}.
+          </p>
+        )}
         <ul className="mt-2 space-y-0.5 text-xs leading-snug text-black">
           {[...paid].map(([name, count]) => (
             <li key={name}>{name} x{count}</li>
@@ -337,26 +342,17 @@ function ItemRow({ item }: { item: CartItem }) {
         <div className="mt-auto flex items-center justify-between pt-2">
           <QuantityStepper value={item.quantity} onChange={(next) => updateQuantity(item.variantId, next)} />
           <div className="text-sm font-medium">
-            {item.sellingPlanId && item.availablePlans ? (() => {
-              const plan = item.availablePlans.find((entry) => entry.id === item.sellingPlanId);
-              const disc = plan?.discountPct ?? 0;
-              const subPrice = item.price * item.quantity * (1 - disc / 100);
-              return (
-                <>
-                  <span className="mr-1 line-through text-black">{formatPrice(item.price * item.quantity, item.currencyCode)}</span>
-                  <span>{formatPrice(subPrice, item.currencyCode)}</span>
-                </>
-              );
-            })() : (
+            {item.sellingPlanId ? (
+              <>
+                <span className="mr-1 line-through text-black">{formatPrice(item.price * item.quantity, item.currencyCode)}</span>
+                <span>{formatPrice((subscribeUnitPrice(undefined, item.price) ?? item.price) * item.quantity, item.currencyCode)}</span>
+              </>
+            ) : (
               formatPrice(item.price * item.quantity, item.currencyCode)
             )}
           </div>
         </div>
-        {item.sellingPlanId && item.availablePlans ? (() => {
-          const plan = item.availablePlans.find((entry) => entry.id === item.sellingPlanId);
-          const disc = plan?.discountPct ?? 0;
-          return disc > 0 ? <p className="mt-1 text-xs leading-relaxed text-black">{subscribeDetail(disc)}</p> : null;
-        })() : null}
+        {item.sellingPlanId ? <p className="mt-1 text-xs leading-relaxed text-black">{subscribeDetail()}</p> : null}
       </div>
     </li>
   );

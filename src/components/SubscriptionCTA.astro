@@ -4,7 +4,7 @@ import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 
 const { headline, body, cta } = siteConfig.subscription;
 const { percent = null } = Astro.props as { percent?: number | null };
-const title = percent ? `Subscribe & Save ${percent}%` : headline;
+const title = headline;
 const note = percent
   ? `Save ${percent}% on every order. Free US shipping. Cancel anytime.`
   : null;

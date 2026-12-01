@@ -1,37 +1,43 @@
 import type { SellingPlan } from "@/lib/shopify";
 
-type Adjustment = {
-  adjustmentPercentage?: number;
-  adjustmentAmount?: { amount: string };
-  price?: { amount: string };
-};
+/** Preview rate Pam set. Shopify and Appstle still use the old plan until they are updated. */
+export const SUBSCRIBE_PERCENT = 13.33;
 
-/** Subscribe unit price from the selling plan's first adjustment. */
-export function subscribeUnitPrice(plan: SellingPlan | undefined, oneTime: number): number | null {
-  const adjustment = plan?.priceAdjustments?.[0]?.adjustmentValue as Adjustment | undefined;
-  if (!adjustment || !Number.isFinite(oneTime)) return null;
-  if (adjustment.adjustmentPercentage) return oneTime * (1 - adjustment.adjustmentPercentage / 100);
-  if (adjustment.adjustmentAmount?.amount) return oneTime - parseFloat(adjustment.adjustmentAmount.amount);
-  if (adjustment.price?.amount) return parseFloat(adjustment.price.amount);
-  return null;
+export function money(amount: number): number {
+  return Math.round(amount * 100) / 100;
 }
 
-/** Whole percent off, from the prices the selling plan produces. */
+/**
+ * 13.33% is 2/15, the rate that turns $45 into $39.
+ * Multiply by 13/15 so the cents match Pam's prices.
+ */
+export function subscribeUnitPrice(_plan: SellingPlan | undefined, oneTime: number): number | null {
+  if (!Number.isFinite(oneTime)) return null;
+  return money((oneTime * 13) / 15);
+}
+
 export function subscribePercent(plan: SellingPlan | undefined, oneTime: number): number | null {
-  const sale = subscribeUnitPrice(plan, oneTime);
-  if (sale === null || !Number.isFinite(oneTime) || oneTime <= 0) return null;
-  const full = Math.round(oneTime * 100) / 100;
-  const rounded = Math.round(sale * 100) / 100;
-  if (rounded >= full) return null;
-  const percent = Math.round((1 - rounded / full) * 100);
-  return percent > 0 ? percent : null;
+  if (!plan || !Number.isFinite(oneTime) || oneTime <= 0) return null;
+  return SUBSCRIBE_PERCENT;
 }
 
-export function subscribeLabel(percent: number | null): string {
-  return percent ? `Subscribe & Save ${percent}%` : "Subscribe & Save";
+export function subscribeLabel(_percent?: number | null): string {
+  return "Subscribe & Save";
 }
 
-export function subscribeDetail(percent: number | null): string {
-  const saving = percent ? `Save ${percent}% on every order. ` : "";
-  return `${saving}Free US shipping. Cancel anytime.`;
+export function subscribeDetail(_percent?: number | null): string {
+  return "Automatic delivery on your schedule. Free US shipping. Cancel anytime.";
+}
+
+/** LMNT labels the schedule as "Deliver every 1 month". */
+export function deliveryLabel(name: string | undefined): string {
+  if (!name) return "1 month";
+  if (/every\s*3|3\s*month/i.test(name)) return "3 months";
+  if (/every\s*2|2\s*month/i.test(name)) return "2 months";
+  if (/month/i.test(name)) return "1 month";
+  return name;
+}
+
+export function monthlyPlan<T extends { name: string }>(plans: T[]): T | undefined {
+  return plans.find((plan) => deliveryLabel(plan.name) === "1 month") ?? plans[0];
 }
