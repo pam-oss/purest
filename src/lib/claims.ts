@@ -25,7 +25,7 @@ export function rewriteApprovedClaims(text: string, handle = ""): string {
   next = next.replaceAll(SCIENCE_SODIUM_BEFORE, SCIENCE_SODIUM_AFTER);
   next = next.replaceAll(
     "Real freeze-dried fruit. French gray sea salt. Nothing else.",
-    "Real freeze-dried fruit. Guérande sea salt with 85+ trace minerals. Real hydration.",
+    "Real fruit, real salt, real hydration.",
   );
   next = next.replaceAll(
     "700+ mg naturally occurring sodium per serving",
@@ -35,7 +35,9 @@ export function rewriteApprovedClaims(text: string, handle = ""): string {
     "mg naturally occurring sodium per serving",
     "mg sodium per serving",
   );
-  next = next.replace(/Real fruit\. Real salt\. Nothing else\./g, "Real Fruit. Real Salt. Real Hydration.");
+  next = next.replace(/real fruit\.\s*real salt\.\s*nothing else\.?/gi, "Real fruit, real salt, real hydration.");
+  next = next.replace(/\breal fruit only\b/gi, "Made with real fruit");
+  next = next.replace(/\bonly real fruit\b/gi, "Made with real fruit");
   next = next.replace(
     /Glass ensures that you taste only your water and our premium electrolyte mixes\s*[\u2013\u2014-]\s*nothing else\./gi,
     "Glass ensures that you taste only your water and our premium electrolyte mixes.",
