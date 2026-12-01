@@ -5,6 +5,7 @@ import { addToCart } from "@/lib/cart-store";
 import { withLifestyleFirst, type FlavorPageModel, type FlavorSizeOption } from "@/lib/flavors";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import type { ProductImage, SellingPlan } from "@/lib/shopify";
+import { subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
 
 /**
@@ -71,8 +72,10 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const unit = variant ? parseFloat(variant.price.amount) : parseFloat(selected.product.priceRange.minVariantPrice.amount);
   const currency = variant?.price.currencyCode ?? selected.product.priceRange.minVariantPrice.currencyCode;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
-  const subscribeAmount = selectedPlan ? discounted(selectedPlan, unit) : null;
-  const subscribeLabel = "Subscribe & Save";
+  const subscribeAmount = subscribeUnitPrice(selectedPlan, unit);
+  const subscribeOff = subscribePercent(selectedPlan, unit);
+  const subscribeTitle = subscribeLabel(subscribeOff);
+  const subscribeNote = subscribeDetail(subscribeOff);
   const subtitle = `${flavorName}, ${selected.label}`;
   const images = galleryImages(selected);
 
@@ -287,12 +290,17 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               <span className="mt-0.5">
                 <RadioMark selected={purchaseType === "subscribe"} />
               </span>
-              <span className="flex-1">
-                <span className="block text-sm font-medium text-black">{subscribeLabel}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-black">Free US shipping. Cancel anytime.</span>
-              </span>
-              <span className="text-right text-sm font-medium">
-                {subscribeAmount !== null ? formatPrice(subscribeAmount, currency) : formatPrice(unit, currency)}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-start justify-between gap-2">
+                  <span className="text-sm font-medium leading-snug text-black">{subscribeTitle}</span>
+                  <span className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-black">
+                    {subscribeAmount !== null && (
+                      <span className="mr-1.5 line-through">{formatPrice(unit, currency)}</span>
+                    )}
+                    <span>{formatPrice(subscribeAmount ?? unit, currency)}</span>
+                  </span>
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-black">{subscribeNote}</span>
               </span>
             </button>
             {purchaseType === "subscribe" && plans.length > 1 && (
@@ -430,17 +438,6 @@ function galleryImages(size: FlavorSizeOption): ProductImage[] {
 function discountPercent(plan: SellingPlan): number {
   const adjustment = plan.priceAdjustments?.[0]?.adjustmentValue as { adjustmentPercentage?: number } | undefined;
   return adjustment?.adjustmentPercentage ?? 0;
-}
-
-function discounted(plan: SellingPlan, amount: number): number | null {
-  const adjustment = plan.priceAdjustments?.[0]?.adjustmentValue as
-    | { adjustmentPercentage?: number; adjustmentAmount?: { amount: string }; price?: { amount: string } }
-    | undefined;
-  if (!adjustment || !Number.isFinite(amount)) return null;
-  if (adjustment.adjustmentPercentage) return amount * (1 - adjustment.adjustmentPercentage / 100);
-  if (adjustment.adjustmentAmount?.amount) return amount - parseFloat(adjustment.adjustmentAmount.amount);
-  if (adjustment.price?.amount) return parseFloat(adjustment.price.amount);
-  return null;
 }
 
 function trackSize(sizes: FlavorSizeOption[], flavorName: string, servings: 10 | 20) {

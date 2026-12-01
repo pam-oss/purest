@@ -22,6 +22,7 @@ import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import { displayProductTitle } from "@/lib/product-title";
 import { createCheckout } from "@/lib/shopify";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
+import { subscribeDetail } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
 
 export interface CartUpsell {
@@ -182,7 +183,7 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
                           const subPrice = item.price * item.quantity * (1 - disc / 100);
                           return (
                             <>
-                              <span className="line-through text-muted-foreground mr-1">
+                              <span className="mr-1 line-through text-black">
                                 {formatPrice(item.price * item.quantity, item.currencyCode)}
                               </span>
                               <span>
@@ -195,6 +196,13 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
                         )}
                       </div>
                     </div>
+                    {item.sellingPlanId && item.availablePlans ? (() => {
+                      const plan = item.availablePlans.find((entry) => entry.id === item.sellingPlanId);
+                      const disc = plan?.discountPct ?? 0;
+                      return disc > 0 ? (
+                        <p className="mt-1 text-xs leading-relaxed text-black">{subscribeDetail(disc)}</p>
+                      ) : null;
+                    })() : null}
                   </div>
                 </li>
               ))}
