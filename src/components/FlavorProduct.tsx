@@ -69,6 +69,8 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const soldOut = !variant?.availableForSale;
   const unit = variant ? parseFloat(variant.price.amount) : parseFloat(selected.product.priceRange.minVariantPrice.amount);
   const currency = variant?.price.currencyCode ?? selected.product.priceRange.minVariantPrice.currencyCode;
+  const bundleFull = Math.round(unit * 5 * 100) / 100;
+  const bundleSale = Math.round(bundleFull * 0.8 * 100) / 100;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
   const subscribeAmount = subscribeUnitPrice(selectedPlan, unit);
   const subscribeOff = subscribePercent(selectedPlan, unit);
@@ -158,31 +160,37 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           View Ingredients
         </button>
 
-        <div className="grid grid-cols-3 items-stretch gap-2 pt-3" role="radiogroup" aria-label="Jar option">
+        <div className="grid grid-cols-3 items-stretch gap-2" role="radiogroup" aria-label="Jar option">
           {sizes.map((size) => {
             const active = purchaseType !== "bundle" && size.servings === selected.servings;
             const name = size.servings === 20 ? "Large jar" : "Original jar";
+            const detail = size.servings === 20 ? "20 servings" : "10 servings";
             return (
-              <a
-                key={size.servings}
-                href={`/products/${size.product.handle}`}
-                role="radio"
-                aria-checked={active}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                  event.preventDefault();
-                  chooseSize(size.servings);
-                }}
-                className={`flex h-full flex-col items-center justify-center bg-white px-1 py-3 text-center text-xs font-medium text-black sm:text-sm ${
-                  active ? "border-2 border-black" : "border border-black"
-                }`}
-              >
-                {name}
-              </a>
+              <div key={size.servings} className="flex flex-col">
+                <span className="invisible mx-auto mb-[-7px] px-1.5 py-0.5 text-[10px] leading-none" aria-hidden="true">
+                  Best Deal
+                </span>
+                <a
+                  href={`/products/${size.product.handle}`}
+                  role="radio"
+                  aria-checked={active}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                    event.preventDefault();
+                    chooseSize(size.servings);
+                  }}
+                  className={`flex h-full flex-col items-center justify-center bg-white px-1 py-3 text-center text-black ${
+                    active ? "border-[3px] border-black" : "border border-black"
+                  }`}
+                >
+                  <span className="text-xs font-medium sm:text-sm">{name}</span>
+                  <span className="mt-0.5 text-[10px] font-normal leading-tight sm:text-xs">{detail}</span>
+                </a>
+              </div>
             );
           })}
-          <div className="relative">
-            <span className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-black bg-white px-1.5 py-0.5 text-[10px] font-medium leading-none text-black">
+          <div className="flex flex-col">
+            <span className="z-10 mx-auto mb-[-7px] whitespace-nowrap border border-black bg-white px-1.5 py-0.5 text-[10px] font-medium leading-none text-black">
               Best Deal
             </span>
             <button
@@ -191,7 +199,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               aria-checked={purchaseType === "bundle"}
               onClick={chooseBundle}
               className={`flex h-full w-full flex-col items-center justify-center bg-white px-1 py-3 text-center text-black ${
-                purchaseType === "bundle" ? "border-2 border-black" : "border border-black"
+                purchaseType === "bundle" ? "border-[3px] border-black" : "border border-black"
               }`}
             >
               <span className="text-xs font-medium sm:text-sm">Family Bundle</span>
@@ -240,7 +248,14 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             >
               <RadioMark selected={purchaseType !== "subscribe"} />
               <span className="flex-1 text-sm font-medium">One time purchase</span>
-              <span className="text-sm font-medium">{formatPrice(unit, currency)}</span>
+              {purchaseType === "bundle" ? (
+                <span className="shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums text-black">
+                  <span className="mr-1.5 line-through">{formatPrice(bundleFull, currency)}</span>
+                  <span>{formatPrice(bundleSale, currency)}</span>
+                </span>
+              ) : (
+                <span className="text-sm font-medium">{formatPrice(unit, currency)}</span>
+              )}
             </button>
             {hasSubscription && purchaseType !== "bundle" && (
             <button
