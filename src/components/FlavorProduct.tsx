@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Gift, Minus, Plus, X } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart-store";
 import { withLifestyleFirst, type FlavorPageModel, type FlavorSizeOption } from "@/lib/flavors";
@@ -20,7 +20,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const [expanded, setExpanded] = useState(false);
   const [ingredientsOpen, setIngredientsOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [bundleSlots, setBundleSlots] = useState<(string | null)[]>([null, null, null, null, null]);
+  const [bundleCounts, setBundleCounts] = useState<Record<string, number>>({});
   const [bundleServings, setBundleServings] = useState<10 | 20>(10);
   const initialPlans = plansFor(initial);
   const [purchaseType, setPurchaseType] = useState<"one-time" | "subscribe" | "bundle">("one-time");
@@ -71,8 +71,8 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const soldOut = !variant?.availableForSale;
   const unit = variant ? parseFloat(variant.price.amount) : parseFloat(selected.product.priceRange.minVariantPrice.amount);
   const currency = variant?.price.currencyCode ?? selected.product.priceRange.minVariantPrice.currencyCode;
-  const bundleCount = bundleSlots.filter(Boolean).length;
-  const bundleQuote = quoteBundle(tiles, bundleSlots, bundleServings, unit, currency);
+  const bundleCount = tiles.reduce((sum, tile) => sum + (bundleCounts[tile.handle10] ?? 0), 0);
+  const bundleQuote = quoteBundle(tiles, bundleCounts, bundleServings, unit, currency);
   const bundleFull = bundleQuote.full;
   const bundleSale = bundleQuote.sale;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
@@ -98,7 +98,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
 
   function chooseBundle() {
     setPurchaseType("bundle");
-    setBundleSlots([null, null, null, null, null]);
+    setBundleCounts({});
     setBundleServings(10);
   }
 
@@ -106,53 +106,47 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
     return bundleServings === 20 ? tile.jar20 : tile.jar10;
   }
 
-  function fillNextSlot(handle: string) {
-    setBundleSlots((current) => {
-      const index = current.indexOf(null);
-      if (index < 0) return current;
-      const next = current.slice();
-      next[index] = handle;
-      return next;
-    });
-  }
-
-  function clearSlot(index: number) {
-    setBundleSlots((current) => {
-      if (!current[index]) return current;
-      const next = current.slice();
-      next[index] = null;
-      return next;
+  function setFlavorCount(handle: string, next: number) {
+    setBundleCounts((current) => {
+      const others = tiles.reduce((sum, tile) => sum + (tile.handle10 === handle ? 0 : (current[tile.handle10] ?? 0)), 0);
+      const value = Math.max(0, Math.min(next, 5 - others));
+      return { ...current, [handle]: value };
     });
   }
 
   function handleAdd() {
     if (purchaseType === "bundle") {
-      if (bundleSlots.some((handle) => !handle)) return;
-      const picked = bundleSlots.flatMap((handle, index) => {
-        const tile = handle ? tiles.find((item) => item.handle10 === handle) : undefined;
-        const jar = tile ? bundleJar(tile) : null;
-        return tile && jar ? [{ tile, jar, slot: index + 1 }] : [];
+      if (bundleCount !== 5) return;
+      const picked = tiles.flatMap((tile) => {
+        const count = bundleCounts[tile.handle10] ?? 0;
+        const jar = bundleJar(tile);
+        return count > 0 && jar ? [{ tile, jar, count }] : [];
       });
-      if (picked.length !== 5 || picked.some((entry) => !entry.jar.available)) return;
+      const total = picked.reduce((sum, entry) => sum + entry.count, 0);
+      if (total !== 5 || picked.some((entry) => !entry.jar.available)) return;
       const bundleId = `bundle-${Date.now().toString(36)}`;
+      let slot = 1;
       for (const entry of picked) {
-        addToCart(
-          {
-            lineId: `${bundleId}:${entry.slot}`,
-            bundleId,
-            bundleSlot: entry.slot,
-            bundleServings,
-            variantId: entry.jar.variantId,
-            productId: entry.jar.productId,
-            title: entry.tile.name,
-            variantTitle: bundleServings === 20 ? "20 Serving Jar" : "10 Serving Jar",
-            price: entry.jar.price,
-            currencyCode: entry.jar.currencyCode,
-            imageUrl: bundleServings === 20 ? entry.tile.image20 ?? entry.tile.image10 : entry.tile.image10 ?? entry.tile.image20,
-            handle: bundleServings === 20 ? entry.tile.handle20 ?? entry.tile.handle10 : entry.tile.handle10,
-          },
-          1,
-        );
+        for (let copy = 0; copy < entry.count; copy += 1) {
+          addToCart(
+            {
+              lineId: `${bundleId}:${slot}`,
+              bundleId,
+              bundleSlot: slot,
+              bundleServings,
+              variantId: entry.jar.variantId,
+              productId: entry.jar.productId,
+              title: entry.tile.name,
+              variantTitle: bundleServings === 20 ? "20 Serving Jar" : "10 Serving Jar",
+              price: entry.jar.price,
+              currencyCode: entry.jar.currencyCode,
+              imageUrl: bundleServings === 20 ? entry.tile.image20 ?? entry.tile.image10 : entry.tile.image10 ?? entry.tile.image20,
+              handle: bundleServings === 20 ? entry.tile.handle20 ?? entry.tile.handle10 : entry.tile.handle10,
+            },
+            1,
+          );
+          slot += 1;
+        }
       }
       return;
     }
@@ -293,52 +287,9 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             </div>
           )}
           {purchaseType === "bundle" && (
-            <div className="mb-3 grid grid-cols-5 items-start gap-1 sm:gap-2" data-bundle-slots={bundleCount}>
-              {bundleSlots.map((handle, index) => {
-                const tile = handle ? tiles.find((item) => item.handle10 === handle) : undefined;
-                const image = tile
-                  ? bundleServings === 20
-                    ? tile.image20 ?? tile.image10
-                    : tile.image10 ?? tile.image20
-                  : null;
-                const free = index === 4;
-                const label = free ? "FREE JAR" : `JAR ${index + 1}`;
-                return (
-                  <div key={label} className="min-w-0 text-center">
-                    {tile ? (
-                      <>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${tile.name}`}
-                          onClick={() => clearSlot(index)}
-                          className="relative block aspect-square w-full overflow-hidden border border-black bg-white p-1"
-                        >
-                          {image ? (
-                            <img src={image} alt="" className="h-full w-full object-contain" />
-                          ) : (
-                            <span className="block h-full w-full" />
-                          )}
-                          {free && (
-                            <span className="absolute left-0.5 top-0.5 flex items-center gap-0.5 bg-white px-0.5 text-[8px] font-medium leading-none text-black">
-                              <Gift className="h-3 w-3" aria-hidden="true" />
-                              FREE
-                            </span>
-                          )}
-                          <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center bg-white text-black">
-                            <X className="h-3 w-3" />
-                          </span>
-                        </button>
-                        <span className="mt-1 flex h-8 items-center justify-center text-center text-[10px] leading-4 text-black">{tile.name}</span>
-                      </>
-                    ) : (
-                      <div className="flex aspect-square w-full flex-col items-center justify-center border border-dashed border-black bg-white px-0.5 text-black">
-                        {free && <Gift className="mb-0.5 h-3.5 w-3.5" aria-hidden="true" />}
-                        <span className="text-[8px] font-medium uppercase leading-tight tracking-wide sm:text-[10px]">{label}</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="mb-3 text-center text-sm text-black">
+              <p>Pick any 5 jars. 5th jar free.</p>
+              <p className="mt-1 tabular-nums" data-bundle-count={bundleCount}>{bundleCount} of 5 jars</p>
             </div>
           )}
           <ul
@@ -353,22 +304,30 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                 const image = bundleServings === 20 ? tile.image20 ?? tile.image10 : tile.image10 ?? tile.image20;
                 return (
                   <li key={tile.name} className="min-w-0">
-                    <button
-                      type="button"
-                      aria-label={`Add ${tile.name}`}
-                      disabled={!jar?.available}
-                      onClick={() => fillNextSlot(tile.handle10)}
-                      className="flex h-full w-full flex-col items-center border border-black bg-white px-1 py-1.5 text-center disabled:opacity-40"
-                    >
+                    <div className="flex h-full w-full flex-col items-center border border-black bg-white px-1 py-1.5 text-center">
                       <span className="block aspect-square w-full overflow-hidden bg-white">
                         {image ? (
-                          <img src={image} alt="" className="h-full w-full object-contain" />
+                          <img src={image} alt="" className={`h-full w-full object-contain ${jar?.available ? "" : "opacity-40"}`} />
                         ) : (
                           <span className="block h-full w-full" />
                         )}
                       </span>
                       <span className="mt-1 flex h-8 w-full items-center justify-center text-center text-[11px] leading-4 text-black sm:text-xs">{tile.name}</span>
-                    </button>
+                      <label className="mt-1 w-full">
+                        <span className="sr-only">{tile.name} quantity</span>
+                        <select
+                          aria-label={`${tile.name} quantity`}
+                          value={bundleCounts[tile.handle10] ?? 0}
+                          disabled={!jar?.available}
+                          onChange={(event) => setFlavorCount(tile.handle10, Number(event.target.value))}
+                          className="w-full border border-black bg-white px-1 py-1 text-center text-sm text-black disabled:opacity-40"
+                        >
+                          {Array.from({ length: (bundleCounts[tile.handle10] ?? 0) + (5 - bundleCount) + 1 }, (_, value) => (
+                            <option key={value} value={value}>{value}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
                   </li>
                 );
               }
@@ -534,7 +493,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
 
 function quoteBundle(
   tiles: FlavorPageModel["tiles"],
-  slots: (string | null)[],
+  counts: Record<string, number>,
   servings: 10 | 20,
   fallbackUnit: number,
   fallbackCurrency: string,
@@ -547,12 +506,11 @@ function quoteBundle(
   const currencyCode = priced[0]?.jar.currencyCode ?? fallbackCurrency;
   let selectedTotal = 0;
   let selectedCount = 0;
-  for (const handle of slots) {
-    if (!handle) continue;
-    const match = priced.find((entry) => entry.tile.handle10 === handle);
-    if (!match) continue;
-    selectedTotal += match.jar.price;
-    selectedCount += 1;
+  for (const { tile, jar } of priced) {
+    const count = counts[tile.handle10] ?? 0;
+    if (!count) continue;
+    selectedTotal += jar.price * count;
+    selectedCount += count;
   }
   const full = Math.round((selectedTotal + unit * Math.max(0, 5 - selectedCount)) * 100) / 100;
   return { full, sale: Math.round(full * 0.8 * 100) / 100, currencyCode };

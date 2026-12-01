@@ -282,10 +282,12 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
           <span>{formatPrice(sale, first.currencyCode)}</span>
         </div>
         <ul className="mt-2 space-y-0.5 text-xs leading-snug text-black">
-          {lines.map((line) => (
-            <li key={line.lineId ?? `${line.bundleId}-${line.bundleSlot}`}>
-              {line.bundleSlot === 5 ? "Free jar" : `Jar ${line.bundleSlot}`}: {displayProductTitle(line.title)}
-            </li>
+          {[...lines.reduce((groups, line) => {
+            const name = displayProductTitle(line.title);
+            groups.set(name, (groups.get(name) ?? 0) + line.quantity);
+            return groups;
+          }, new Map<string, number>())].map(([name, count]) => (
+            <li key={name}>{name} x{count / (first.quantity || 1)}</li>
           ))}
           <li>{sizeName}</li>
           <li>One time purchase</li>
