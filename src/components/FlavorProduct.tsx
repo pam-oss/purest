@@ -72,7 +72,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
   const currency = variant?.price.currencyCode ?? selected.product.priceRange.minVariantPrice.currencyCode;
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? plans[0];
   const subscribeAmount = selectedPlan ? discounted(selectedPlan, unit) : null;
-  const subscribeLabel = "Subscribe and save up to 20%";
+  const subscribeLabel = "Subscribe & Save";
   const subtitle = `${flavorName}, ${selected.label}`;
   const images = galleryImages(selected);
 
@@ -289,10 +289,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               </span>
               <span className="flex-1">
                 <span className="block text-sm font-medium text-black">{subscribeLabel}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-black">10% off to start, more the longer you stay. Free US shipping on every order.</span>
-                {purchaseType === "subscribe" && selectedPlan && (
-                  <span className="mt-0.5 block text-xs text-muted-foreground">{selectedPlan.name}</span>
-                )}
+                <span className="mt-0.5 block text-xs leading-relaxed text-black">Free US shipping. Cancel anytime.</span>
               </span>
               <span className="text-right text-sm font-medium">
                 {subscribeAmount !== null ? formatPrice(subscribeAmount, currency) : formatPrice(unit, currency)}
@@ -343,7 +340,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
             </button>
           </div>
           <Button size="lg" className="h-14 flex-1 rounded-full text-base" disabled={soldOut} onClick={handleAdd}>
-            {soldOut ? "Sold out" : purchaseType === "subscribe" && hasSubscription ? subscribeLabel : "Add to cart"}
+            {soldOut ? "Sold out" : purchaseType === "subscribe" && hasSubscription ? "Subscribe" : "Add to cart"}
           </Button>
         </div>
 
