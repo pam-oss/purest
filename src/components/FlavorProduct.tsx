@@ -184,7 +184,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
                   }`}
                 >
                   <span className="font-serif text-[13px] font-normal leading-tight tracking-tight text-black sm:text-sm">{name}</span>
-                  <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-neutral-500 sm:text-[11px]">{detail}</span>
+                  <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-black sm:text-[11px]">{detail}</span>
                 </a>
               </div>
             );
@@ -203,7 +203,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
               }`}
             >
               <span className="font-serif text-[13px] font-normal leading-tight tracking-tight text-black sm:text-sm">Family Bundle</span>
-              <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-neutral-500 sm:text-[11px]">Buy 4, get the 5th free. Save 20%.</span>
+              <span className="mt-1 font-sans text-[10px] font-light italic leading-snug tracking-wide text-black sm:text-[11px]">Buy 4, get the 5th free. Save 20%.</span>
             </button>
           </div>
         </div>
@@ -330,7 +330,7 @@ export default function FlavorProduct({ model }: { model: FlavorPageModel }) {
           </Button>
         </div>
 
-        <p className="text-center font-sans text-xs font-light italic tracking-[0.12em] text-neutral-600">
+        <p className="text-center font-sans text-[15px] font-light italic tracking-[0.08em] text-black">
           Free shipping over $45
         </p>
 
