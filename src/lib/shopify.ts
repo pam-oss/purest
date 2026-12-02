@@ -242,6 +242,21 @@ export async function getProducts(): Promise<Product[]> {
   });
 }
 
+export interface CheckoutLine {
+  variantId: string;
+  quantity: number;
+  sellingPlanId?: string;
+  /** Line-level properties, such as the Family Bundle markers. Not order attribution. */
+  attributes?: { key: string; value: string }[];
+}
+
+export interface CheckoutOptions {
+  /** Cart attributes. Shopify copies these onto the order as additional details. */
+  attributes?: { key: string; value: string }[];
+  /** Discount codes from the landing link. Invalid codes do not block the cart. */
+  discountCodes?: string[];
+}
+
 /**
  * Creates a Shopify cart and returns the hosted checkout URL.
  *
@@ -252,51 +267,73 @@ export async function getProducts(): Promise<Product[]> {
  *   - `variantId` -> `merchandiseId`
  *   - `checkout.webUrl` -> `cart.checkoutUrl`
  *
+ * Cart attributes are the order's additional details. The caller appends the
+ * campaign query string to the returned URL before the redirect.
+ *
  * In mock mode (no Shopify creds), redirects to /thank-you instead.
  */
-export async function createCheckout(
-  lines: {
-    variantId: string;
-    quantity: number;
-    sellingPlanId?: string;
-    attributes?: { key: string; value: string }[];
-  }[],
-): Promise<string> {
+export async function createCheckout(lines: CheckoutLine[], options?: CheckoutOptions): Promise<string> {
   if (!hasShopify) {
     return "/thank-you";
   }
-  const cartLines = lines
-    .map((line) => {
-      const parts = [
-        `merchandiseId: ${JSON.stringify(line.variantId)}`,
-        `quantity: ${line.quantity}`,
-      ];
-      if (line.sellingPlanId) parts.push(`sellingPlanId: ${JSON.stringify(line.sellingPlanId)}`);
-      if (line.attributes?.length) {
-        const attributes = line.attributes
-          .map((attribute) => `{ key: ${JSON.stringify(attribute.key)}, value: ${JSON.stringify(attribute.value)} }`)
-          .join(", ");
-        parts.push(`attributes: [${attributes}]`);
+  const attempts = [cartInput(lines, options)];
+  if (options?.discountCodes?.length && options.attributes?.length) {
+    attempts.push(cartInput(lines, { attributes: options.attributes }));
+  }
+  if (options?.attributes?.length || options?.discountCodes?.length) {
+    attempts.push(cartInput(lines));
+  }
+  let lastError: Error | null = null;
+  for (const input of attempts) {
+    try {
+      return await submitCart(input);
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error("Failed to create checkout");
+    }
+  }
+  throw lastError ?? new Error("Failed to create checkout");
+}
+
+function cartInput(lines: CheckoutLine[], options?: CheckoutOptions): Record<string, unknown> {
+  const input: Record<string, unknown> = {
+    lines: lines.map((line) => {
+      const entry: Record<string, unknown> = {
+        merchandiseId: line.variantId,
+        quantity: line.quantity,
+      };
+      if (line.sellingPlanId) entry.sellingPlanId = line.sellingPlanId;
+      if (line.attributes?.length) entry.attributes = line.attributes;
+      return entry;
+    }),
+  };
+  const attributes = (options?.attributes ?? []).filter((attribute) => attribute.key && attribute.value).slice(0, 250);
+  if (attributes.length) input.attributes = attributes;
+  const discountCodes = (options?.discountCodes ?? []).map((code) => code.trim()).filter(Boolean).slice(0, 250);
+  if (discountCodes.length) input.discountCodes = discountCodes;
+  return input;
+}
+
+async function submitCart(input: Record<string, unknown>): Promise<string> {
+  const query = `mutation CartCreate($input: CartInput!) {
+    cartCreate(input: $input) {
+      cart {
+        id
+        checkoutUrl
+        attributes { key value }
       }
-      return `{ ${parts.join(", ")} }`;
-    })
-    .join(", ");
-  const query = `mutation {
-    cartCreate(input: { lines: [${cartLines}] }) {
-      cart { checkoutUrl }
       userErrors { field message }
     }
   }`;
   type Resp = {
     cartCreate: {
-      cart: { checkoutUrl: string } | null;
+      cart: { id: string; checkoutUrl: string; attributes: { key: string; value: string }[] } | null;
       userErrors: { field?: string[] | null; message: string }[];
     };
   };
-  const { data, errors } = await shopifyFetch<Resp>(query);
+  const { data, errors } = await shopifyFetch<Resp>(query, { input });
   const userErrors = data?.cartCreate.userErrors ?? [];
-  if (errors?.length || userErrors.length || !data?.cartCreate.cart) {
-    const all = [...(errors ?? []), ...userErrors].map((e) => e.message).join("; ");
+  if (errors?.length || userErrors.length || !data?.cartCreate.cart?.checkoutUrl) {
+    const all = [...(errors ?? []), ...userErrors].map((error) => error.message).join("; ");
     throw new Error(all || "Failed to create checkout");
   }
   return rewriteToShopifyDomain(data.cartCreate.cart.checkoutUrl);
