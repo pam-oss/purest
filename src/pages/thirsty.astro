@@ -6,6 +6,7 @@
  * The discount code is never shown on this page.
  */
 import "@/styles/global.css";
+import { LANDING_SNAPSHOT_KEY } from "@/lib/attribution";
 
 const title = "PUREST | Black Friday | 15% Off Electrolytes";
 const description = "Real fruit, real salt electrolytes. Enter your email and we'll send your code.";
@@ -16,6 +17,18 @@ const description = "Real fruit, real salt electrolytes. Enter your email and we
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline define:vars={{ landingKey: LANDING_SNAPSHOT_KEY }}>
+      (function (key) {
+        try {
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, JSON.stringify({
+            href: location.href,
+            referrer: document.referrer || "",
+            at: new Date().toISOString()
+          }));
+        } catch (e) {}
+      })(landingKey);
+    </script>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

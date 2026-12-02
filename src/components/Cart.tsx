@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { Minus, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -24,6 +24,7 @@ import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
 import { displayProductTitle } from "@/lib/product-title";
 import { bundlePaidTotal, freeBundleLine, visibleCartTotal } from "@/lib/family-bundle";
 import { deliveryLabel, subscribeDetail, subscribeUnitPrice } from "@/lib/subscribe-offer";
+import { appendCheckoutTracking, captureAttribution, cartAttributes } from "@/lib/attribution";
 import { createCheckout } from "@/lib/shopify";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { formatPrice } from "@/lib/utils";
@@ -49,6 +50,11 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
+  // Record the landing visit before the shopper can navigate or check out.
+  useEffect(() => {
+    captureAttribution();
+  }, []);
+
   const currency = items[0]?.currencyCode ?? "USD";
   const due = visibleCartTotal(items);
 
@@ -67,6 +73,8 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
     setCheckoutError(null);
     setIsCheckingOut(true);
     try {
+      const attribution = captureAttribution();
+      const discount = attribution?.last.discount;
       const url = await createCheckout(
         items.map((item) => ({
           variantId: item.variantId,
@@ -86,7 +94,12 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
               ]
             : undefined,
         })),
+        {
+          attributes: cartAttributes(attribution),
+          discountCodes: discount ? [discount] : undefined,
+        },
       );
+      const destination = appendCheckoutTracking(url, attribution);
       const numItems = items.reduce((sum, item) => sum + item.quantity, 0);
       // Let the pixel and the server event leave before Shopify's checkout page loads.
       await Promise.race([
@@ -104,7 +117,7 @@ export default function Cart({ upsells = [] }: { upsells?: CartUpsell[] }) {
         }),
         new Promise((resolve) => setTimeout(resolve, 1200)),
       ]);
-      window.location.href = url;
+      window.location.href = destination;
     } catch (err) {
       setCheckoutError(err instanceof Error ? err.message : "Checkout failed");
       setIsCheckingOut(false);
