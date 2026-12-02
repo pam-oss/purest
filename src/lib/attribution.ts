@@ -30,6 +30,17 @@ const COOKIE_VALUE_BUDGET = 3500;
 
 export const UTM_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 export const CLICK_PARAMS = ["fbclid", "gclid", "ttclid", "msclkid"] as const;
+
+/**
+ * Printed booth and race links that cannot be reprinted. A visit to one of
+ * these paths is recorded with these campaign values only when the URL has
+ * no utm_* parameters. A real utm_* value in the address bar always wins,
+ * and these defaults are never written back onto the page URL.
+ */
+export const PAGE_UTM_DEFAULTS: Readonly<Record<string, { utm_source: string; utm_medium: string; utm_campaign: string }>> = {
+  "/lajolla": { utm_source: "event", utm_medium: "qr", utm_campaign: "lajolla_booth" },
+  "/aspenmarathon": { utm_source: "event", utm_medium: "qr", utm_campaign: "aspen_marathon" },
+};
 const DISCOUNT_PARAMS = ["discount", "discount_code"] as const;
 
 const UTM_VALUE = /^[\p{L}\p{N} ._+~|:/-]{1,120}$/u;
@@ -140,11 +151,33 @@ function landingPath(url: URL, touch: Omit<Touch, "at" | "landing" | "referrer" 
   return (query ? `${path}?${query}` : path).slice(0, 300);
 }
 
+function pagePath(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
+  return pathname || "/";
+}
+
+/**
+ * Campaign values for a printed event page. Returned only when the URL
+ * itself has no usable utm_* parameter, so a tagged link is left as-is.
+ */
+function pageDefaultUtms(url: URL): { utm_source?: string; utm_medium?: string; utm_campaign?: string } | undefined {
+  const fromUrl = UTM_PARAMS.some((key) => clean(url.searchParams.get(key), UTM_VALUE, 120));
+  if (fromUrl) return undefined;
+  const defaults = PAGE_UTM_DEFAULTS[pagePath(url.pathname)];
+  if (!defaults) return undefined;
+  return {
+    utm_source: clean(defaults.utm_source, UTM_VALUE, 120),
+    utm_medium: clean(defaults.utm_medium, UTM_VALUE, 120),
+    utm_campaign: clean(defaults.utm_campaign, UTM_VALUE, 120),
+  };
+}
+
 /** A visit is a touch when it carries campaign data or an outside referrer. */
 export function touchFromUrl(url: URL, referrer: string, at: Date): Touch | null {
-  const utm_source = clean(url.searchParams.get("utm_source"), UTM_VALUE, 120);
-  const utm_medium = clean(url.searchParams.get("utm_medium"), UTM_VALUE, 120);
-  const utm_campaign = clean(url.searchParams.get("utm_campaign"), UTM_VALUE, 120);
+  const defaults = pageDefaultUtms(url);
+  const utm_source = clean(url.searchParams.get("utm_source"), UTM_VALUE, 120) ?? defaults?.utm_source;
+  const utm_medium = clean(url.searchParams.get("utm_medium"), UTM_VALUE, 120) ?? defaults?.utm_medium;
+  const utm_campaign = clean(url.searchParams.get("utm_campaign"), UTM_VALUE, 120) ?? defaults?.utm_campaign;
   const utm_content = clean(url.searchParams.get("utm_content"), UTM_VALUE, 120);
   const utm_term = clean(url.searchParams.get("utm_term"), UTM_VALUE, 120);
   const fbclid = clean(url.searchParams.get("fbclid"), CLICK_VALUE, 500);
