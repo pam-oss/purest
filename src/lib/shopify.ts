@@ -10,8 +10,10 @@
 
 import mockProducts from "@/data/products.json";
 import { applyProductClaims, rewriteApprovedClaims } from "@/lib/claims";
+import { editedLabelUrl } from "@/lib/edited-labels";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
+import { replaceLegacyScienceHref, withoutPreviewScienceArticles } from "@/lib/science-overrides";
 
 const domain = import.meta.env.PUBLIC_SHOPIFY_STORE_DOMAIN;
 const token = import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN;
@@ -64,6 +66,7 @@ export interface Product {
   descriptionHtml: string;
   priceRange: { minVariantPrice: Money };
   image: ProductImage | null;
+  images?: ProductImage[];
   variants: ProductVariant[];
   sellingPlanGroups: SellingPlanGroup[];
 }
@@ -109,6 +112,9 @@ export function repairArticleLinks(html: string): string {
       return `href=${quote}/products/10-servings-cranberry${quote}`;
     }
 
+    const scienceHref = replaceLegacyScienceHref(href);
+    if (scienceHref) return `href=${quote}${scienceHref}${quote}`;
+
     return match;
   });
 }
@@ -145,7 +151,7 @@ export async function getProducts(): Promise<Product[]> {
     if (import.meta.env.PUBLIC_PUREST_PUBLIC_CATALOG === "1") {
       const { loadPublicCatalog } = await import("@/lib/public-catalog");
       const products = await loadPublicCatalog();
-      return products.map(({ images: _images, ...product }) => product);
+      return products;
     }
     return (mockProducts as Product[]).map((product) => {
       const copy = applyProductClaims(product.handle, product.description, product.descriptionHtml ?? "");
@@ -161,7 +167,7 @@ export async function getProducts(): Promise<Product[]> {
           description
           handle
           priceRange { minVariantPrice { amount currencyCode } }
-          images(first: 1) { edges { node { url altText } } }
+          images(first: 12) { edges { node { url altText } } }
           variants(first: 10) {
             edges {
               node {
@@ -226,6 +232,7 @@ export async function getProducts(): Promise<Product[]> {
       handle: node.handle,
       priceRange: node.priceRange,
       image: node.images.edges[0]?.node ?? null,
+      images: node.images.edges.map((edge) => edge.node),
       variants: node.variants.edges.map((e) => e.node),
       sellingPlanGroups: (node.sellingPlanGroups?.edges ?? []).map((g: any) => ({
         name: g.node.name,
@@ -233,6 +240,21 @@ export async function getProducts(): Promise<Product[]> {
       })),
     }));
   });
+}
+
+export interface CheckoutLine {
+  variantId: string;
+  quantity: number;
+  sellingPlanId?: string;
+  /** Line-level properties, such as the Family Bundle markers. Not order attribution. */
+  attributes?: { key: string; value: string }[];
+}
+
+export interface CheckoutOptions {
+  /** Cart attributes. Shopify copies these onto the order as additional details. */
+  attributes?: { key: string; value: string }[];
+  /** Discount codes from the landing link. Invalid codes do not block the cart. */
+  discountCodes?: string[];
 }
 
 /**
@@ -245,41 +267,132 @@ export async function getProducts(): Promise<Product[]> {
  *   - `variantId` -> `merchandiseId`
  *   - `checkout.webUrl` -> `cart.checkoutUrl`
  *
+ * Cart attributes are the order's additional details. The caller appends the
+ * campaign query string to the returned URL before the redirect.
+ *
  * In mock mode (no Shopify creds), redirects to /thank-you instead.
  */
-export async function createCheckout(
-  lines: { variantId: string; quantity: number; sellingPlanId?: string }[],
-): Promise<string> {
+export async function createCheckout(lines: CheckoutLine[], options?: CheckoutOptions): Promise<string> {
   if (!hasShopify) {
     return "/thank-you";
   }
-  const cartLines = lines
-    .map((l) => {
-      const base = `merchandiseId: "${l.variantId}", quantity: ${l.quantity}`;
-      return l.sellingPlanId
-        ? `{ ${base}, sellingPlanId: "${l.sellingPlanId}" }`
-        : `{ ${base} }`;
-    })
-    .join(", ");
-  const query = `mutation {
-    cartCreate(input: { lines: [${cartLines}] }) {
-      cart { checkoutUrl }
+  const attempts = [cartInput(lines, options)];
+  if (options?.discountCodes?.length && options.attributes?.length) {
+    attempts.push(cartInput(lines, { attributes: options.attributes }));
+  }
+  if (options?.attributes?.length || options?.discountCodes?.length) {
+    attempts.push(cartInput(lines));
+  }
+  let lastError: Error | null = null;
+  for (const input of attempts) {
+    try {
+      return await submitCart(input);
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error("Failed to create checkout");
+    }
+  }
+  throw lastError ?? new Error("Failed to create checkout");
+}
+
+function cartInput(lines: CheckoutLine[], options?: CheckoutOptions): Record<string, unknown> {
+  const input: Record<string, unknown> = {
+    lines: lines.map((line) => {
+      const entry: Record<string, unknown> = {
+        merchandiseId: line.variantId,
+        quantity: line.quantity,
+      };
+      if (line.sellingPlanId) entry.sellingPlanId = line.sellingPlanId;
+      if (line.attributes?.length) entry.attributes = line.attributes;
+      return entry;
+    }),
+  };
+  const attributes = (options?.attributes ?? []).filter((attribute) => attribute.key && attribute.value).slice(0, 250);
+  if (attributes.length) input.attributes = attributes;
+  const discountCodes = (options?.discountCodes ?? []).map((code) => code.trim()).filter(Boolean).slice(0, 250);
+  if (discountCodes.length) input.discountCodes = discountCodes;
+  return input;
+}
+
+async function submitCart(input: Record<string, unknown>): Promise<string> {
+  const query = `mutation CartCreate($input: CartInput!) {
+    cartCreate(input: $input) {
+      cart {
+        id
+        checkoutUrl
+        attributes { key value }
+      }
       userErrors { field message }
     }
   }`;
   type Resp = {
     cartCreate: {
-      cart: { checkoutUrl: string } | null;
+      cart: { id: string; checkoutUrl: string; attributes: { key: string; value: string }[] } | null;
       userErrors: { field?: string[] | null; message: string }[];
     };
   };
-  const { data, errors } = await shopifyFetch<Resp>(query);
+  const { data, errors } = await shopifyFetch<Resp>(query, { input });
   const userErrors = data?.cartCreate.userErrors ?? [];
-  if (errors?.length || userErrors.length || !data?.cartCreate.cart) {
-    const all = [...(errors ?? []), ...userErrors].map((e) => e.message).join("; ");
+  if (errors?.length || userErrors.length || !data?.cartCreate.cart?.checkoutUrl) {
+    const all = [...(errors ?? []), ...userErrors].map((error) => error.message).join("; ");
     throw new Error(all || "Failed to create checkout");
   }
   return rewriteToShopifyDomain(data.cartCreate.cart.checkoutUrl);
+}
+
+/**
+ * Reads automatic discount allocations from a Storefront cart.
+ * Returns null when Shopify has no active discount, so the preview can use the scheduled rule locally.
+ */
+export async function readAutomaticDiscount(
+  lines: { variantId: string; quantity: number; sellingPlanId?: string }[],
+): Promise<{ amount: number; currencyCode: string } | null> {
+  if (!hasShopify || lines.length === 0) return null;
+  const query = `mutation CartDiscount($lines: [CartLineInput!]!) {
+    cartCreate(input: { lines: $lines }) {
+      cart {
+        discountAllocations { discountedAmount { amount currencyCode } }
+        lines(first: 30) {
+          edges { node { discountAllocations { discountedAmount { amount currencyCode } } } }
+        }
+      }
+      userErrors { message }
+    }
+  }`;
+  type Money = { amount: string; currencyCode: string };
+  type Allocation = { discountedAmount: Money };
+  type Resp = {
+    cartCreate: {
+      cart: {
+        discountAllocations: Allocation[];
+        lines: { edges: { node: { discountAllocations: Allocation[] } }[] };
+      } | null;
+      userErrors: { message: string }[];
+    };
+  };
+  try {
+    const { data, errors } = await shopifyFetch<Resp>(query, {
+      lines: lines.map((line) => ({
+        merchandiseId: line.variantId,
+        quantity: line.quantity,
+        ...(line.sellingPlanId ? { sellingPlanId: line.sellingPlanId } : {}),
+      })),
+    });
+    const cart = data?.cartCreate.cart;
+    if (errors?.length || data?.cartCreate.userErrors.length || !cart) return null;
+    const lineAmount = cart.lines.edges.reduce(
+      (sum, edge) => sum + edge.node.discountAllocations.reduce((inner, entry) => inner + Number(entry.discountedAmount.amount), 0),
+      0,
+    );
+    const cartAmount = cart.discountAllocations.reduce((sum, entry) => sum + Number(entry.discountedAmount.amount), 0);
+    const amount = Math.round((lineAmount > 0 ? lineAmount : cartAmount) * 100) / 100;
+    if (!(amount > 0)) return null;
+    const currencyCode = cart.discountAllocations[0]?.discountedAmount.currencyCode
+      ?? cart.lines.edges[0]?.node.discountAllocations[0]?.discountedAmount.currencyCode
+      ?? "USD";
+    return { amount, currencyCode };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -342,7 +455,8 @@ export async function getBlogArticles(blogHandle: string): Promise<{ handle: str
     seen.add(next);
     after = next;
   }
-  return [...new Map(articles.map((article) => [article.handle, article])).values()];
+  const unique = [...new Map(articles.map((article) => [article.handle, article])).values()];
+  return blogHandle === "science" ? withoutPreviewScienceArticles(unique) : unique;
 }
 
 /** Fetches a single product by handle with all images. */
@@ -398,7 +512,7 @@ export async function getProduct(handle: string): Promise<Product & { images: Pr
     console.warn('[shopify] getProduct partial errors:', errors.map(e => e.message).join('; '));
   }
   const p = data.product;
-  const images = p.images.edges.map((e: any) => e.node);
+  const images = p.images.edges.map((e: any) => ({ ...e.node, url: editedLabelUrl(e.node.url) }));
   const copy = applyProductClaims(p.handle, p.description, p.descriptionHtml ?? "");
   return applyCurrentPrice(withDisplayTitle({
     id: p.id, title: p.title, description: copy.description, descriptionHtml: copy.descriptionHtml, handle: p.handle,

@@ -4,6 +4,7 @@
  * Enable with PUBLIC_PUREST_PUBLIC_CATALOG=1.
  */
 import { applyProductClaims } from "@/lib/claims";
+import { editedLabelUrl } from "@/lib/edited-labels";
 import { displayProductTitle } from "@/lib/product-title";
 import type { Money, Product, ProductImage, SellingPlanGroup } from "@/lib/shopify";
 
@@ -77,7 +78,7 @@ async function fetchCatalog(): Promise<CatalogProduct[]> {
 async function mapProduct(shop: string, raw: RawProduct): Promise<CatalogProduct> {
   const images = [...(raw.images ?? [])]
     .sort((a, b) => a.position - b.position)
-    .map((image) => ({ url: image.src, altText: null }));
+    .map((image) => ({ url: editedLabelUrl(image.src), altText: null }));
   const currency = "USD";
   const copy = applyProductClaims(raw.handle, textFromHtml(raw.body_html ?? ""), raw.body_html ?? "");
   const override = PRICE_OVERRIDES[raw.handle];

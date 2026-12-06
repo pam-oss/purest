@@ -4,6 +4,7 @@ import { addToCart } from "@/lib/cart-store";
 import { flavorCopyFor } from "@/lib/flavor-copy";
 import type { Product, SellingPlan } from "@/lib/shopify";
 import { displayProductTitle } from "@/lib/product-title";
+import { subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
 import { formatPrice } from "@/lib/utils";
 
 interface Props {
@@ -42,12 +43,10 @@ export default function ProductCard({ product }: Props) {
   // Get subscribe price for a given plan
   function getPlanPrice(plan: SellingPlan): string | null {
     if (!plan || !price) return null;
-    const adj = plan.priceAdjustments?.[0]?.adjustmentValue as any;
     const basePrice = parseFloat(price.amount);
-    if (adj?.adjustmentPercentage) {
-      const subPrice = basePrice * (1 - adj.adjustmentPercentage / 100);
-      return formatPrice(subPrice.toFixed(2), price.currencyCode);
-    }
+    const subscribed = subscribeUnitPrice(plan, basePrice);
+    if (subscribed !== null) return formatPrice(subscribed, price.currencyCode);
+    const adj = plan.priceAdjustments?.[0]?.adjustmentValue as any;
     if (adj?.adjustmentAmount?.amount) {
       const subPrice = basePrice - parseFloat(adj.adjustmentAmount.amount);
       return formatPrice(subPrice.toFixed(2), price.currencyCode);
@@ -115,6 +114,11 @@ export default function ProductCard({ product }: Props) {
 
   const firstPlanPrice = allPlans[0] ? getPlanPrice(allPlans[0]) : null;
   const selectedPlanPrice = selectedPlan ? getPlanPrice(selectedPlan) : null;
+  const oneTimeAmount = price ? parseFloat(price.amount) : 0;
+  const currency = price?.currencyCode ?? "USD";
+  const firstOff = subscribePercent(allPlans[0], oneTimeAmount);
+  const selectedOff = subscribePercent(selectedPlan, oneTimeAmount);
+  const selectedSale = subscribeUnitPrice(selectedPlan, oneTimeAmount);
 
   return (
     <article className="group flex flex-col">
@@ -197,14 +201,15 @@ export default function ProductCard({ product }: Props) {
                 type="button"
                 onClick={() => setShowFrequency(true)}
                 disabled={!isHydrated}
-                className="flex items-center justify-between w-full rounded-full bg-foreground text-background px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-opacity"
+                className="flex w-full items-center justify-between gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background hover:opacity-90 transition-opacity"
               >
-                <span className="flex items-center gap-1.5">
-                  <span className="text-xs">↗</span> Subscribe &amp; Save
+                <span className="min-w-0 text-left leading-tight">{subscribeLabel(firstOff)}</span>
+                <span className="shrink-0 whitespace-nowrap text-right font-semibold">
+                  <span className="mr-1 line-through opacity-70">{formatPrice(oneTimeAmount, currency)}</span>
+                  {firstPlanPrice}
                 </span>
-                <span className="font-semibold">{firstPlanPrice}</span>
               </button>
-              <p className="text-center text-xs text-muted-foreground mt-1.5">Pause or cancel anytime</p>
+              <p className="mt-1.5 text-center text-xs leading-relaxed text-black">{subscribeDetail(firstOff)}</p>
             </div>
           ) : (
             /* Frequency picker — expands in place */
@@ -226,15 +231,22 @@ export default function ProductCard({ product }: Props) {
                   </button>
                 ))}
               </div>
-              <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-                <span>{selectedPlan?.name}</span>
+              <div className="flex items-center justify-between gap-2 px-1 text-xs text-black">
+                <span className="min-w-0">{selectedPlan?.name}</span>
+                {selectedSale !== null && (
+                  <span className="shrink-0 whitespace-nowrap tabular-nums">
+                    <span className="mr-1 line-through">{formatPrice(oneTimeAmount, currency)}</span>
+                    {formatPrice(selectedSale, currency)}
+                  </span>
+                )}
               </div>
+              <p className="px-1 text-xs leading-relaxed text-black">{subscribeDetail(selectedOff)}</p>
               <button
                 type="button"
                 onClick={handleSubscribeConfirm}
                 className="w-full rounded-full bg-foreground text-background py-2.5 text-sm font-medium hover:opacity-90 transition-opacity"
               >
-                Subscribe for {selectedPlanPrice}
+                Subscribe{selectedSale !== null ? ` ${formatPrice(selectedSale, currency)}` : ""}
               </button>
               <button
                 type="button"

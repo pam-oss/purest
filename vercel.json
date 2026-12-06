@@ -2,6 +2,11 @@
   "framework": "astro",
   "redirects": [
     {
+      "source": "/science/the-synergy-of-nature-how-glucose-from-freeze-dried-fruit-enhances-mineral-absorption/",
+      "destination": "/science/water-follows-sugar-and-salt",
+      "permanent": true
+    },
+    {
       "source": "/blog",
       "destination": "/science",
       "permanent": true
@@ -30,6 +35,11 @@
       "source": "/products/cranberry-mint",
       "destination": "/products/10-servings-cranberry",
       "permanent": true
+    },
+    {
+      "source": "/bfcm",
+      "destination": "/thirsty",
+      "permanent": false
     }
   ]
 }

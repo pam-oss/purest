@@ -13,6 +13,7 @@ const staticPaths = [
   "/science/electrolyte-in-a-glass-jar",
   "/science/why-water-doesnt-hydrate-you",
   "/science/sea-salt-heavy-metal-test-results",
+  "/science/water-follows-sugar-and-salt",
   "/faq",
   "/contact",
   "/returns",
@@ -30,7 +31,11 @@ export const GET: APIRoute = async () => {
 
   const urls = paths.map((path) => {
     const loc = new URL(path, "https://www.purestelectrolyte.com").toString();
-    const lastmod = ["/science/sea-salt-heavy-metal-test-results", "/faq", "/science"].includes(path) ? "<lastmod>2026-11-08</lastmod>" : "";
+    const lastmod = path === "/science/water-follows-sugar-and-salt" || path === "/science"
+      ? "<lastmod>2026-12-01</lastmod>"
+      : ["/science/sea-salt-heavy-metal-test-results", "/faq"].includes(path)
+        ? "<lastmod>2026-11-08</lastmod>"
+        : "";
     return `  <url><loc>${loc}</loc>${lastmod}</url>`;
   }).join("\n");
 

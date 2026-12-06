@@ -1,6 +1,17 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SeaSaltTestingArticle from "@/components/SeaSaltTestingArticle.astro";
+import { getProducts } from "@/lib/shopify";
+import { subscribePercent } from "@/lib/subscribe-offer";
+
+const catalog = await getProducts();
+const subscribed = catalog.find((product) => (product.sellingPlanGroups ?? []).some((group) => group.sellingPlans.length > 0));
+const subscribedPlan = subscribed?.sellingPlanGroups?.flatMap((group) => group.sellingPlans)[0];
+const subscribedPrice = subscribed ? parseFloat(subscribed.priceRange.minVariantPrice.amount) : 0;
+const subscribedPercent = subscribePercent(subscribedPlan, subscribedPrice);
+const subscriptionAnswer = subscribedPercent
+  ? `Yes. Subscribe & Save ${subscribedPercent}% on every order. Free US shipping. Cancel anytime.`
+  : "Yes. Subscribe & Save on every order. Free US shipping. Cancel anytime.";
 
 const faqs = [
   {
@@ -46,11 +57,11 @@ const faqs = [
   },
   {
     q: "How do I use it?",
-    a: "Mix 1 scoop into 8 to 16 oz of water and drink. Like it stronger? Use 2 scoops. There's no wrong way to hydrate, so adjust the water or the scoops to fit your taste and your day."
+    a: "Dose it your way. 1 scoop. Light day. 2 scoops. Hard training day. 0 waste. Wasted product."
   },
   {
-    q: "How many drinks are in a jar?",
-    a: "It depends on your day. One scoop for a light day, two for a hard training day. A 10 serving jar gives you 10 to 20 drinks, and a 20 serving jar gives you 20 to 40. No wasted packets, just what your body needs."
+    q: "How many servings are in a jar?",
+    a: "Dose it your way. 1 scoop. Light day. 2 scoops. Hard training day. Original jar gives you 10 to 20 servings, and a Large jar gives you 20 to 40. No wasted packets, just what your body needs."
   },
   {
     q: "How much sodium is in each serving?",
@@ -70,7 +81,7 @@ const faqs = [
   },
   {
     q: "Do you offer subscriptions?",
-    a: "Yes! Subscribe & Save 10% on monthly deliveries. Never run out of your favorite flavor. Cancel anytime."
+    a: subscriptionAnswer
   },
   {
     q: "What is your return policy?",
