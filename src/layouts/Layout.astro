@@ -404,7 +404,15 @@ const flavorUpsells = FLAVOR_GROUPS.flatMap((group) => {
       .jdgm-sort-dropdown option,
       .jdgm-sort-dropdown-arrow { color: #171717 !important; border-color: #171717 !important; background-color: #fff !important; }
       .jdgm-widget a.jdgm-write-rev-link,
-      a.jdgm-write-rev-link { display: block !important; color: #fff !important; background-color: #171717 !important; border-color: #171717 !important; }
+      .jdgm-rev-widg a.jdgm-write-rev-link,
+      .jdgm-all-reviews-widget a.jdgm-write-rev-link,
+      a.jdgm-write-rev-link,
+      .jdgm-write-rev-link { display: block !important; color: #fff !important; -webkit-text-fill-color: #fff !important; background-color: #171717 !important; border-color: #171717 !important; font-size: 0 !important; }
+      .jdgm-widget a.jdgm-write-rev-link::after,
+      .jdgm-rev-widg a.jdgm-write-rev-link::after,
+      .jdgm-all-reviews-widget a.jdgm-write-rev-link::after,
+      a.jdgm-write-rev-link::after,
+      .jdgm-write-rev-link::after { content: "Leave review"; font-size: 14px !important; line-height: 1.2 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
       .jdgm-rev-widg,
       .jdgm-rev,
       .jdgm-histogram,

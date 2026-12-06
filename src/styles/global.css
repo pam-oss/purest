@@ -171,19 +171,34 @@ a.jdgm-write-rev-link,
 }
 .jdgm-widget a.jdgm-write-rev-link,
 .jdgm-rev-widg a.jdgm-write-rev-link,
-a.jdgm-write-rev-link {
+.jdgm-all-reviews-widget a.jdgm-write-rev-link,
+a.jdgm-write-rev-link,
+.jdgm-write-rev-link {
   display: block !important;
   box-sizing: border-box;
   width: 100%;
   margin-top: 12px;
   padding: 14px 16px;
   background: #171717 !important;
+  background-color: #171717 !important;
   border: 1px solid #171717 !important;
   color: #ffffff !important;
-  font-size: 14px;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 0 !important;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
+}
+.jdgm-widget a.jdgm-write-rev-link::after,
+.jdgm-rev-widg a.jdgm-write-rev-link::after,
+.jdgm-all-reviews-widget a.jdgm-write-rev-link::after,
+a.jdgm-write-rev-link::after,
+.jdgm-write-rev-link::after {
+  content: "Leave review";
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 .jdgm-sort-dropdown,
 .jdgm-sort-dropdown option,
