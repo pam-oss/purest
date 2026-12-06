@@ -260,7 +260,7 @@ function BundleRow({ lines }: { lines: CartItem[] }) {
   return (
     <li className="flex gap-4 py-4">
       {first.imageUrl && (
-        <img src={first.imageUrl} alt="" className="h-20 w-20 flex-shrink-0 bg-white object-contain" />
+        <img src={first.imageUrl} alt="" className="h-20 w-20 flex-shrink-0 rounded-md bg-white object-contain ring-1 ring-inset ring-black/10" />
       )}
       <div className="flex flex-1 flex-col">
         <div className="flex justify-between gap-2">
@@ -311,7 +311,7 @@ function ItemRow({ item }: { item: CartItem }) {
   return (
     <li className="flex gap-4 py-4">
       {item.imageUrl && (
-        <img src={item.imageUrl} alt="" className="h-20 w-20 flex-shrink-0 rounded-md bg-secondary object-cover" />
+        <img src={item.imageUrl} alt="" className="h-20 w-20 flex-shrink-0 rounded-md bg-white object-contain ring-1 ring-inset ring-black/10" />
       )}
       <div className="flex flex-1 flex-col">
         <div className="flex justify-between gap-2">
