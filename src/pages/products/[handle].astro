@@ -3,6 +3,8 @@ import Layout from "@/layouts/Layout.astro";
 import AddToCart from "@/components/AddToCart.tsx";
 import FlavorProduct, { DoseItYourWay } from "@/components/FlavorProduct.tsx";
 import ProductCard from "@/components/ProductCard.tsx";
+import ReviewSummaryLine from "@/components/ReviewSummaryLine.astro";
+import StoreReviews from "@/components/StoreReviews.astro";
 import { flavorCopyFor } from "@/lib/flavor-copy";
 import {
   FLAVOR_GROUPS,
@@ -120,8 +122,8 @@ function sizeOption(item: DetailedProduct, servings: 10 | 20): FlavorSizeOption 
 
 const flavorMatch = matchFlavor(handle ?? "");
 let flavorView: FlavorPageModel | null = null;
-let reviewWidgetId = shopifyProductId;
-let schemaRating: { average: number; count: number } | null = null;
+const storeReview = await getReviewSummary(product.id);
+const schemaRating = storeReview;
 
 if (flavorMatch) {
   const otherServings: 10 | 20 = flavorMatch.servings === 10 ? 20 : 10;
@@ -165,12 +167,6 @@ if (flavorMatch) {
       jar20: bundleJar(twentyProduct),
     }];
   });
-  const reviewOwner = ten ?? product;
-  const review = await getReviewSummary(reviewOwner.id);
-  reviewWidgetId = shopifyNumericId(reviewOwner.id);
-  if (review && shopifyNumericId(reviewOwner.id) === shopifyNumericId(product.id)) {
-    schemaRating = review;
-  }
   const initialServings = sizes.some((size) => size.servings === flavorMatch.servings)
     ? flavorMatch.servings
     : (sizes[0]?.servings ?? flavorMatch.servings);
@@ -182,7 +178,7 @@ if (flavorMatch) {
     moreCopy: blurbs.moreCopy,
     sizes,
     tiles,
-    review,
+    review: storeReview,
   };
   if (metaViewContent) metaViewContent.content_name = flavorMatch.name;
 }
@@ -234,6 +230,15 @@ const productSchema = flavorView
           : {}),
       material: "Clear glass jar",
       brand: { "@type": "Brand", name: "Purest Electrolyte" },
+      ...(schemaRating
+        ? {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: schemaRating.average.toFixed(2),
+              reviewCount: schemaRating.count,
+            },
+          }
+        : {}),
       offers: {
         "@type": "Offer",
         url: `https://www.purestelectrolyte.com/products/${product.handle}`,
@@ -414,9 +419,8 @@ const productSchema = flavorView
               !hasServingSizeVariants && <span class="text-2xl font-medium">{price}</span>
             )}
           </div>
-          <!-- Judge.me star rating badge -->
           <div class="mt-2">
-            <div class="jdgm-widget jdgm-preview-badge" data-id={shopifyProductId}></div>
+            <ReviewSummaryLine review={storeReview} idPrefix={`product-${shopifyProductId}`} />
           </div>
         </div>
 
@@ -472,7 +476,7 @@ const productSchema = flavorView
       <p class="text-sm text-foreground/60 mb-8">Same formula, different flavor. Add any to your cart below.</p>
       <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {otherFlavors.map((p) => (
-          <ProductCard product={p} client:load />
+          <ProductCard product={p} review={storeReview} client:load />
         ))}
       </div>
     </section>
@@ -533,11 +537,7 @@ const productSchema = flavorView
     );
   })()}
 
-  {/* Judge.me All Reviews */}
-  <section class="container py-12 border-t border-neutral-200">
-    <h2 class="font-serif text-2xl mb-6">Customer reviews</h2>
-    <div class="jdgm-widget jdgm-review-widget jdgm-outside-widget" data-id={reviewWidgetId} data-product-title={flavorView?.flavorName ?? displayTitle}></div>
-  </section>
+  <StoreReviews variant="product" productId={shopifyProductId} />
 
   {/* FAQ */}
   <section class="container py-12">
