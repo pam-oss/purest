@@ -34,17 +34,6 @@ const cards = featured.length > 0;
     )
   }
 
-  <div
-    class:list={[
-      "jdgm-widget jdgm-all-reviews-widget purest-jdgm-host",
-      cards && "purest-jdgm-host--cards",
-      "mt-4",
-    ]}
-    data-id={productId}
-  >
-    <div class="jdgm-all-reviews__body"></div>
-  </div>
-
   {
     cards && (
       <div class="mt-4">
@@ -68,6 +57,17 @@ const cards = featured.length > 0;
       </div>
     )
   }
+
+  <div
+    class:list={[
+      "jdgm-widget jdgm-all-reviews-widget purest-jdgm-host",
+      cards && "purest-jdgm-host--cards",
+      "mt-6",
+    ]}
+    data-id={productId}
+  >
+    <div class="jdgm-all-reviews__body"></div>
+  </div>
 
   <script>
     document.querySelectorAll<HTMLElement>(".review-carousel").forEach((scroller) => {
