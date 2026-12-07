@@ -1,0 +1,106 @@
+---
+import ReviewCard from "@/components/ReviewCard.astro";
+import ReviewSummaryLine from "@/components/ReviewSummaryLine.astro";
+import { featuredReviews, getStoreReviewFeed } from "@/lib/reviews";
+
+interface Props {
+  variant: "home" | "product";
+  productId?: string;
+}
+
+const { variant, productId } = Astro.props;
+const { reviews, summary } = await getStoreReviewFeed();
+const featured = featuredReviews(reviews);
+const stacked = featured.slice(0, 4);
+const sliding = featured.slice(4);
+const cards = featured.length > 0;
+---
+
+<section class:list={[variant === "home" ? "container py-16 md:py-24" : "container border-t border-neutral-200 py-12"]}>
+  {
+    variant === "home" ? (
+      <>
+        <p class="text-xs uppercase tracking-widest text-muted-foreground">Reviews</p>
+        <h2 class="mt-3 font-serif text-3xl tracking-tight md:text-4xl">What people are saying</h2>
+        <div class="mt-4">
+          <ReviewSummaryLine review={summary} idPrefix="home-reviews" />
+        </div>
+      </>
+    ) : (
+      <>
+        <h2 class="font-serif text-2xl">Customer reviews</h2>
+        <div class="mt-3">
+          <ReviewSummaryLine review={summary} idPrefix="product-reviews" />
+        </div>
+      </>
+    )
+  }
+
+  {
+    stacked.length > 0 && (
+      <div class="mt-6 flex flex-col gap-4">
+        {stacked.map((review) => (
+          <ReviewCard review={review} layout="stack" />
+        ))}
+      </div>
+    )
+  }
+
+  {
+    sliding.length > 0 && (
+      <div class="mt-8">
+        <div class="mb-3 hidden justify-end gap-2 md:flex">
+          <button type="button" class="review-carousel-prev flex h-10 w-10 items-center justify-center border border-black bg-white text-black disabled:opacity-30" aria-label="Previous reviews">
+            <svg viewBox="0 0 20 20" class="h-4 w-4" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </button>
+          <button type="button" class="review-carousel-next flex h-10 w-10 items-center justify-center border border-black bg-white text-black disabled:opacity-30" aria-label="Next reviews">
+            <svg viewBox="0 0 20 20" class="h-4 w-4" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </button>
+        </div>
+        <div
+          class="review-carousel flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-black"
+          tabindex="0"
+          aria-label="More reviews"
+        >
+          {sliding.map((review) => (
+            <ReviewCard review={review} layout="carousel" />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  <script>
+    document.querySelectorAll<HTMLElement>(".review-carousel").forEach((scroller) => {
+      const section = scroller.closest("section");
+      const prev = section?.querySelector<HTMLButtonElement>(".review-carousel-prev");
+      const next = section?.querySelector<HTMLButtonElement>(".review-carousel-next");
+      const distance = () => {
+        const card = scroller.querySelector("figure");
+        if (!card) return scroller.clientWidth;
+        const styles = getComputedStyle(scroller);
+        const gap = parseFloat(styles.columnGap || styles.gap || "0") || 0;
+        return card.getBoundingClientRect().width + gap;
+      };
+      const sync = () => {
+        const max = scroller.scrollWidth - scroller.clientWidth;
+        if (prev) prev.disabled = scroller.scrollLeft <= 2;
+        if (next) next.disabled = max <= 2 || scroller.scrollLeft >= max - 2;
+      };
+      prev?.addEventListener("click", () => scroller.scrollBy({ left: -distance(), behavior: "smooth" }));
+      next?.addEventListener("click", () => scroller.scrollBy({ left: distance(), behavior: "smooth" }));
+      scroller.addEventListener("scroll", sync, { passive: true });
+      sync();
+    });
+  </script>
+
+  <div
+    class:list={[
+      "jdgm-widget jdgm-all-reviews-widget",
+      cards && "purest-jdgm-host purest-jdgm-host--cards mt-8",
+    ]}
+    data-id={productId}
+  >
+    <div class="jdgm-all-reviews__body"></div>
+  </div>
+</section>

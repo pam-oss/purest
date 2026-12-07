@@ -1,17 +1,19 @@
-import { useEffect, useState } from "react";
+import { useId, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart-store";
 import { flavorCopyFor } from "@/lib/flavor-copy";
 import type { Product, SellingPlan } from "@/lib/shopify";
 import { displayProductTitle } from "@/lib/product-title";
 import { subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
+import type { ReviewSummary } from "@/lib/reviews";
 import { formatPrice } from "@/lib/utils";
 
 interface Props {
   product: Product;
+  review?: ReviewSummary | null;
 }
 
-export default function ProductCard({ product }: Props) {
+export default function ProductCard({ product, review }: Props) {
   const hasVariants = product.variants.length > 1;
   const variant = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
   const price = variant?.price ?? product.priceRange.minVariantPrice;
@@ -159,12 +161,24 @@ export default function ProductCard({ product }: Props) {
           {isBundle && (
             <p className="text-xs font-medium mt-0.5">You save $17.98 vs. buying separately</p>
           )}
-          <div className="mt-2" aria-label="Customer rating">
-            <div
-              className="jdgm-widget jdgm-preview-badge"
-              data-id={product.id.split("/").pop() ?? ""}
-            ></div>
-          </div>
+          {review && review.count > 0 ? (
+            <p
+              className="mt-2 flex items-center gap-2 text-sm"
+              aria-label={`${Number.isInteger(review.average) ? review.average : review.average.toFixed(1)} out of 5 stars from ${review.count} ${review.count === 1 ? "review" : "reviews"}`}
+            >
+              <CardStars value={review.average} idPrefix={product.handle} />
+              <span className="font-medium">
+                {review.count} {review.count === 1 ? "review" : "reviews"}
+              </span>
+            </p>
+          ) : review === undefined ? (
+            <div className="mt-2" aria-label="Customer rating">
+              <div
+                className="jdgm-widget jdgm-preview-badge"
+                data-id={product.id.split("/").pop() ?? ""}
+              ></div>
+            </div>
+          ) : null}
           <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
             {tagline}
           </p>
@@ -269,5 +283,29 @@ export default function ProductCard({ product }: Props) {
         </Button>
       )}
     </article>
+  );
+}
+
+function CardStars({ value, idPrefix }: { value: number; idPrefix: string }) {
+  const reactId = useId().replace(/:/g, "");
+  const point = "M10 1.7 12.2 7.1l5.8.5-4.4 3.8 1.4 5.6L10 14.2 4.9 17l1.4-5.6L1.9 7.6l5.8-.5L10 1.7Z";
+  return (
+    <span className="inline-flex text-foreground" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((index) => {
+        const amount = Math.min(1, Math.max(0, value - index));
+        const id = `${idPrefix}-${reactId}-${index}`;
+        return (
+          <svg key={index} viewBox="0 0 20 20" className="h-3.5 w-3.5">
+            <defs>
+              <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">
+                <stop offset={`${amount * 100}%`} stopColor="currentColor" />
+                <stop offset={`${amount * 100}%`} stopColor="transparent" />
+              </linearGradient>
+            </defs>
+            <path d={point} fill={`url(#${id})`} stroke="currentColor" strokeWidth="1" />
+          </svg>
+        );
+      })}
+    </span>
   );
 }

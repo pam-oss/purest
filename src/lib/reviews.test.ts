@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { featuredReviews, formatAverage, parseAllReviewsHtml, photosFirst, summaryFromHeader, type StoreReview } from "./reviews.ts";
+
+const html = `
+<div class='jdgm-rev jdgm-divider-top' data-review-id='text-only' data-thumb-up-count='0'>
+  <span class='jdgm-rev__rating' data-score='5'></span>
+  <span class='jdgm-rev__author'>Ada</span>
+  <strong class='jdgm-rev__title'>Fresh &amp; salty</strong>
+  <div class='jdgm-rev__body'><p>No photo here.</p></div>
+  <div class='jdgm-rev__pics'>   </div>
+</div>
+<div class='jdgm-rev jdgm-divider-top' data-review-id='with-photo' data-thumb-up-count='0'>
+  <span class='jdgm-rev__rating' data-score='4'></span>
+  <span class='jdgm-rev__author'>Bea</span>
+  <strong class='jdgm-rev__title'>Jar shot</strong>
+  <div class='jdgm-rev__body'><p>Love it.</p><p>Second line.</p></div>
+  <div class='jdgm-rev__pics'>
+    <a class='jdgm-rev__pic-link' href='https://review-images.judgeme.com/purest/pic.jpg?quality=80&amp;width=1024'>
+      <img class='jdgm-rev__pic-img' data-src='https://review-images.judgeme.com/purest/pic.jpg?width=160'>
+    </a>
+  </div>
+</div>
+`;
+
+test("summary reads the storewide header", () => {
+  const summary = summaryFromHeader(`<div data-number-of-reviews='82' data-average-rating='4.81'>`);
+  assert.deepEqual(summary, { average: 4.81, count: 82 });
+});
+
+test("photo reviews sort ahead of the rest and keep their picture", () => {
+  const parsed = parseAllReviewsHtml(html);
+  const ordered = photosFirst(parsed);
+  assert.deepEqual(ordered.map((review) => review.id), ["with-photo", "text-only"]);
+  assert.equal(ordered[0]?.photos[0], "https://review-images.judgeme.com/purest/pic.jpg?quality=80&width=1024");
+  assert.equal(ordered[1]?.title, "Fresh & salty");
+  assert.match(ordered[0]?.body ?? "", /Love it/);
+  assert.match(ordered[0]?.body ?? "", /Second line/);
+});
+
+test("photosFirst does not drop reviews", () => {
+  const reviews = [
+    review("a", []),
+    review("b", ["https://example.com/b.jpg"]),
+    review("c", []),
+  ];
+  assert.deepEqual(photosFirst(reviews).map((item) => item.id), ["b", "a", "c"]);
+});
+
+test("featured reviews lead with photos, then substantial 5 star writing", () => {
+  const reviews = [
+    review("short", [], "Yes!"),
+    review("photo", ["https://example.com/a.jpg"], "A picture."),
+    review("long", [], "This electrolyte replaced everything else I was drinking during long training days in the mountains."),
+    review("four", [], "Four stars because the jar is smaller than I expected from the photo online.", 4),
+    review("mid", [], "Clean taste and I drink it every morning before I head out the door."),
+  ];
+  assert.deepEqual(featuredReviews(reviews).map((item) => item.id), ["photo", "long", "mid"]);
+});
+
+test("formatAverage keeps the store hundredths", () => {
+  assert.equal(formatAverage(4.81), "4.81");
+  assert.equal(formatAverage(5), "5");
+});
+
+function review(id: string, photos: string[], body = "", rating = 5): StoreReview {
+  return { id, rating, title: "", body, author: "", location: "", productTitle: "", photos };
+}

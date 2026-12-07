@@ -292,3 +292,52 @@ a.jdgm-write-rev-link::after,
   border-color: #171717 !important;
   color: #ffffff !important;
 }
+
+/*
+ * Store review cards are rendered by us. The Judge.me all reviews widget stays
+ * on the page so its Leave review button still opens the form.
+ */
+.purest-jdgm-host--cards .jdgm-rev,
+.purest-jdgm-host--cards .jdgm-all-reviews__body,
+.purest-jdgm-host--cards .jdgm-shop-reviews__body,
+.purest-jdgm-host--cards .jdgm-all-reviews__footer,
+.purest-jdgm-host--cards .jdgm-histogram,
+.purest-jdgm-host--cards .jdgm-rev-widg__summary,
+.purest-jdgm-host--cards .jdgm-all-reviews__summary,
+.purest-jdgm-host--cards .jdgm-rev-widg__title,
+.purest-jdgm-host--cards .jdgm-medals-wrapper,
+.purest-jdgm-host--cards .jdgm-medal,
+.purest-jdgm-host--cards .jdgm-paginate,
+.purest-jdgm-host--cards .jdgm-row-actions,
+.purest-jdgm-host--cards .jdgm-sort-dropdown,
+.purest-jdgm-host--cards .jdgm-rev-widg__sort-wrapper,
+.purest-jdgm-host--cards .jdgm-spinner,
+.purest-jdgm-host--cards .jdgm-subtab,
+.purest-jdgm-host--cards .jdgm-review-search,
+.purest-jdgm-host--cards .jdgm-keyword,
+.purest-jdgm-host--cards .jdgm-chip,
+.purest-jdgm-host--cards .jdgm-branding-footer,
+.purest-jdgm-host--cards .jdgm-all-reviews-page__load-more-wrapper {
+  display: none !important;
+}
+.purest-jdgm-host--cards .jdgm-row-stars,
+.purest-jdgm-host--cards .jdgm-rev-widg__header,
+.purest-jdgm-host--cards .jdgm-all-reviews__header,
+.purest-jdgm-host--cards .jdgm-widget-actions-wrapper {
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.review-carousel {
+  scrollbar-width: none;
+}
+.review-carousel::-webkit-scrollbar {
+  display: none;
+}
+.purest-jdgm-host--cards .jdgm-form-wrapper,
+.purest-jdgm-host--cards .jdgm-form,
+.purest-jdgm-host--cards .jdgm-row-media,
+.purest-jdgm-host--cards .jdgm-form__fieldset {
+  border-color: #e5e5e5 !important;
+}

@@ -4,7 +4,7 @@ import SaleBanner from "@/components/SaleBanner.astro";
 import Hero from "@/components/Hero.astro";
 import HomeProductCards from "@/components/HomeProductCards.astro";
 import SubscriptionCTA from "@/components/SubscriptionCTA.astro";
-import Testimonials from "@/components/Testimonials.astro";
+import StoreReviews from "@/components/StoreReviews.astro";
 import { getProducts } from "@/lib/shopify";
 import FounderStory from "@/components/FounderStory.astro";
 import Comparison from "@/components/Comparison.astro";
@@ -117,6 +117,7 @@ if (missing.length || missingFlavors.length) {
 
   <Comparison />
   <StatsBar />
+  <StoreReviews variant="home" />
 
   <section class="container py-16 md:py-24">
     <div class="grid items-center gap-10 md:grid-cols-2 md:gap-16">
@@ -147,7 +148,6 @@ if (missing.length || missingFlavors.length) {
   </section>
 
   <FounderStory />
-  <Testimonials />
   <PressBar />
 
   <section class="container py-16 md:py-24">

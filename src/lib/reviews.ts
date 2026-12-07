@@ -2,61 +2,194 @@
  * Judge.me is the storefront's review source. The public token is the same
  * one Layout already loads for the review widget.
  *
- * A null summary means we have no count to show. Callers must render nothing.
- * Never substitute a made up rating or review count.
+ * Product pages and the homepage show every published store review, not one
+ * product. A null summary means we have no count to show. Callers must render
+ * nothing. Never substitute a made up rating or review count.
  */
-import { shopifyNumericId } from "@/lib/meta";
 
 const JUDGE_ME_SHOP = "6d47f8-3c.myshopify.com";
 const JUDGE_ME_TOKEN = "RVolVt5dOmLGdFEmALNqeYeIRK0";
+const PAGE_SIZE = 25;
 
 export interface ReviewSummary {
   average: number;
   count: number;
 }
 
-const cache = new Map<string, Promise<ReviewSummary | null>>();
-
-export function getReviewSummary(productId: string, alsoProductIds: string[] = []): Promise<ReviewSummary | null> {
-  const ids = [productId, ...alsoProductIds].filter((id, index, all) => all.indexOf(id) === index);
-  return Promise.all(ids.map((id) => summaryFor(id))).then(combineSummaries);
+export interface StoreReview {
+  id: string;
+  rating: number;
+  title: string;
+  body: string;
+  author: string;
+  location: string;
+  productTitle: string;
+  photos: string[];
 }
 
-function summaryFor(productId: string): Promise<ReviewSummary | null> {
-  const externalId = shopifyNumericId(productId);
-  if (!/^\d+$/.test(externalId)) return Promise.resolve(null);
-  const existing = cache.get(externalId);
-  if (existing) return existing;
-  const pending = fetchSummary(externalId);
-  cache.set(externalId, pending);
-  return pending;
+export interface StoreReviewFeed {
+  summary: ReviewSummary | null;
+  reviews: StoreReview[];
 }
 
-function combineSummaries(summaries: (ReviewSummary | null)[]): ReviewSummary | null {
-  const rated = summaries.filter((summary): summary is ReviewSummary => summary !== null && summary.count > 0);
-  if (rated.length === 0) return null;
-  const count = rated.reduce((total, summary) => total + summary.count, 0);
-  const average = rated.reduce((total, summary) => total + summary.average * summary.count, 0) / count;
-  return { average, count };
+let feedPromise: Promise<StoreReviewFeed> | null = null;
+
+/**
+ * Star average and count for the whole store. Product ids are ignored so every
+ * surface shows the same total.
+ */
+export function getReviewSummary(
+  productId = "",
+  alsoProductIds: string[] = [],
+): Promise<ReviewSummary | null> {
+  void productId;
+  void alsoProductIds;
+  return getStoreReviewFeed().then((feed) => feed.summary);
 }
 
-async function fetchSummary(externalId: string): Promise<ReviewSummary | null> {
+export function getStoreReviewFeed(): Promise<StoreReviewFeed> {
+  if (!feedPromise) feedPromise = loadStoreReviewFeed();
+  return feedPromise;
+}
+
+export function decodeReviewText(value: string): string {
+  return value
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/\r/g, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+export function summaryFromHeader(html: string): ReviewSummary | null {
+  const count = html.match(/data-number-of-reviews='(\d+)'/);
+  const average = html.match(/data-average-rating='([0-9.]+)'/);
+  if (!count || !average) return null;
+  const reviews = Number(count[1]);
+  const rating = Number(average[1]);
+  if (!Number.isFinite(reviews) || reviews <= 0 || !Number.isFinite(rating) || rating <= 0) return null;
+  return { average: rating, count: reviews };
+}
+
+export function parseAllReviewsHtml(html: string): StoreReview[] {
+  return html
+    .split("<div class='jdgm-rev ")
+    .slice(1)
+    .map(parseReviewBlock)
+    .filter((review): review is StoreReview => review !== null);
+}
+
+/** Photo reviews stay in their original order, then every review without a photo. */
+export function photosFirst(reviews: StoreReview[]): StoreReview[] {
+  return [
+    ...reviews.filter((review) => review.photos.length > 0),
+    ...reviews.filter((review) => review.photos.length === 0),
+  ];
+}
+
+const FEATURED_LIMIT = 10;
+const SUBSTANCE_WORDS = 8;
+
+/**
+ * Carousel set: photo reviews first, then the longest 5 star reviews that
+ * actually say something, capped at 10. The store average still counts every review.
+ */
+export function featuredReviews(reviews: StoreReview[], limit = FEATURED_LIMIT): StoreReview[] {
+  const withPhotos = reviews.filter((review) => review.photos.length > 0);
+  const shown = new Set(withPhotos.map((review) => review.id));
+  const written = reviews
+    .filter((review) => !shown.has(review.id) && review.rating === 5 && wordCount(review.body) >= SUBSTANCE_WORDS)
+    .sort((a, b) => wordCount(b.body) - wordCount(a.body) || reviews.indexOf(a) - reviews.indexOf(b));
+  return [...withPhotos, ...written].slice(0, limit);
+}
+
+export function formatAverage(average: number): string {
+  if (Number.isInteger(average)) return String(average);
+  return average.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function parseReviewBlock(block: string): StoreReview | null {
+  const id = field(block, /data-review-id='([^']+)'/);
+  const rating = Number(field(block, /data-score='(\d+)'/));
+  if (!id || !Number.isInteger(rating) || rating < 1 || rating > 5) return null;
+  const title = textBetween(block, "jdgm-rev__title");
+  const body = decodeReviewText(block.match(/class='jdgm-rev__body'>([\s\S]*?)<\/div>/)?.[1] ?? "");
+  const author = textBetween(block, "jdgm-rev__author");
+  const location = textBetween(block, "jdgm-rev__location");
+  const productTitle = textBetween(block, "jdgm-rev__prod-link") || textBetween(block, "jdgm-rev__prod-title");
+  return {
+    id,
+    rating,
+    title,
+    body,
+    author,
+    location,
+    productTitle,
+    photos: pictureUrls(block),
+  };
+}
+
+function textBetween(block: string, className: string): string {
+  const match = block.match(new RegExp(`class='${className}'[^>]*>([\\s\\S]*?)</`));
+  return match ? decodeReviewText(match[1]) : "";
+}
+
+function pictureUrls(block: string): string[] {
+  const pics = block.match(/class='jdgm-rev__pics'>([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const links = [...pics.matchAll(/href='([^']+)'/g)].map((match) => decodeReviewText(match[1]));
+  const thumbs = [...pics.matchAll(/data-src='([^']+)'/g)].map((match) => decodeReviewText(match[1]));
+  const urls = links.length > 0 ? links : thumbs;
+  return urls.filter((url) => url.startsWith("http"));
+}
+
+function field(block: string, pattern: RegExp): string {
+  return block.match(pattern)?.[1] ?? "";
+}
+
+async function loadStoreReviewFeed(): Promise<StoreReviewFeed> {
   try {
-    const url = `https://judge.me/api/v1/widgets/preview_badge?api_token=${JUDGE_ME_TOKEN}&shop_domain=${JUDGE_ME_SHOP}&external_id=${externalId}`;
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    const data = (await response.json()) as { badge?: string };
-    const badge = data.badge ?? "";
-    const rating = badge.match(/data-average-rating='([0-9.]+)'/);
-    const count = badge.match(/data-number-of-reviews='(\d+)'/);
-    if (!rating || !count) return null;
-    const reviews = Number(count[1]);
-    const average = Number(rating[1]);
-    if (!Number.isFinite(reviews) || reviews <= 0 || !Number.isFinite(average) || average <= 0) {
-      return null;
+    const reviews: StoreReview[] = [];
+    let summary: ReviewSummary | null = null;
+    for (let page = 1; page <= 10; page += 1) {
+      const url = `https://judge.me/api/v1/widgets/all_reviews_page?api_token=${JUDGE_ME_TOKEN}&shop_domain=${JUDGE_ME_SHOP}&page=${page}&per_page=${PAGE_SIZE}`;
+      const response = await fetch(url);
+      if (!response.ok) break;
+      const data = (await response.json()) as { all_reviews?: string; all_reviews_header?: string };
+      if (!summary) summary = summaryFromHeader(data.all_reviews_header ?? "");
+      const batch = parseAllReviewsHtml(data.all_reviews ?? "");
+      if (batch.length === 0) break;
+      reviews.push(...batch);
+      if (summary && reviews.length >= summary.count) break;
     }
-    return { average, count: reviews };
+    const seen = new Set<string>();
+    const unique = reviews.filter((review) => {
+      if (seen.has(review.id)) return false;
+      seen.add(review.id);
+      return true;
+    });
+    const ordered = photosFirst(unique);
+    if (!summary && ordered.length > 0) {
+      const count = ordered.length;
+      const average = ordered.reduce((total, review) => total + review.rating, 0) / count;
+      summary = { average, count };
+    }
+    return { summary, reviews: ordered };
   } catch {
-    return null;
+    return { summary: null, reviews: [] };
   }
 }
