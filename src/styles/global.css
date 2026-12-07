@@ -329,6 +329,12 @@ a.jdgm-write-rev-link::after,
   padding: 0 !important;
   background: transparent !important;
 }
+.review-carousel {
+  scrollbar-width: none;
+}
+.review-carousel::-webkit-scrollbar {
+  display: none;
+}
 .purest-jdgm-host--cards .jdgm-form-wrapper,
 .purest-jdgm-host--cards .jdgm-form,
 .purest-jdgm-host--cards .jdgm-row-media,

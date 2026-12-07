@@ -98,6 +98,31 @@ export function photosFirst(reviews: StoreReview[]): StoreReview[] {
   ];
 }
 
+const FEATURED_LIMIT = 10;
+const SUBSTANCE_WORDS = 8;
+
+/**
+ * Carousel set: photo reviews first, then the longest 5 star reviews that
+ * actually say something, capped at 10. The store average still counts every review.
+ */
+export function featuredReviews(reviews: StoreReview[], limit = FEATURED_LIMIT): StoreReview[] {
+  const withPhotos = reviews.filter((review) => review.photos.length > 0);
+  const shown = new Set(withPhotos.map((review) => review.id));
+  const written = reviews
+    .filter((review) => !shown.has(review.id) && review.rating === 5 && wordCount(review.body) >= SUBSTANCE_WORDS)
+    .sort((a, b) => wordCount(b.body) - wordCount(a.body) || reviews.indexOf(a) - reviews.indexOf(b));
+  return [...withPhotos, ...written].slice(0, limit);
+}
+
+export function formatAverage(average: number): string {
+  if (Number.isInteger(average)) return String(average);
+  return average.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
 function parseReviewBlock(block: string): StoreReview | null {
   const id = field(block, /data-review-id='([^']+)'/);
   const rating = Number(field(block, /data-score='(\d+)'/));

@@ -1,5 +1,5 @@
 ---
-import type { ReviewSummary } from "@/lib/reviews";
+import { formatAverage, type ReviewSummary } from "@/lib/reviews";
 
 interface Props {
   review: ReviewSummary | null;
@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { review, idPrefix = "store" } = Astro.props;
-const shown = review && (Number.isInteger(review.average) ? String(review.average) : review.average.toFixed(1));
+const shown = review ? formatAverage(review.average) : "";
 const noun = review?.count === 1 ? "review" : "reviews";
 const starPath = "M10 1.7 12.2 7.1l5.8.5-4.4 3.8 1.4 5.6L10 14.2 4.9 17l1.4-5.6L1.9 7.6l5.8-.5L10 1.7Z";
 ---
@@ -32,6 +32,7 @@ const starPath = "M10 1.7 12.2 7.1l5.8.5-4.4 3.8 1.4 5.6L10 14.2 4.9 17l1.4-5.6L
           );
         })}
       </span>
+      <span class="text-sm font-medium">{shown}</span>
       <span class="text-sm font-medium">{`${review.count} ${noun}`}</span>
     </p>
   )

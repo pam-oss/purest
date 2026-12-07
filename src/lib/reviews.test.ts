@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseAllReviewsHtml, photosFirst, summaryFromHeader, type StoreReview } from "./reviews.ts";
+import { featuredReviews, formatAverage, parseAllReviewsHtml, photosFirst, summaryFromHeader, type StoreReview } from "./reviews.ts";
 
 const html = `
 <div class='jdgm-rev jdgm-divider-top' data-review-id='text-only' data-thumb-up-count='0'>
@@ -47,6 +47,22 @@ test("photosFirst does not drop reviews", () => {
   assert.deepEqual(photosFirst(reviews).map((item) => item.id), ["b", "a", "c"]);
 });
 
-function review(id: string, photos: string[]): StoreReview {
-  return { id, rating: 5, title: "", body: "", author: "", location: "", productTitle: "", photos };
+test("featured reviews lead with photos, then substantial 5 star writing", () => {
+  const reviews = [
+    review("short", [], "Yes!"),
+    review("photo", ["https://example.com/a.jpg"], "A picture."),
+    review("long", [], "This electrolyte replaced everything else I was drinking during long training days in the mountains."),
+    review("four", [], "Four stars because the jar is smaller than I expected from the photo online.", 4),
+    review("mid", [], "Clean taste and I drink it every morning before I head out the door."),
+  ];
+  assert.deepEqual(featuredReviews(reviews).map((item) => item.id), ["photo", "long", "mid"]);
+});
+
+test("formatAverage keeps the store hundredths", () => {
+  assert.equal(formatAverage(4.81), "4.81");
+  assert.equal(formatAverage(5), "5");
+});
+
+function review(id: string, photos: string[], body = "", rating = 5): StoreReview {
+  return { id, rating, title: "", body, author: "", location: "", productTitle: "", photos };
 }
