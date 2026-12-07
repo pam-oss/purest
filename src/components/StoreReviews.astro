@@ -36,6 +36,17 @@ const cards = featured.length > 0;
     )
   }
 
+  <div
+    class:list={[
+      "jdgm-widget jdgm-all-reviews-widget purest-jdgm-host",
+      cards && "purest-jdgm-host--cards",
+      "mt-4",
+    ]}
+    data-id={productId}
+  >
+    <div class="jdgm-all-reviews__body"></div>
+  </div>
+
   {
     stacked.length > 0 && (
       <div class="mt-6 flex flex-col gap-4">
@@ -94,13 +105,4 @@ const cards = featured.length > 0;
     });
   </script>
 
-  <div
-    class:list={[
-      "jdgm-widget jdgm-all-reviews-widget",
-      cards && "purest-jdgm-host purest-jdgm-host--cards mt-8",
-    ]}
-    data-id={productId}
-  >
-    <div class="jdgm-all-reviews__body"></div>
-  </div>
 </section>
