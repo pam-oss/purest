@@ -13,7 +13,7 @@ import { applyProductClaims, rewriteApprovedClaims } from "@/lib/claims";
 import { editedLabelUrl } from "@/lib/edited-labels";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
-import { replaceLegacyScienceHref, withoutPreviewScienceArticles } from "@/lib/science-overrides";
+import { replaceLegacyScienceHref, withScienceDisplayTitle, withoutPreviewScienceArticles } from "@/lib/science-overrides";
 
 const domain = import.meta.env.PUBLIC_SHOPIFY_STORE_DOMAIN;
 const token = import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN;
@@ -417,8 +417,13 @@ export async function getArticle(blogHandle: string, articleHandle: string): Pro
   const { data, errors } = await shopifyFetch<Resp>(query);
   if (errors?.length || !data?.blog?.articleByHandle) return null;
   const article = data.blog.articleByHandle;
+  const shown = blogHandle === "science"
+    ? withScienceDisplayTitle({ ...article, handle: articleHandle })
+    : article;
   return {
-    ...article,
+    title: shown.title,
+    publishedAt: article.publishedAt,
+    image: shown.image ?? null,
     contentHtml: rewriteApprovedClaims(repairArticleLinks(article.contentHtml ?? '')),
   };
 }
@@ -456,7 +461,8 @@ export async function getBlogArticles(blogHandle: string): Promise<{ handle: str
     after = next;
   }
   const unique = [...new Map(articles.map((article) => [article.handle, article])).values()];
-  return blogHandle === "science" ? withoutPreviewScienceArticles(unique) : unique;
+  if (blogHandle !== "science") return unique;
+  return withoutPreviewScienceArticles(unique).map((article) => withScienceDisplayTitle(article));
 }
 
 /** Fetches a single product by handle with all images. */

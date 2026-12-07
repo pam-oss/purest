@@ -24,6 +24,46 @@ export const WATER_FOLLOWS_IMAGE = {
   altText: WATER_FOLLOWS_TITLE,
 };
 
+/**
+ * Display titles only. Handles stay the Shopify slugs so existing links work.
+ * Nothing here writes to Shopify.
+ */
+export const SCIENCE_TITLE_OVERRIDES: Record<string, string> = {
+  gatorade: "Why is Gatorade Blue?",
+  "the-salty-solution-how-sea-salt-electrolytes-enhance-sleep-quality": "Sea Salt for Sleep Quality",
+};
+
+export function scienceArticleTitle(handle: string, title: string): string {
+  return SCIENCE_TITLE_OVERRIDES[handle] ?? title;
+}
+
+type ScienceTitleFields = {
+  handle: string;
+  title: string;
+  image?: { url: string; altText: string | null } | null;
+  excerptHtml?: string;
+};
+
+/** Applies a local title on the science index, article page, and page meta. */
+export function withScienceDisplayTitle<T extends ScienceTitleFields>(article: T): T {
+  const title = scienceArticleTitle(article.handle, article.title);
+  if (title === article.title) return article;
+  const image = article.image
+    ? {
+        ...article.image,
+        altText:
+          article.image.altText && article.image.altText !== article.title
+            ? article.image.altText
+            : title,
+      }
+    : article.image;
+  const next = { ...article, title, image };
+  if (typeof article.excerptHtml === "string") {
+    next.excerptHtml = article.excerptHtml.split(article.title).join(title);
+  }
+  return next;
+}
+
 const HIDDEN_FROM_SHOPIFY_INDEX = new Set([
   REPLACED_SCIENCE_HANDLE,
   WATER_FOLLOWS_HANDLE,

@@ -10,10 +10,96 @@ const subscribedPlan = subscribed?.sellingPlanGroups?.flatMap((group) => group.s
 const subscribedPrice = subscribed ? parseFloat(subscribed.priceRange.minVariantPrice.amount) : 0;
 const subscribedPercent = subscribePercent(subscribedPlan, subscribedPrice);
 const subscriptionAnswer = subscribedPercent
-  ? `Yes. Subscribe & Save ${subscribedPercent}% on every order. Free US shipping. Cancel anytime.`
-  : "Yes. Subscribe & Save on every order. Free US shipping. Cancel anytime.";
+  ? `Yes. Subscribe and Save is ${subscribedPercent}% off every order. Free US shipping. Cancel anytime.`
+  : "Yes. Subscribe and Save includes free US shipping. Cancel anytime.";
 
 const faqs = [
+  {
+    q: "How do I use it?",
+    a: "Mix 2 scoops into 8 to 16 oz water."
+  },
+  {
+    q: "How many scoops?",
+    a: "2 scoops. That is one serving."
+  },
+  {
+    q: "How much water?",
+    a: "8 to 16 oz of water."
+  },
+  {
+    q: "When should I drink it?",
+    a: "Pam reaches for Ginger Lime every morning. It is also listed for long runs, hikes, after workouts, and high altitude days. Chocolate is described as best after workouts or in the afternoon."
+  },
+  {
+    q: "How does it taste?",
+    a: "Ginger Lime is bright and citrusy with a warm ginger finish, and not sweet. Hibiscus Lime is floral and tart. Cranberry is light and lightly tart. Passion Cherry is smooth, fruity, and the sweetest. Chocolate is rich and not sweet."
+  },
+  {
+    q: "Which flavor should I try first?",
+    a: "Ginger Lime is the number 1 seller. Passion Cherry is the one people new to Purest ask for. Cranberry is the lightest and is listed for your first Purest. To try all five, the 5 Day Hydration Kit is Pam's recommendation to start."
+  },
+  {
+    q: "Is there sugar?",
+    a: "No added sugar. Every flavor label says no added sugar."
+  },
+  {
+    q: "Is it sweetened, and with what?",
+    a: "Ginger Lime and Hibiscus Lime list organic monk fruit. Cranberry lists stevia leaf extract. Passion Cherry and Chocolate list organic monk fruit and stevia leaf extract. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener."
+  },
+  {
+    q: "Where does the salt come from?",
+    a: "French gray sea salt from Guérande, France."
+  },
+  {
+    q: "What's not in it?",
+    a: "No added sugar, natural flavors, artificial dyes, maltodextrin, preservatives, or anti caking agents. No sucralose, aspartame, or other synthetic sweeteners."
+  },
+  {
+    q: "Do you offer Subscribe and Save?",
+    a: subscriptionAnswer
+  },
+  {
+    q: "Is there a buy 3 get 1 free offer?",
+    a: "Yes. The Family Bundle is buy 3, get the 4th free."
+  },
+  {
+    q: "How much is shipping?",
+    a: "Free shipping on US orders over $45. A Subscribe and Save order includes free US shipping."
+  },
+  {
+    q: "How many servings are in a jar?",
+    a: "A 10 serving jar is 10 servings. A 20 serving jar is 20 servings. A serving is 2 scoops."
+  },
+  {
+    q: "How much sodium is in each serving?",
+    a: "700+ mg sodium per serving. Amounts vary by flavor, from 730 mg to 820 mg, and are listed on each jar. The sodium comes from Guérande sea salt, which also provides 85+ trace minerals, and from sodium bicarbonate, which is listed on every label."
+  },
+  {
+    q: "What's in Purest Electrolyte?",
+    a: "Ingredients are on each jar and vary by flavor. Every jar includes French gray sea salt and sodium bicarbonate. The fruit flavors use freeze dried fruit. Chocolate uses organic cacao and organic cordyceps. Sweeteners are organic monk fruit, stevia leaf extract, or both."
+  },
+  {
+    q: "Are your fruit powders organic?",
+    a: "Yes. The fruit on the labels is organic freeze dried fruit."
+  },
+  {
+    q: "Do you use anti caking agents?",
+    a: "No. We do not add anti caking agents."
+  },
+  {
+    q: "Where does your citric acid come from?",
+    a: "Our citric acid is fermented from cassava root and is non GMO. It gives each fruit flavor its bright, tart taste."
+  },
+  {
+    q: "How is Purest different from other electrolytes?",
+    a: "Purest combines French gray sea salt with real freeze dried fruit. Our salt provides sodium and chloride along with smaller amounts of magnesium, potassium, calcium and trace constituents. See our trace minerals Science article for the ingredient analysis."
+  },
+  {
+    q: "What are trace minerals, and does PUREST contain them?",
+    a: "Trace minerals are elements needed in small amounts by the body. PUREST uses French gray sea salt, whose supplier analysis documents magnesium, potassium, calcium and certain trace constituents. Learn how ocean elements differ from the measured minerals in our salt.",
+    traceLink: true,
+    id: "trace-minerals"
+  },
   {
     q: "Is your sea salt tested for heavy metals?",
     a: "Yes. The certificate we share for our French sea salt reports lead at 0.57 ppm, arsenic at 0.06 ppm, cadmium at less than 0.01 ppm and mercury at less than 0.005 ppm. All four results were below the limits listed on the certificate. The full report below includes the analysis and certificate dates.",
@@ -26,76 +112,28 @@ const faqs = [
     testingLink: true
   },
   {
-    q: "What's in Purest Electrolyte?",
-    a: "Purest is made with organic freeze-dried real fruit, natural sun-dried French gray sea salt, and a short list of clearly labeled plant-derived ingredients that vary by flavor. You can see every ingredient in the jar."
-  },
-  {
-    q: "How is Purest different from other electrolytes?",
-    a: "Purest combines French gray sea salt with real freeze-dried fruit. Our salt provides sodium and chloride along with smaller amounts of magnesium, potassium, calcium and trace constituents. See our trace minerals Science article for the ingredient analysis."
-  },
-  {
-    q: "What are trace minerals, and does PUREST contain them?",
-    a: "Trace minerals are elements needed in small amounts by the body. PUREST uses French gray sea salt, whose supplier analysis documents magnesium, potassium, calcium and certain trace constituents. Learn how ocean elements differ from the measured minerals in our salt.",
-    traceLink: true,
-    id: "trace-minerals"
-  },
-  {
-    q: "Are your fruit powders organic?",
-    a: "Yes. All of our fruit powders are organic, so we do not use conventionally grown fruit powders with pesticide applications. All of our fruit is freeze-dried and is not sprayed with maltodextrin."
-  },
-  {
-    q: "Do you use anti-caking agents?",
-    a: "No. We do not add any anti-caking agents."
-  },
-  {
     q: "Do you test your sea salt for microplastics?",
     a: "Microplastics are not part of the testing performed by our salt farmer, so we do not claim that our sea salt is tested for microplastics."
   },
   {
-    q: "Where does your citric acid come from?",
-    a: "Our citric acid is fermented from cassava root and is non GMO. It gives each fruit flavor its bright, tart taste."
-  },
-  {
-    q: "How do I use it?",
-    a: "Dose it your way. 1 scoop. Light day. 2 scoops. Hard training day. 0 waste. Wasted product."
-  },
-  {
-    q: "How many servings are in a jar?",
-    a: "Dose it your way. 1 scoop. Light day. 2 scoops. Hard training day. Original jar gives you 10 to 20 servings, and a Large jar gives you 20 to 40. No wasted packets, just what your body needs."
-  },
-  {
-    q: "How much sodium is in each serving?",
-    a: "700+ mg sodium per serving. Amounts vary by flavor, from 730 mg to 820 mg, and are listed on each jar. The sodium comes from Guérande sea salt, which also provides 85+ trace minerals, and from sodium bicarbonate, which is listed on every label."
-  },
-  {
-    q: "Is there added sugar, and are stevia and monk fruit artificial sweeteners?",
-    a: "Purest has no added sugar. Stevia and monk fruit are plant-derived sweeteners, not artificial sweeteners."
-  },
-  {
-    q: "Can kids drink it?",
-    a: "Purest is made with clean, natural ingredients. Many parents use it for their active kids. We recommend consulting your pediatrician if you have questions about your child's specific needs."
-  },
-  {
-    q: "How should I store it?",
-    a: "Store in a cool, dry place away from direct sunlight. Keep the jar sealed when not in use."
-  },
-  {
-    q: "Do you offer subscriptions?",
-    a: subscriptionAnswer
-  },
-  {
     q: "What is your return policy?",
-    a: "We stand behind Purest 100%. If you're not satisfied with your purchase, send us a message through the Contact page and we'll make it right."
+    a: "If something is not right with your order, contact us within 30 days of delivery and we will work with you. Opened items cannot be returned. If you are not satisfied, reach out and we will look at it case by case. Damaged, defective, or incorrect orders are replaced."
   },
   {
     q: "Where is Purest developed?",
-    a: "Purest was developed and tested at 8,900 feet in Aspen, Colorado, by Pam Sweeney and her four high-level athlete kids who needed real hydration at altitude."
+    a: "Purest was developed and tested at 8,900 feet in Aspen, Colorado, by Pam Sweeney and her four high level athlete kids who needed real hydration at altitude."
   },
 ];
+for (const faq of faqs) {
+  if (/[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(`${faq.q} ${faq.a}`)) {
+    throw new Error(`FAQ copy contains a dash: ${faq.q}`);
+  }
+}
 const schemaFaqs = [
-  ...faqs.slice(0, 2),
-  ...faqs.filter((faq) => faq.q === "Where does your citric acid come from?"),
-];
+  "Is your sea salt tested for heavy metals?",
+  "What should I look for in a clean sea salt electrolyte?",
+  "Where does your citric acid come from?",
+].flatMap((question) => faqs.filter((faq) => faq.q === question));
 const faqSchema = {
   "@context": "https://schema.org", "@type": "FAQPage",
   "@id": "https://www.purestelectrolyte.com/faq#questions",
