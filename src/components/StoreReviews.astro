@@ -14,7 +14,7 @@ const featured = featuredReviews(reviews);
 const cards = featured.length > 0;
 ---
 
-<section class:list={["[container-type:inline-size]", variant === "home" ? "container py-12 md:py-16" : "container border-t border-neutral-200 py-12"]}>
+<section class:list={[variant === "home" ? "container py-12 md:py-16" : "container border-t border-neutral-200 py-12"]}>
   {
     variant === "home" ? (
       <>
@@ -46,7 +46,7 @@ const cards = featured.length > 0;
           </button>
         </div>
         <div
-          class="review-carousel flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth md:gap-4"
+          class="review-carousel flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth md:gap-3"
           tabindex="0"
           aria-label="Reviews"
         >
