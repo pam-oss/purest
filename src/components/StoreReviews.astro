@@ -46,7 +46,7 @@ const cards = featured.length > 0;
           </button>
         </div>
         <div
-          class="review-carousel flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-smooth"
+          class="review-carousel flex snap-x snap-mandatory items-start gap-4 overflow-x-auto scroll-smooth"
           tabindex="0"
           aria-label="Reviews"
         >
@@ -105,6 +105,71 @@ const cards = featured.length > 0;
       scroller.addEventListener("scroll", sync, { passive: true });
       sync();
     });
+
+    function fitPhotoRows() {
+      document.querySelectorAll<HTMLElement>(".review-photo-row").forEach((row) => {
+        const thumbs = [...row.querySelectorAll<HTMLElement>(".review-thumb")];
+        thumbs.forEach((thumb) => {
+          thumb.hidden = false;
+          const badge = thumb.querySelector<HTMLElement>(".review-more");
+          if (badge) {
+            badge.hidden = true;
+            badge.classList.add("hidden");
+            badge.classList.remove("flex");
+          }
+        });
+        const styles = getComputedStyle(row);
+        const gap = parseFloat(styles.columnGap || styles.gap || "8") || 8;
+        const available = row.clientWidth;
+        let used = 0;
+        let fitCount = 0;
+        for (let i = 0; i < thumbs.length; i += 1) {
+          const width = thumbs[i].offsetWidth;
+          const next = used + (fitCount > 0 ? gap : 0) + width;
+          if (next <= available + 1) {
+            used = next;
+            fitCount += 1;
+          } else {
+            break;
+          }
+        }
+        if (fitCount < thumbs.length) {
+          if (fitCount < 1) fitCount = 1;
+          const hiddenCount = thumbs.length - fitCount;
+          for (let i = fitCount; i < thumbs.length; i += 1) thumbs[i].hidden = true;
+          const badge = thumbs[fitCount - 1].querySelector<HTMLElement>(".review-more");
+          if (badge) {
+            badge.textContent = `+${hiddenCount}`;
+            badge.hidden = false;
+            badge.classList.remove("hidden");
+            badge.classList.add("flex");
+          }
+        }
+      });
+    }
+
+    function whenReviewPhotosReady(done: () => void) {
+      const images = [...document.querySelectorAll<HTMLImageElement>(".review-photo-row img")];
+      let pending = images.length;
+      if (pending === 0) {
+        done();
+        return;
+      }
+      const finish = () => {
+        pending -= 1;
+        if (pending <= 0) done();
+      };
+      images.forEach((image) => {
+        if (image.complete) finish();
+        else {
+          image.addEventListener("load", finish, { once: true });
+          image.addEventListener("error", finish, { once: true });
+        }
+      });
+    }
+
+    whenReviewPhotosReady(fitPhotoRows);
+    window.addEventListener("resize", fitPhotoRows);
   </script>
 
   <script>

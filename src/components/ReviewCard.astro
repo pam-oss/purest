@@ -13,7 +13,7 @@ const starPath = "M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 
 ---
 
 <figure
-  class="flex w-[78%] shrink-0 snap-start flex-col self-stretch border border-black/15 bg-white p-5 md:w-[340px]"
+  class="flex w-[78%] shrink-0 snap-start flex-col border border-black/15 bg-white px-5 py-4 md:w-[340px]"
   data-reviewer={review.author}
   data-rating={review.rating}
   data-photos={JSON.stringify(review.photos)}
@@ -27,19 +27,23 @@ const starPath = "M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 
       ))
     }
   </div>
-  <blockquote class:list={["mt-4 text-base leading-snug text-foreground", hasPhotos ? "line-clamp-4 min-h-[5.5rem]" : "line-clamp-8 min-h-[8.5rem] flex-1"]}>{excerpt ? `"${excerpt}"` : ""}</blockquote>
+  <blockquote
+    class="mt-2.5 overflow-hidden text-base leading-tight text-foreground"
+    style={hasPhotos ? "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4" : "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9"}
+  >{excerpt ? `"${excerpt}"` : ""}</blockquote>
   {
     hasPhotos && (
-      <div class="review-photo-row mt-4 flex gap-2 overflow-x-auto pb-1">
+      <div class="review-photo-row mt-2.5 flex gap-2 overflow-hidden">
         {review.photos.map((src, index) => (
-          <button type="button" class="review-thumb shrink-0" data-index={index} aria-label={`${photoAlt}, ${index + 1} of ${review.photos.length}`}>
-            <img src={src} alt="" class="h-[84px] w-auto max-w-none rounded-md border border-black/15 bg-white md:h-24" loading="lazy" />
+          <button type="button" class="review-thumb relative shrink-0" data-index={index} aria-label={`${photoAlt}, ${index + 1} of ${review.photos.length}`}>
+            <img src={src} alt="" class="h-[84px] w-auto max-w-none rounded-md border border-black/15 bg-white md:h-24" loading="eager" />
+            <span class="review-more pointer-events-none absolute inset-0 z-10 hidden items-center justify-center rounded-md bg-black/60 text-sm font-medium text-white"></span>
           </button>
         ))}
       </div>
     )
   }
-  <figcaption class="mt-4 flex min-h-11 items-center">
+  <figcaption class="mt-2.5 flex items-center">
     <span class="min-w-0">
       {review.author && <span class="block truncate text-sm font-medium text-foreground">{review.author}</span>}
       {review.verified && <span class="mt-0.5 block text-xs text-foreground/60">Verified buyer</span>}
