@@ -14,7 +14,7 @@ const featured = featuredReviews(reviews);
 const cards = featured.length > 0;
 ---
 
-<section class:list={[variant === "home" ? "container py-12 md:py-16" : "container border-t border-neutral-200 py-12"]}>
+<section class:list={[variant === "home" ? "container pt-12 pb-10 md:pt-16" : "container border-t border-neutral-200 py-12"]}>
   {
     variant === "home" ? (
       <>
@@ -62,7 +62,7 @@ const cards = featured.length > 0;
     class:list={[
       "jdgm-widget jdgm-all-reviews-widget purest-jdgm-host",
       cards && "purest-jdgm-host--cards",
-      "mt-6",
+      "mt-10",
     ]}
     data-id={productId}
   >

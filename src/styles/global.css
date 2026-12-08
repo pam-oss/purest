@@ -324,10 +324,33 @@ a.jdgm-write-rev-link::after,
 .purest-jdgm-host--cards .jdgm-rev-widg__header,
 .purest-jdgm-host--cards .jdgm-all-reviews__header,
 .purest-jdgm-host--cards .jdgm-widget-actions-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: none !important;
+  float: none !important;
+  position: static !important;
+  left: auto !important;
+  transform: none !important;
   border: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
+}
+.purest-jdgm-host--cards a.jdgm-write-rev-link,
+.purest-jdgm-host--cards .jdgm-write-rev-link {
+  display: block !important;
+  width: 240px !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  float: none !important;
+  position: static !important;
+  left: auto !important;
+  transform: none !important;
+}
+.purest-jdgm-host--cards .jdgm-row-media {
+  display: none !important;
+  border: 0 !important;
 }
 .review-carousel {
   scrollbar-width: none;
