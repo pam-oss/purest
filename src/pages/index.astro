@@ -11,16 +11,11 @@ import Comparison from "@/components/Comparison.astro";
 import StatsBar from "@/components/StatsBar.astro";
 import PressBar from "@/components/PressBar.astro";
 import { HOME_TITLE } from "@/lib/page-title";
-import { subscribePercent } from "@/lib/subscribe-offer";
 import { FLAVOR_GROUPS } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
 import type { Product } from "@/lib/shopify";
 
 const products = await getProducts();
-const subscribeSample = products.find((product) => (product.sellingPlanGroups ?? []).some((group) => group.sellingPlans.length > 0));
-const subscribePlan = subscribeSample?.sellingPlanGroups?.flatMap((group) => group.sellingPlans)[0];
-const subscribeSamplePrice = subscribeSample ? parseFloat(subscribeSample.priceRange.minVariantPrice.amount) : 0;
-const homeSubscribePercent = subscribePercent(subscribePlan, subscribeSamplePrice);
 
 function findProduct(handle: string): Product | undefined {
   return products.find((product) => product.handle === handle);
@@ -170,5 +165,5 @@ if (missing.length || missingFlavors.length) {
     <a href="/science" class="mt-8 inline-block text-sm font-medium underline underline-offset-4">Read the science</a>
   </section>
 
-  <SubscriptionCTA percent={homeSubscribePercent} />
+  <SubscriptionCTA />
 </Layout>
