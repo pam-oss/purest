@@ -1,47 +1,21 @@
 ---
-const lines = [
-  "No arsenic",
-  "No bulking agents",
-  "No anti caking agents",
-  "No natural flavors",
-  "No artificial flavors",
-  "No maltodextrin",
-  "No added sugars",
-  "No synthetic dyes",
-  "No synthetic minerals",
-  "No shortcuts",
-];
+const image =
+  "https://cdn.shopify.com/s/files/1/0658/9864/3644/files/purest-us-vs-them-A-horizontal.webp?v=1796764484";
+const alt =
+  "Purest vs other electrolytes: real organic fruit, real sun dried sea salt, 85+ trace minerals, no added sugar, nothing artificial, no hidden ingredients";
 ---
 
 <section class="container py-16 md:py-24">
-  <div class="mx-auto max-w-3xl">
-    <h2 class="text-center font-serif text-3xl tracking-tight md:text-4xl">
-      Nothing non natural
-    </h2>
-
-    <ul class="mx-auto mt-8 grid max-w-2xl grid-cols-2 grid-flow-col grid-rows-5 gap-x-2 min-[380px]:gap-x-3 sm:mt-12 sm:gap-x-12 md:mt-16 md:gap-x-16">
-      {
-        lines.map((line) => (
-          <li class="flex min-w-0 items-center gap-1.5 border-b border-black/15 py-1.5 text-[11px] leading-tight tracking-tight text-foreground min-[380px]:py-2 min-[380px]:text-[12px] sm:gap-2 sm:py-2.5 sm:text-sm sm:tracking-normal md:gap-3 md:py-3 md:text-base">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              class="h-2.5 w-2.5 shrink-0 text-[#d0121a] sm:h-3 sm:w-3 md:h-3.5 md:w-3.5"
-            >
-              <path d="M4.25 4.25 11.75 11.75M11.75 4.25 4.25 11.75" />
-            </svg>
-            <span class="whitespace-nowrap">{line}</span>
-          </li>
-        ))
-      }
-    </ul>
-
-    <p class="mt-10 text-center font-serif text-xl tracking-tight md:mt-16 md:text-2xl">
-      We hide nothing.
-    </p>
-  </div>
+  <img
+    src={image}
+    alt={alt}
+    width="1940"
+    height="1201"
+    class="mx-auto h-auto w-full max-w-full object-contain"
+    loading="lazy"
+    decoding="async"
+  />
+  <p class="mt-10 text-center font-serif text-xl tracking-tight md:mt-14 md:text-2xl">
+    We hide nothing.
+  </p>
 </section>
