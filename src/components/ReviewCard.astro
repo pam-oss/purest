@@ -16,8 +16,8 @@ const starPath = "M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 
 <figure class="flex w-[46%] shrink-0 snap-start flex-col self-stretch overflow-hidden border border-black bg-white md:w-[calc((100%-3rem)/4)]">
   {
     photo && (
-      <a href={photo} target="_blank" rel="noopener noreferrer" class="relative block aspect-[4/5] w-full overflow-hidden border-b border-black">
-        <img src={photo} alt={photoAlt} class="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
+      <a href={photo} target="_blank" rel="noopener noreferrer" class="relative mx-auto block aspect-square w-full max-w-[calc((100cqi-1rem)/2)] overflow-hidden border-b border-black bg-[#fafafa] lg:max-w-[calc((100cqi-6rem)/5)]">
+        <img src={photo} alt={photoAlt} class="absolute inset-0 h-full w-full object-contain object-center" loading="lazy" />
         {extraPhotos > 0 && (
           <span class="absolute bottom-2 right-2 border border-black bg-white px-1.5 py-0.5 text-xs leading-none text-black">+{extraPhotos}</span>
         )}
