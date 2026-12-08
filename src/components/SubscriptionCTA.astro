@@ -3,18 +3,12 @@ import siteConfig from "@/data/site-config.json";
 import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
 
 const { headline, body, cta } = siteConfig.subscription;
-const { percent = null } = Astro.props as { percent?: number | null };
-const title = headline;
-const note = percent
-  ? `Save ${percent}% on every order. Free US shipping. Cancel anytime.`
-  : null;
 ---
 
 <section class="bg-primary text-primary-foreground">
   <div class="container py-16 md:py-24">
     <div class="mx-auto max-w-2xl text-center">
-      <h2 class="font-serif text-3xl tracking-tight md:text-4xl">{title}</h2>
-      {note && <p class="mt-4 text-base leading-relaxed">{note}</p>}
+      <h2 class="font-serif text-3xl tracking-tight md:text-4xl">{headline}</h2>
       <p class="mt-4 text-base leading-relaxed text-primary-foreground/80">
         {body}
       </p>
