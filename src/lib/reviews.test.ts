@@ -64,5 +64,5 @@ test("formatAverage keeps the store hundredths", () => {
 });
 
 function review(id: string, photos: string[], body = "", rating = 5): StoreReview {
-  return { id, rating, title: "", body, author: "", location: "", productTitle: "", photos };
+  return { id, rating, title: "", body, author: "", location: "", productTitle: "", photos, verified: false };
 }

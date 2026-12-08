@@ -25,6 +25,7 @@ export interface StoreReview {
   location: string;
   productTitle: string;
   photos: string[];
+  verified: boolean;
 }
 
 export interface StoreReviewFeed {
@@ -141,6 +142,7 @@ function parseReviewBlock(block: string): StoreReview | null {
     location,
     productTitle,
     photos: pictureUrls(block),
+    verified: /data-verified-buyer='true'/.test(block),
   };
 }
 
