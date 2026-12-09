@@ -95,7 +95,7 @@ if (missing.length || missingFlavors.length) {
   <SaleBanner />
   <Hero />
 
-  <section id="flavors" class="container py-16 md:py-24">
+  <section id="flavors" class="container pt-16 pb-[3.6rem] md:pt-24 md:pb-[5.4rem]">
     <h2 class="font-serif text-3xl tracking-tight md:text-4xl">Shop Purest</h2>
     <div class="mt-10">
       <HomeProductCards items={flavorItems} />
@@ -110,6 +110,9 @@ if (missing.length || missingFlavors.length) {
     )}
   </section>
 
+  <div class="container" aria-hidden="true">
+    <div class="h-px bg-black/15"></div>
+  </div>
   <Comparison />
   <div class="container" aria-hidden="true">
     <div class="h-px bg-black/15"></div>
