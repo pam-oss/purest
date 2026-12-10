@@ -4,42 +4,38 @@
 import Layout from "@/layouts/Layout.astro";
 
 const title = "Purest Electrolyte | Our Test Results";
-const description = "Every ingredient in Purest, and the documents behind it. See the certificates of analysis and product specifications for our real fruit, French grey sea salt and more.";
+const description = "Every ingredient in Purest, and the documents behind it. All of our ingredients were tested for heavy metals, microbes including E. coli, and mycotoxins, and we tested great.";
 
 type Doc = {
   name: string;
-  kind: string;
   slug: string;
   images: { file: string; alt: string }[];
 };
 
-const COA = "Certificate of analysis";
-const SPEC = "Product specification";
-const doc = (name: string, kind: string, slug: string, pages = 1): Doc => ({
+const doc = (name: string, slug: string, pages = 1): Doc => ({
   name,
-  kind,
   slug,
   images: Array.from({ length: pages }, (_, i) => ({
     file: pages > 1 ? `${slug}-page-${i + 1}` : slug,
-    alt: `${name} ${kind.toLowerCase()}${pages > 1 ? `, page ${i + 1} of ${pages}` : ""}, with the Purest logo`,
+    alt: pages > 1 ? `${name} test document, page ${i + 1} of ${pages}` : `${name} test document`,
   })),
 });
 
 const docs: Doc[] = [
-  doc("Organic Lime Powder", COA, "organic-lime-powder"),
-  doc("Freeze Dried Ginger Powder", COA, "freeze-dried-ginger-powder"),
-  doc("Hibiscus Powder", COA, "hibiscus-powder"),
-  doc("Organic Tart Cherry Powder", COA, "organic-tart-cherry-powder"),
-  doc("Freeze Dried Passion Fruit Powder", COA, "freeze-dried-passion-fruit-powder"),
-  doc("Organic Freeze Dried Cranberry Powder", COA, "organic-freeze-dried-cranberry-powder"),
-  doc("Organic Freeze Dried Coconut Water Powder", SPEC, "organic-freeze-dried-coconut-water-powder"),
-  doc("Organic Cordyceps Mushroom Powder", COA, "organic-cordyceps-mushroom-powder"),
-  doc("French Grey Sea Salt", "Certificate of analysis summary", "french-grey-sea-salt"),
-  doc("Citric Acid", COA, "citric-acid"),
-  doc("Citric Acid Mycotoxin Statement", "Supplier statement", "citric-acid-mycotoxin-statement"),
-  doc("Sodium Bicarbonate", COA, "sodium-bicarbonate"),
-  doc("Stevia Extract", SPEC, "stevia-extract"),
-  doc("Monk Fruit Extract", SPEC, "monk-fruit-extract", 2),
+  doc("Organic Lime Powder", "organic-lime-powder"),
+  doc("Freeze Dried Ginger Powder", "freeze-dried-ginger-powder"),
+  doc("Hibiscus Powder", "hibiscus-powder"),
+  doc("Organic Tart Cherry Powder", "organic-tart-cherry-powder"),
+  doc("Freeze Dried Passion Fruit Powder", "freeze-dried-passion-fruit-powder"),
+  doc("Organic Freeze Dried Cranberry Powder", "organic-freeze-dried-cranberry-powder"),
+  doc("Organic Freeze Dried Coconut Water Powder", "organic-freeze-dried-coconut-water-powder"),
+  doc("Organic Cordyceps Mushroom Powder", "organic-cordyceps-mushroom-powder"),
+  doc("French Grey Sea Salt", "french-grey-sea-salt"),
+  doc("Citric Acid", "citric-acid"),
+  doc("Citric Acid Mycotoxin Statement", "citric-acid-mycotoxin-statement"),
+  doc("Sodium Bicarbonate", "sodium-bicarbonate"),
+  doc("Stevia Extract", "stevia-extract"),
+  doc("Monk Fruit Extract", "monk-fruit-extract", 2),
 ];
 const num = (i: number) => String(i + 1).padStart(2, "0");
 ---
@@ -61,9 +57,8 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
     <div class="mx-auto mt-14 max-w-2xl md:mt-20">
       <p class="font-serif text-2xl leading-snug tracking-tight md:text-3xl">Here are our test results, and they came back great.</p>
       <div class="mt-6 space-y-5 text-base leading-relaxed text-neutral-700 md:text-lg">
-        <p>We want you to know exactly what goes into your jar. So we are sharing the certificates of analysis and product specifications for every ingredient in Purest, each one with our logo on it.</p>
-        <p>Our fruit and mushroom powders, French grey sea salt, sodium bicarbonate, and citric acid were checked for heavy metals, and our fruit and mushroom powders were also checked for microbes like E. coli and Salmonella. For monk fruit, stevia, and coconut water, you will see the product specifications that set the limits they must meet.</p>
-        <p>Browse every document below. We will add new ones as they come in.</p>
+        <p>We want you to know exactly what goes into your jar, so we are sharing the test documents for every ingredient in Purest, each one with our logo on it.</p>
+        <p>All of our ingredients were tested for heavy metals, microbes including E. coli, and mycotoxins, and we tested great. Every document is below for you to read. We will add new ones as they come in.</p>
       </div>
     </div>
 
@@ -80,11 +75,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
           </li>
         ))}
       </ol>
-      <dl class="mx-auto mt-8 max-w-2xl space-y-1 text-center text-xs leading-relaxed text-muted-foreground">
-        <p><span class="text-foreground">Certificate of analysis:</span> the results for a specific lot of the ingredient.</p>
-        <p><span class="text-foreground">Product specification:</span> the limits the ingredient must meet.</p>
-        <p>Select any document to open it full size.</p>
-      </dl>
+      <p class="contents-note mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">Select any document to open it full size.</p>
     </nav>
 
     <div class="mt-20 md:mt-28">
@@ -93,12 +84,11 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
           <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
             <p class="text-xs tabular-nums tracking-[0.2em] text-muted-foreground">{num(i)}</p>
             <h2 class="mt-3 font-serif text-3xl leading-tight tracking-tight md:text-4xl">{d.name}</h2>
-            <p class="mt-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">{d.kind}</p>
           </div>
           <div class="mx-auto mt-8 max-w-4xl space-y-6 md:mt-10">
             {d.images.map((img, n) => (
               <Fragment>
-              {n > 0 && <p class="print-only page-head"><b>{d.name}</b><span>{d.kind}, page {n + 1} of {d.images.length}</span></p>}
+              {n > 0 && <p class="print-only page-head"><b>{d.name}</b><span>Page {n + 1} of {d.images.length}</span></p>}
               <figure class="doc-page overflow-hidden rounded-sm border border-neutral-300 bg-white shadow-[0_10px_40px_-18px_rgba(0,0,0,0.25)]">
                 <a href={`/images/test-results/${img.file}.webp`} target="_blank" rel="noopener" aria-label={`Open ${d.name} full size`}>
                   <img src={`/images/test-results/${img.file}.webp`} alt={img.alt} class="block h-auto w-full" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
@@ -136,7 +126,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
   .print-only { display: none; }
   @media print {
     html { scroll-behavior: auto; }
-    body > header, body > footer, body > div, astro-dev-toolbar, .no-print, nav#contents dl, nav#contents li a > span[aria-hidden], .results > footer { display: none !important; }
+    body > header, body > footer, body > div, astro-dev-toolbar, .no-print, nav#contents .contents-note, nav#contents li a > span[aria-hidden], .results > footer { display: none !important; }
     body { background: #fff; }
     .results { max-width: none; padding: 0; }
     .results > header { margin: 0; padding-top: 0.2in; }
