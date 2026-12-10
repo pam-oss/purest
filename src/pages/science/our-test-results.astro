@@ -1,0 +1,168 @@
+---
+// DRAFT: Our Test Results. Not linked from /science and not in the sitemap.
+// To publish: remove the noindex tag below, add the page to the Science index and the sitemap.
+import Layout from "@/layouts/Layout.astro";
+
+const title = "Purest Electrolyte | Our Test Results";
+const description = "Every ingredient in Purest, and the documents behind it. See the certificates of analysis and product specifications for our real fruit, French grey sea salt and more.";
+
+type Doc = {
+  name: string;
+  kind: string;
+  slug: string;
+  images: { file: string; alt: string }[];
+};
+
+const COA = "Certificate of analysis";
+const SPEC = "Product specification";
+const doc = (name: string, kind: string, slug: string, pages = 1): Doc => ({
+  name,
+  kind,
+  slug,
+  images: Array.from({ length: pages }, (_, i) => ({
+    file: pages > 1 ? `${slug}-page-${i + 1}` : slug,
+    alt: `${name} ${kind.toLowerCase()}${pages > 1 ? `, page ${i + 1} of ${pages}` : ""}, with the Purest logo`,
+  })),
+});
+
+const docs: Doc[] = [
+  doc("Organic Lime Powder", COA, "organic-lime-powder"),
+  doc("Freeze Dried Ginger Powder", COA, "freeze-dried-ginger-powder"),
+  doc("Hibiscus Powder", COA, "hibiscus-powder"),
+  doc("Organic Tart Cherry Powder", COA, "organic-tart-cherry-powder"),
+  doc("Freeze Dried Passion Fruit Powder", COA, "freeze-dried-passion-fruit-powder"),
+  doc("Organic Freeze Dried Cranberry Powder", COA, "organic-freeze-dried-cranberry-powder"),
+  doc("Organic Freeze Dried Coconut Water Powder", SPEC, "organic-freeze-dried-coconut-water-powder"),
+  doc("Organic Cordyceps Mushroom Powder", COA, "organic-cordyceps-mushroom-powder"),
+  doc("French Grey Sea Salt", "Certificate of analysis summary", "french-grey-sea-salt"),
+  doc("Citric Acid", COA, "citric-acid"),
+  doc("Citric Acid Mycotoxin Statement", "Supplier statement", "citric-acid-mycotoxin-statement"),
+  doc("Sodium Bicarbonate", COA, "sodium-bicarbonate"),
+  doc("Stevia Extract", SPEC, "stevia-extract"),
+  doc("Monk Fruit Extract", SPEC, "monk-fruit-extract", 2),
+];
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<Layout title={title} description={description} image="/images/product-lineup.jpg" type="article">
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="author" content="Purest Electrolyte" />
+  </Fragment>
+
+  <article class="results container max-w-5xl pb-20 pt-12 md:pb-32 md:pt-20">
+    <header class="mx-auto max-w-3xl text-center">
+      <a href="/science" class="text-xs uppercase tracking-[0.2em] text-muted-foreground underline-offset-4 hover:underline">The Science</a>
+      <h1 class="mt-5 font-serif text-4xl leading-[1.12] tracking-tight md:text-6xl">Our Test Results</h1>
+      <p class="mt-5 text-lg text-muted-foreground md:text-xl">Every ingredient in Purest, and the documents behind it.</p>
+      <p class="mt-3 text-xs text-muted-foreground">By Purest Electrolyte</p>
+    </header>
+
+    <div class="mx-auto mt-14 max-w-2xl md:mt-20">
+      <p class="font-serif text-2xl leading-snug tracking-tight md:text-3xl">Here are our test results, and they came back great.</p>
+      <div class="mt-6 space-y-5 text-base leading-relaxed text-neutral-700 md:text-lg">
+        <p>We want you to know exactly what goes into your jar. So we are sharing the certificates of analysis and product specifications for every ingredient in Purest, each one with our logo on it.</p>
+        <p>Our fruit and mushroom powders, French grey sea salt, sodium bicarbonate, and citric acid were checked for heavy metals, and our fruit and mushroom powders were also checked for microbes like E. coli and Salmonella. For monk fruit, stevia, and coconut water, you will see the product specifications that set the limits they must meet.</p>
+        <p>Browse every document below. We will add new ones as they come in.</p>
+      </div>
+    </div>
+
+    <nav id="contents" aria-label="Contents" class="mx-auto mt-16 max-w-4xl scroll-mt-24 md:mt-24">
+      <p class="text-center text-xs uppercase tracking-[0.2em] text-muted-foreground">Contents</p>
+      <ol class="mt-6 border-t border-border md:columns-2 md:gap-x-12">
+        {docs.map((d, i) => (
+          <li class="break-inside-avoid border-b border-border">
+            <a href={`#${d.slug}`} class="group flex items-baseline gap-4 py-3.5 transition-opacity hover:opacity-70">
+              <span class="w-6 text-xs tabular-nums text-muted-foreground">{num(i)}</span>
+              <span class="flex-1 font-serif text-base md:text-lg">{d.name}</span>
+              <span class="text-muted-foreground transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <dl class="mx-auto mt-8 max-w-2xl space-y-1 text-center text-xs leading-relaxed text-muted-foreground">
+        <p><span class="text-foreground">Certificate of analysis:</span> the results for a specific lot of the ingredient.</p>
+        <p><span class="text-foreground">Product specification:</span> the limits the ingredient must meet.</p>
+        <p>Select any document to open it full size.</p>
+      </dl>
+    </nav>
+
+    <div class="mt-20 md:mt-28">
+      {docs.map((d, i) => (
+        <section id={d.slug} class="doc scroll-mt-24 border-t border-border py-12 md:py-20">
+          <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <p class="text-xs tabular-nums tracking-[0.2em] text-muted-foreground">{num(i)}</p>
+            <h2 class="mt-3 font-serif text-3xl leading-tight tracking-tight md:text-4xl">{d.name}</h2>
+            <p class="mt-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">{d.kind}</p>
+          </div>
+          <div class="mx-auto mt-8 max-w-4xl space-y-6 md:mt-10">
+            {d.images.map((img, n) => (
+              <Fragment>
+              {n > 0 && <p class="print-only page-head"><b>{d.name}</b><span>{d.kind}, page {n + 1} of {d.images.length}</span></p>}
+              <figure class="doc-page overflow-hidden rounded-sm border border-neutral-300 bg-white shadow-[0_10px_40px_-18px_rgba(0,0,0,0.25)]">
+                <a href={`/images/test-results/${img.file}.webp`} target="_blank" rel="noopener" aria-label={`Open ${d.name} full size`}>
+                  <img src={`/images/test-results/${img.file}.webp`} alt={img.alt} class="block h-auto w-full" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+                </a>
+                {d.images.length > 1 && <figcaption class="border-t border-neutral-200 py-2 text-center text-xs text-muted-foreground">Page {n + 1} of {d.images.length}</figcaption>}
+              </figure>
+              </Fragment>
+            ))}
+          </div>
+          <p class="no-print mt-6 flex items-center justify-center gap-6 text-xs">
+            {d.images.length === 1 && <a href={`/images/test-results/${d.images[0].file}.webp`} target="_blank" rel="noopener" class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">View full size ↗</a>}
+            <a href="#contents" class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">↑ Back to contents</a>
+          </p>
+        </section>
+      ))}
+    </div>
+
+    <footer class="mx-auto mt-4 max-w-2xl border-t border-border pt-10 text-center">
+      <p class="font-serif text-xl tracking-tight md:text-2xl">Real fruit. Real salt. Nothing to hide.</p>
+      <p class="mt-3 text-sm text-muted-foreground">Questions about anything you see here? We are happy to answer.</p>
+      <p class="no-print mt-6 text-sm">
+        <a href="/contact" class="underline underline-offset-4">Contact us</a>
+        <span class="mx-3 text-muted-foreground" aria-hidden="true">·</span>
+        <a href="/science" class="text-muted-foreground hover:text-foreground">Back to The Science</a>
+      </p>
+    </footer>
+  </article>
+</Layout>
+
+<style is:global>
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  @page { size: letter; margin: 0.55in; }
+  .print-only { display: none; }
+  @media print {
+    html { scroll-behavior: auto; }
+    body > header, body > footer, body > div, astro-dev-toolbar, .no-print, nav#contents dl, nav#contents li a > span[aria-hidden], .results > footer { display: none !important; }
+    body { background: #fff; }
+    .results { max-width: none; padding: 0; }
+    .results > header { margin: 0; padding-top: 0.2in; }
+    .results > header h1 { font-size: 40pt; margin-top: 10pt; }
+    .results > header p { font-size: 12pt; }
+    .results > div:nth-of-type(1) { margin-top: 0.35in; max-width: 6.2in; }
+    .results > div:nth-of-type(1) p.font-serif { font-size: 17pt; }
+    .results > div:nth-of-type(1) div { margin-top: 10pt; font-size: 10.5pt; line-height: 1.5; }
+    .results > div:nth-of-type(1) div p { margin: 0 0 8pt; }
+    .results nav#contents { margin-top: 0.4in; max-width: none; }
+    .results nav#contents li a { padding: 5pt 0; }
+    .results nav#contents li span.font-serif { font-size: 11pt; }
+    .results > div:nth-of-type(2) { margin: 0; }
+    .doc { break-before: page; margin: 0; padding: 0; border: 0; }
+    .doc > div { max-width: none; }
+    .doc > div:first-child { margin: 0; }
+    .doc > div:first-child h2 { font-size: 21pt; margin-top: 4pt; }
+    .doc > div:first-child p { margin-top: 4pt; }
+    .doc > div:nth-child(2) { margin-top: 10pt; }
+    .doc-page { break-inside: avoid; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #d4d4d4; margin: 0 auto; width: fit-content; }
+    .page-head { break-before: page; }
+    .doc-page + .page-head + .doc-page { margin-top: 0; }
+    .doc-page img { width: auto; max-width: 100%; max-height: 8.2in; margin: 0 auto; }
+    .doc-page figcaption { display: none; }
+    .print-only { display: block; text-align: center; margin: 0 0 10pt; }
+    .print-only b { display: block; font-family: Fraunces, ui-serif, Georgia, serif; font-weight: 500; font-size: 21pt; }
+    .print-only span { font-size: 8pt; letter-spacing: 0.2em; text-transform: uppercase; color: #666; }
+  }
+</style>
