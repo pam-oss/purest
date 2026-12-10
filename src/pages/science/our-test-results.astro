@@ -10,6 +10,8 @@ type Doc = {
   name: string;
   slug: string;
   images: { file: string; alt: string }[];
+  /** When false, stacked images stay unlabeled. Monk fruit keeps page captions. */
+  pageLabels?: boolean;
 };
 
 const doc = (name: string, slug: string, pages = 1): Doc => ({
@@ -34,9 +36,10 @@ const docs: Doc[] = [
   {
     name: "Citric Acid",
     slug: "citric-acid",
+    pageLabels: false,
     images: [
-      { file: "citric-acid", alt: "Citric Acid test document, page 1 of 2" },
-      { file: "citric-acid-mycotoxin-statement", alt: "Citric Acid test document, page 2 of 2" },
+      { file: "citric-acid", alt: "Citric Acid test document" },
+      { file: "citric-acid-mycotoxin-statement", alt: "Citric Acid test document" },
     ],
   },
   doc("Sodium Bicarbonate", "sodium-bicarbonate"),
@@ -94,12 +97,12 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
           <div class="mx-auto mt-8 max-w-4xl space-y-6 md:mt-10">
             {d.images.map((img, n) => (
               <Fragment>
-              {n > 0 && <p class="print-only page-head"><b>{d.name}</b><span>Page {n + 1} of {d.images.length}</span></p>}
+              {n > 0 && <p class="print-only page-head"><b>{d.name}</b>{d.pageLabels !== false && <span>Page {n + 1} of {d.images.length}</span>}</p>}
               <figure class="doc-page overflow-hidden rounded-sm border border-neutral-300 bg-white shadow-[0_10px_40px_-18px_rgba(0,0,0,0.25)]">
                 <a href={`/images/test-results/${img.file}.webp`} target="_blank" rel="noopener" aria-label={`Open ${d.name} full size`}>
                   <img src={`/images/test-results/${img.file}.webp`} alt={img.alt} class="block h-auto w-full" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
                 </a>
-                {d.images.length > 1 && <figcaption class="border-t border-neutral-200 py-2 text-center text-xs text-muted-foreground">Page {n + 1} of {d.images.length}</figcaption>}
+                {d.images.length > 1 && d.pageLabels !== false && <figcaption class="border-t border-neutral-200 py-2 text-center text-xs text-muted-foreground">Page {n + 1} of {d.images.length}</figcaption>}
               </figure>
               </Fragment>
             ))}
