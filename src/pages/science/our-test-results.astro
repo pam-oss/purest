@@ -31,8 +31,14 @@ const docs: Doc[] = [
   doc("Organic Freeze Dried Coconut Water Powder", "organic-freeze-dried-coconut-water-powder"),
   doc("Organic Cordyceps Mushroom Powder", "organic-cordyceps-mushroom-powder"),
   doc("French Grey Sea Salt", "french-grey-sea-salt"),
-  doc("Citric Acid", "citric-acid"),
-  doc("Citric Acid Mycotoxin Statement", "citric-acid-mycotoxin-statement"),
+  {
+    name: "Citric Acid",
+    slug: "citric-acid",
+    images: [
+      { file: "citric-acid", alt: "Citric Acid test document, page 1 of 2" },
+      { file: "citric-acid-mycotoxin-statement", alt: "Citric Acid test document, page 2 of 2" },
+    ],
+  },
   doc("Sodium Bicarbonate", "sodium-bicarbonate"),
   doc("Stevia Extract", "stevia-extract"),
   doc("Monk Fruit Extract", "monk-fruit-extract", 2),
