@@ -10,6 +10,7 @@ const staticPaths = [
   "/why-french-gray-sea-salt",
   "/about",
   "/science",
+  "/science/our-test-results",
   "/science/electrolyte-in-a-glass-jar",
   "/science/why-water-doesnt-hydrate-you",
   "/science/sea-salt-heavy-metal-test-results",
