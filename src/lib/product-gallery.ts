@@ -6,12 +6,10 @@ import type { ProductImage } from "@/lib/shopify";
  * that file is not already in the product media.
  *
  * What's Not In Our Jar stays where it already is (image 3 on a 10 serving
- * jar). Trace minerals follows it. On the 5 Day Kit those slides sit after
- * the three product photos and before the flavor infographics.
- *
- * Us vs Them is not a gallery slide. The square file's side labels sit under
- * the gallery arrows on a phone, so the page uses the homepage graphic in a
- * section instead.
+ * jar). Trace minerals follows it, then the desk-and-running How to use
+ * graphic, then the square Us vs Them graphic. On the 5 Day Kit that run
+ * sits after the three product photos and before the flavor infographics.
+ * The ingredients label that already says How to Use stays in the gallery.
  */
 const SHOPIFY_FILES = "https://cdn.shopify.com/s/files/1/0658/9864/3644/files";
 
@@ -27,8 +25,22 @@ const TRACE_MINERALS: ProductImage = {
     "85 plus trace minerals. Real sea salt from Guérande, France, with the salt farmer. Elements found in the ocean, where the Guérande sea salt begins. Not amounts per serving.",
 };
 
+const HOW_TO_USE: ProductImage = {
+  url: "/images/purest-how-to-use-one-or-two-scoops.png",
+  altText:
+    "How to use Purest. One scoop on a work day, or two scoops on an active day. Add to 8 to 16 ounces of water.",
+};
+
+const US_VS_THEM: ProductImage = {
+  url: "/images/purest-us-vs-them-square.png",
+  altText:
+    "Purest vs other electrolytes: real organic freeze dried fruit, real sun dried sea salt, 85+ trace minerals, no added sugar, nothing artificial, no anti caking agents, no hidden ingredients",
+};
+
 const WHATS_NOT_FILE = /whats-not-in-our-jar/;
 const TRACE_FILE = /trace-minerals-85-plus/;
+const HOW_TO_USE_FILE = /how-to-use-one-or-two-scoops/;
+const US_VS_THEM_FILE = /us-vs-them-square/;
 
 function fileName(url: string): string {
   return decodeURIComponent((url.split("?")[0] ?? url).split("/").pop() ?? "").toLowerCase();
@@ -54,6 +66,16 @@ export function withProductInfoSlides(images: ProductImage[]): ProductImage[] {
   if (findSlide(next, TRACE_FILE) < 0) {
     const whatsAt = findSlide(next, WHATS_NOT_FILE);
     insertSlide(next, whatsAt >= 0 ? whatsAt + 1 : Math.min(3, next.length), TRACE_MINERALS);
+  }
+
+  if (findSlide(next, HOW_TO_USE_FILE) < 0) {
+    const traceAt = findSlide(next, TRACE_FILE);
+    insertSlide(next, traceAt >= 0 ? traceAt + 1 : next.length, HOW_TO_USE);
+  }
+
+  if (findSlide(next, US_VS_THEM_FILE) < 0) {
+    const howAt = findSlide(next, HOW_TO_USE_FILE);
+    insertSlide(next, howAt >= 0 ? howAt + 1 : next.length, US_VS_THEM);
   }
 
   return next;

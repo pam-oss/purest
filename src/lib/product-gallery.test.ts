@@ -28,13 +28,15 @@ test("10 serving gallery keeps What's Not at image 3 and adds the missing slides
     "Purest_Ginger_Lime_Ingredient_Infographic_Fruit_Lineup.png",
     "whats-not-in-our-jar-v3.jpg",
     "purest-trace-minerals-85-plus-color-square-2048.jpg",
+    "purest-how-to-use-one-or-two-scoops.png",
+    "purest-us-vs-them-square.png",
     "ginger-lime-10-serving-ingredients-how-to-use.png",
     "ginger-lime-10-serving-nutrition-facts.png",
     "5623E50F-BAB5-4904-90EA-B302B2F05E3E_1_105_c.jpg",
   ]);
 });
 
-test("a jar that already has trace minerals keeps that slide and its place", () => {
+test("a jar that already has trace minerals keeps that slide and adds How to use and Us vs Them after it", () => {
   const current = [
     slide("hibiscus-lime-passion-size-v2.png"),
     slide("Purest_Hibiscus_Lime_In_The_Jar.png"),
@@ -45,7 +47,15 @@ test("a jar that already has trace minerals keeps that slide and its place", () 
 
   const result = withProductInfoSlides(current);
 
-  assert.deepEqual(names(result), names(current));
+  assert.deepEqual(names(result), [
+    "hibiscus-lime-passion-size-v2.png",
+    "Purest_Hibiscus_Lime_In_The_Jar.png",
+    "whats-not-in-our-jar-v3.jpg",
+    "purest-trace-minerals-85-plus-color-square-2048.jpg",
+    "purest-how-to-use-one-or-two-scoops.png",
+    "purest-us-vs-them-square.png",
+    "hibiscus-lime-10-serving-ingredients-how-to-use.png",
+  ]);
   assert.equal(result[3]?.url, current[3]?.url);
   assert.equal(result[2]?.url, current[2]?.url);
 });
@@ -67,6 +77,8 @@ test("20 serving gallery keeps the front jar and What's Not where they are", () 
     "Purest_Ginger_Lime_Ingredient_Infographic_Fruit_Lineup.png",
     "whats-not-in-our-jar-v3.jpg",
     "purest-trace-minerals-85-plus-color-square-2048.jpg",
+    "purest-how-to-use-one-or-two-scoops.png",
+    "purest-us-vs-them-square.png",
     "ginger-lime-10-serving-nutrition-facts.png",
     "ginger-lime-10-serving-ingredients-how-to-use.png",
     "ginger-lime-20-ingredients.jpg",
@@ -92,6 +104,8 @@ test("5 Day Kit gains What's Not and trace minerals after the product photos", (
     "5dayvial_back.jpg",
     "whats-not-in-our-jar-v3.jpg",
     "purest-trace-minerals-85-plus-color-square-2048.jpg",
+    "purest-how-to-use-one-or-two-scoops.png",
+    "purest-us-vs-them-square.png",
     "Purest_Hibiscus_Lime_In_The_Jar.png",
     "five-day-kit-all-flavors-nutrition-ingredients.png",
     "Purest_Passion_Cherry_In_The_Jar.png",
@@ -119,6 +133,8 @@ test("5 Day Kit does not duplicate trace minerals already stored on the Shopify 
     "5dayvial_back.jpg",
     "whats-not-in-our-jar-v3.jpg",
     "purest-trace-minerals-85-plus-color-square-2048.jpg",
+    "purest-how-to-use-one-or-two-scoops.png",
+    "purest-us-vs-them-square.png",
     "Purest_Hibiscus_Lime_In_The_Jar.png",
   ]);
   assert.equal(result[4], trace);
