@@ -24,6 +24,7 @@ import { displayProductTitle } from "@/lib/product-title";
 import { getReviewSummary } from "@/lib/reviews";
 import { getProduct, getProducts, type Product, type ProductImage } from "@/lib/shopify";
 import { citricAcidNoteFromImages, ingredientListFromImages } from "@/lib/citric-acid";
+import { withProductInfoSlides } from "@/lib/product-gallery";
 
 type DetailedProduct = Product & { images: ProductImage[] };
 
@@ -183,6 +184,11 @@ if (flavorMatch) {
   if (metaViewContent) metaViewContent.content_name = flavorMatch.name;
 }
 
+// Jar pages compose this inside FlavorProduct. The 5 Day Kit uses the gallery
+// below, so the same missing info slides are added there and nowhere else.
+const gallerySlides =
+  handle === "5-day-hydration-kit" ? withProductInfoSlides(product.images ?? []) : (product.images ?? []);
+
 const productSchema = flavorView
   ? {
       "@context": "https://schema.org",
@@ -273,7 +279,7 @@ const productSchema = flavorView
 
       <!-- Product gallery is refreshed from current Shopify media at build time. -->
       <div class="space-y-3 min-w-0 w-full max-w-full" data-product-media-source="shopify">
-        {product.images.length > 0 ? (
+        {gallerySlides.length > 0 ? (
           <>
             <!-- One-image-at-a-time gallery. Avoids iOS scroll-snap stopping between slides. -->
             <div class="relative min-w-0 w-full max-w-full rounded-lg bg-white overflow-hidden" style="aspect-ratio:1/1;">
@@ -284,7 +290,7 @@ const productSchema = flavorView
                 tabindex="0"
                 aria-label="Product image gallery"
               >
-                {product.images.map((img: any, i: number) => (
+                {gallerySlides.map((img: any, i: number) => (
                   <div
                     class={`gallery-slide-wrap absolute inset-0 w-full h-full items-center justify-center bg-white ${i === 0 ? 'flex' : 'hidden'}`}
                     data-src={img.url}
@@ -308,7 +314,7 @@ const productSchema = flavorView
                 tap to zoom
               </div>
 
-              {product.images.length > 1 && (
+              {gallerySlides.length > 1 && (
                 <>
                   <button
                     id="gallery-prev"
@@ -323,7 +329,7 @@ const productSchema = flavorView
                     aria-label="Next product image"
                   >›</button>
                   <div class="absolute bottom-3 left-0 right-0 flex justify-center gap-2 pointer-events-none">
-                    {product.images.map((_img: any, i: number) => (
+                    {gallerySlides.map((_img: any, i: number) => (
                       <span
                         class={`dot-indicator block w-2 h-2 rounded-full transition-colors duration-200 ${i === 0 ? 'bg-neutral-800' : 'bg-neutral-300'}`}
                         data-index={String(i)}
@@ -380,9 +386,9 @@ const productSchema = flavorView
             </div>
 
             <!-- Thumbnail row -->
-            {product.images.length > 1 && (
+            {gallerySlides.length > 1 && (
               <div class="thumbnail-strip flex min-w-0 w-full max-w-full gap-2 overflow-x-auto pb-1" style="scrollbar-width:none; overscroll-behavior-x:contain;">
-                {product.images.map((img: any, i: number) => (
+                {gallerySlides.map((img: any, i: number) => (
                   <button
                     class={`flex-shrink-0 w-20 h-20 rounded-md overflow-hidden bg-white border-2 transition-colors thumbnail-btn ${i === 0 ? 'border-neutral-800' : 'border-transparent hover:border-neutral-400'}`}
                     data-index={String(i)}
@@ -467,6 +473,20 @@ const productSchema = flavorView
 
     </div>
   </section>
+  )}
+
+  {(flavorView || handle === "5-day-hydration-kit") && (
+    <section class="container border-t border-neutral-200 py-10 md:py-14">
+      <img
+        src="/images/purest-us-vs-them.webp"
+        alt="Purest vs other electrolytes: real organic freeze dried fruit, real sun dried sea salt, 85+ trace minerals, no added sugar, nothing artificial, no anti caking agents, no hidden ingredients"
+        width="1940"
+        height="1201"
+        class="-mx-6 block h-auto w-[calc(100%+3rem)] max-w-none object-contain md:mx-auto md:h-auto md:w-auto md:max-h-[calc(100vh-4rem)] md:max-w-[985px]"
+        loading="lazy"
+        decoding="async"
+      />
+    </section>
   )}
 
   {/* Try Other Flavors. Flavor jars use the tile grid in the buy column instead. */}

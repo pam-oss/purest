@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart-store";
 import { withLifestyleFirst, type FlavorPageModel, type FlavorSizeOption } from "@/lib/flavors";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
+import { withProductInfoSlides } from "@/lib/product-gallery";
 import type { ProductImage, SellingPlan } from "@/lib/shopify";
 import { chargeForJarPrices } from "@/lib/family-bundle";
 import { deliveryLabel, monthlyPlan, subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
@@ -661,7 +662,7 @@ function plansFor(size: FlavorSizeOption | undefined): SellingPlan[] {
 
 function galleryImages(size: FlavorSizeOption): ProductImage[] {
   const images = size.product.images.length > 0 ? size.product.images : size.product.image ? [size.product.image] : [];
-  return withLifestyleFirst(images);
+  return withProductInfoSlides(withLifestyleFirst(images));
 }
 
 function discountPercent(plan: SellingPlan): number {
