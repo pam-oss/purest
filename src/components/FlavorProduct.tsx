@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart-store";
 import { withLifestyleFirst, type FlavorPageModel, type FlavorSizeOption } from "@/lib/flavors";
 import { shopifyNumericId, trackMetaEvent } from "@/lib/meta";
+import { withProductInfoSlides } from "@/lib/product-gallery";
 import type { ProductImage, SellingPlan } from "@/lib/shopify";
 import { chargeForJarPrices } from "@/lib/family-bundle";
 import { deliveryLabel, monthlyPlan, subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
@@ -661,7 +662,7 @@ function plansFor(size: FlavorSizeOption | undefined): SellingPlan[] {
 
 function galleryImages(size: FlavorSizeOption): ProductImage[] {
   const images = size.product.images.length > 0 ? size.product.images : size.product.image ? [size.product.image] : [];
-  return withLifestyleFirst(images);
+  return withProductInfoSlides(withLifestyleFirst(images));
 }
 
 function discountPercent(plan: SellingPlan): number {
@@ -798,7 +799,7 @@ function Gallery({ images, label }: { images: ProductImage[]; label: string }) {
           <>
             <button
               type="button"
-              className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl shadow"
+              className="absolute left-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl shadow lg:flex"
               aria-label="Previous product image"
               onClick={() => show(safeIndex - 1)}
             >
@@ -806,7 +807,7 @@ function Gallery({ images, label }: { images: ProductImage[]; label: string }) {
             </button>
             <button
               type="button"
-              className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl shadow"
+              className="absolute right-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl shadow lg:flex"
               aria-label="Next product image"
               onClick={() => show(safeIndex + 1)}
             >
@@ -815,6 +816,26 @@ function Gallery({ images, label }: { images: ProductImage[]; label: string }) {
           </>
         )}
       </div>
+      {count > 1 && (
+        <div className="flex items-center justify-between lg:hidden">
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl shadow ring-1 ring-black/10"
+            aria-label="Previous product image"
+            onClick={() => show(safeIndex - 1)}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl shadow ring-1 ring-black/10"
+            aria-label="Next product image"
+            onClick={() => show(safeIndex + 1)}
+          >
+            ›
+          </button>
+        </div>
+      )}
       {count > 1 && (
         <div className="flex min-w-0 gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
           {images.map((image, imageIndex) => (
@@ -854,7 +875,7 @@ function Gallery({ images, label }: { images: ProductImage[]; label: string }) {
             <>
               <button
                 type="button"
-                className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-2xl text-white"
+                className="absolute bottom-4 left-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-2xl text-white lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2"
                 aria-label="Previous"
                 onClick={() => show(safeIndex - 1)}
               >
@@ -862,7 +883,7 @@ function Gallery({ images, label }: { images: ProductImage[]; label: string }) {
               </button>
               <button
                 type="button"
-                className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-2xl text-white"
+                className="absolute bottom-4 right-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-2xl text-white lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2"
                 aria-label="Next"
                 onClick={() => show(safeIndex + 1)}
               >
