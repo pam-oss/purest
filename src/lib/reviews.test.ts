@@ -47,7 +47,7 @@ test("photosFirst does not drop reviews", () => {
   assert.deepEqual(photosFirst(reviews).map((item) => item.id), ["b", "a", "c"]);
 });
 
-test("featured reviews lead with photos, then substantial 5 star writing", () => {
+test("carousel keeps every review, photos ahead of text", () => {
   const reviews = [
     review("short", [], "Yes!"),
     review("photo", ["https://example.com/a.jpg"], "A picture."),
@@ -55,7 +55,7 @@ test("featured reviews lead with photos, then substantial 5 star writing", () =>
     review("four", [], "Four stars because the jar is smaller than I expected from the photo online.", 4),
     review("mid", [], "Clean taste and I drink it every morning before I head out the door."),
   ];
-  assert.deepEqual(featuredReviews(reviews).map((item) => item.id), ["photo", "long", "mid"]);
+  assert.deepEqual(featuredReviews(reviews).map((item) => item.id), ["photo", "short", "long", "four", "mid"]);
 });
 
 const JB_BODY =
@@ -72,9 +72,25 @@ test("J.B. Chocolate review stays a carousel card without a duplicate", () => {
   assert.equal(selected[0]?.id, "jb");
   assert.equal(selected.filter((item) => item.id === "jb").length, 1);
   assert.equal(selected.filter((item) => item.id === "photo").length, 1);
-  assert.equal(selected.length, 10);
+  assert.equal(selected.length, 11);
   assert.equal(selected[0]?.verified, false);
   assert.deepEqual(selected[0]?.photos, []);
+});
+
+test("Lauren's La Jolla review is pinned right after J.B.", () => {
+  const jb = review("jb", [], JB_BODY);
+  jb.author = "J.B.";
+  const lauren = review(
+    "lauren",
+    [],
+    "We met Pam at her booth at the La Jolla Half Marathon expo and bought more after the race.",
+  );
+  lauren.author = "Lauren";
+  const otherLauren = review("other", [], "I like the ginger lime jar and I drink it after every long run.");
+  otherLauren.author = "Lauren";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture of the jar.");
+  const selected = featuredReviews([photo, otherLauren, lauren, jb]);
+  assert.deepEqual(selected.map((item) => item.id), ["jb", "lauren", "photo", "other"]);
 });
 
 test("the same J.B. review still matches when spacing changes", () => {

@@ -106,6 +106,50 @@ const cards = featured.length > 0;
       sync();
     });
 
+    function fitExpandableQuotes() {
+      document.querySelectorAll<HTMLElement>("figure[data-expandable='true']").forEach((figure) => {
+        const quote = figure.querySelector<HTMLElement>(".review-quote");
+        const button = figure.querySelector<HTMLButtonElement>(".review-read-more");
+        if (!quote || !button) return;
+        if (figure.dataset.open === "true") {
+          quote.style.maxHeight = "";
+          quote.style.display = "block";
+          quote.style.webkitLineClamp = "unset";
+          button.hidden = false;
+          button.textContent = "Read less";
+          button.setAttribute("aria-expanded", "true");
+          return;
+        }
+        quote.style.maxHeight = "none";
+        quote.style.display = "block";
+        quote.style.webkitLineClamp = "unset";
+        const line = parseFloat(getComputedStyle(quote).lineHeight) || 20;
+        const nineLines = line * 9;
+        const overflows = quote.scrollHeight > nineLines + 1;
+        button.hidden = !overflows;
+        button.textContent = "Read more";
+        button.setAttribute("aria-expanded", "false");
+        if (!overflows) {
+          quote.style.maxHeight = "";
+          return;
+        }
+        const buttonBlock = button.offsetHeight + (parseFloat(getComputedStyle(button).marginTop) || 0);
+        quote.style.overflow = "hidden";
+        quote.style.maxHeight = `${Math.max(line, nineLines - buttonBlock)}px`;
+      });
+    }
+
+    document.querySelectorAll<HTMLButtonElement>(".review-read-more").forEach((button) => {
+      button.addEventListener("click", () => {
+        const figure = button.closest("figure");
+        if (!figure) return;
+        figure.dataset.open = figure.dataset.open === "true" ? "false" : "true";
+        fitExpandableQuotes();
+      });
+    });
+    fitExpandableQuotes();
+    window.addEventListener("resize", fitExpandableQuotes);
+
     function fitPhotoRows() {
       document.querySelectorAll<HTMLElement>(".review-photo-row").forEach((row) => {
         const thumbs = [...row.querySelectorAll<HTMLElement>(".review-thumb")];

@@ -99,50 +99,43 @@ export function photosFirst(reviews: StoreReview[]): StoreReview[] {
   ];
 }
 
-const FEATURED_LIMIT = 10;
-const SUBSTANCE_WORDS = 8;
-
 /**
- * Imported Chocolate review. Judge.me does not mark it verified and it has no
- * photo, so the length sort leaves it out of the ten cards. Match the reviewer
- * and the review text, not the Judge.me id.
+ * Imported reviews that must lead the carousel on every page. Matched by
+ * reviewer and review text, not the Judge.me id, so a new import still lands
+ * in this order once it is in the feed.
  */
-const PINNED_AUTHOR = "j.b.";
-const PINNED_BODY = "muscle spasms and charlie horses";
-
-function isPinnedReview(review: StoreReview): boolean {
-  return normalized(review.author) === PINNED_AUTHOR && normalized(review.body).includes(PINNED_BODY);
-}
+const PINNED_REVIEWS = [
+  { author: "j.b.", body: "muscle spasms and charlie horses" },
+  { author: "lauren", body: "la jolla half marathon" },
+] as const;
 
 function normalized(value: string): string {
   return value.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+function matchesPin(review: StoreReview, pin: { author: string; body: string }): boolean {
+  return normalized(review.author) === pin.author && normalized(review.body).includes(pin.body);
+}
+
 /**
- * Carousel set: this imported review first, then photo reviews, then the
- * longest 5 star reviews that actually say something, capped at 10. The store
- * average still counts every review.
+ * Every published review, on the homepage and on every product page.
+ * J.B. leads, then Lauren when her import is in the feed, then photo reviews,
+ * then the rest. Nothing is dropped for length or for which product it belongs to.
  */
-export function featuredReviews(reviews: StoreReview[], limit = FEATURED_LIMIT): StoreReview[] {
-  const pinned = reviews.find(isPinnedReview);
-  const pool = pinned ? reviews.filter((review) => review !== pinned) : reviews;
-  const withPhotos = pool.filter((review) => review.photos.length > 0);
-  const shown = new Set(withPhotos.map((review) => review.id));
-  const written = pool
-    .filter((review) => !shown.has(review.id) && review.rating === 5 && wordCount(review.body) >= SUBSTANCE_WORDS)
-    .sort((a, b) => wordCount(b.body) - wordCount(a.body) || pool.indexOf(a) - pool.indexOf(b));
-  const room = pinned ? limit - 1 : limit;
-  const cards = [...withPhotos, ...written].slice(0, Math.max(0, room));
-  return pinned ? [pinned, ...cards] : cards;
+export function featuredReviews(reviews: StoreReview[]): StoreReview[] {
+  const pinned: StoreReview[] = [];
+  for (const pin of PINNED_REVIEWS) {
+    const match = reviews.find((review) => matchesPin(review, pin) && !pinned.includes(review));
+    if (match) pinned.push(match);
+  }
+  const pinnedIds = new Set(pinned.map((review) => review.id));
+  const rest = reviews.filter((review) => !pinnedIds.has(review.id));
+  return [...pinned, ...photosFirst(rest)];
 }
 
 export function formatAverage(average: number): string {
   if (Number.isInteger(average)) return String(average);
   return average.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-}
-
-function wordCount(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
 function parseReviewBlock(block: string): StoreReview | null {
