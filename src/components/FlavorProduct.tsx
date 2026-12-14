@@ -8,6 +8,7 @@ import { withProductInfoSlides } from "@/lib/product-gallery";
 import type { ProductImage, SellingPlan } from "@/lib/shopify";
 import { chargeForJarPrices } from "@/lib/family-bundle";
 import { deliveryLabel, monthlyPlan, subscribeDetail, subscribeLabel, subscribePercent, subscribeUnitPrice } from "@/lib/subscribe-offer";
+import { formatAverage } from "@/lib/reviews";
 import { formatPrice } from "@/lib/utils";
 
 /**
@@ -704,7 +705,7 @@ function RadioMark({ selected }: { selected: boolean }) {
  */
 function ReviewSummary({ review }: { review: FlavorPageModel["review"] }) {
   if (!review || review.count <= 0) return null;
-  const shown = Number.isInteger(review.average) ? String(review.average) : review.average.toFixed(1);
+  const shown = formatAverage(review.average);
   const noun = review.count === 1 ? "review" : "reviews";
   return (
     <p className="flex items-center gap-2" aria-label={`${shown} out of 5 stars from ${review.count} ${noun}`}>
