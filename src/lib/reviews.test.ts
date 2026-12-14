@@ -58,6 +58,40 @@ test("featured reviews lead with photos, then substantial 5 star writing", () =>
   assert.deepEqual(featuredReviews(reviews).map((item) => item.id), ["photo", "long", "mid"]);
 });
 
+const JB_BODY =
+  "I love Purest because it has clean ingredients that taste really good. Chocolate is my favorite and I find it really helpful with my muscle spasms and Charlie horses. It's really helpful to stay hydrated. I love Purest. Thank you.";
+
+test("J.B. Chocolate review stays a carousel card without a duplicate", () => {
+  const pinned = review("jb", [], JB_BODY);
+  pinned.author = "J.B.";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture of the jar on my desk.");
+  const longer = Array.from({ length: 9 }, (_, index) =>
+    review(`long-${index}`, [], `${"wonderful ".repeat(20 + index)}hydration on long training days.`),
+  );
+  const selected = featuredReviews([photo, ...longer, pinned]);
+  assert.equal(selected[0]?.id, "jb");
+  assert.equal(selected.filter((item) => item.id === "jb").length, 1);
+  assert.equal(selected.filter((item) => item.id === "photo").length, 1);
+  assert.equal(selected.length, 10);
+  assert.equal(selected[0]?.verified, false);
+  assert.deepEqual(selected[0]?.photos, []);
+});
+
+test("the same J.B. review still matches when spacing changes", () => {
+  const pinned = review("jb", [], JB_BODY.replace("spasms and", "spasms\n\nand"));
+  pinned.author = "  J.B.  ";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture.");
+  const selected = featuredReviews([photo, pinned]);
+  assert.deepEqual(selected.map((item) => item.id), ["jb", "photo"]);
+});
+
+test("another review from J.B. is not pinned", () => {
+  const other = review("other", [], "I like the ginger lime jar and I drink it after every long run.");
+  other.author = "J.B.";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture.");
+  assert.deepEqual(featuredReviews([other, photo]).map((item) => item.id), ["photo", "other"]);
+});
+
 test("formatAverage keeps the store hundredths", () => {
   assert.equal(formatAverage(4.81), "4.81");
   assert.equal(formatAverage(5), "5");
