@@ -103,16 +103,37 @@ const FEATURED_LIMIT = 10;
 const SUBSTANCE_WORDS = 8;
 
 /**
- * Carousel set: photo reviews first, then the longest 5 star reviews that
- * actually say something, capped at 10. The store average still counts every review.
+ * Imported Chocolate review. Judge.me does not mark it verified and it has no
+ * photo, so the length sort leaves it out of the ten cards. Match the reviewer
+ * and the review text, not the Judge.me id.
+ */
+const PINNED_AUTHOR = "j.b.";
+const PINNED_BODY = "muscle spasms and charlie horses";
+
+function isPinnedReview(review: StoreReview): boolean {
+  return normalized(review.author) === PINNED_AUTHOR && normalized(review.body).includes(PINNED_BODY);
+}
+
+function normalized(value: string): string {
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+/**
+ * Carousel set: this imported review first, then photo reviews, then the
+ * longest 5 star reviews that actually say something, capped at 10. The store
+ * average still counts every review.
  */
 export function featuredReviews(reviews: StoreReview[], limit = FEATURED_LIMIT): StoreReview[] {
-  const withPhotos = reviews.filter((review) => review.photos.length > 0);
+  const pinned = reviews.find(isPinnedReview);
+  const pool = pinned ? reviews.filter((review) => review !== pinned) : reviews;
+  const withPhotos = pool.filter((review) => review.photos.length > 0);
   const shown = new Set(withPhotos.map((review) => review.id));
-  const written = reviews
+  const written = pool
     .filter((review) => !shown.has(review.id) && review.rating === 5 && wordCount(review.body) >= SUBSTANCE_WORDS)
-    .sort((a, b) => wordCount(b.body) - wordCount(a.body) || reviews.indexOf(a) - reviews.indexOf(b));
-  return [...withPhotos, ...written].slice(0, limit);
+    .sort((a, b) => wordCount(b.body) - wordCount(a.body) || pool.indexOf(a) - pool.indexOf(b));
+  const room = pinned ? limit - 1 : limit;
+  const cards = [...withPhotos, ...written].slice(0, Math.max(0, room));
+  return pinned ? [pinned, ...cards] : cards;
 }
 
 export function formatAverage(average: number): string {
