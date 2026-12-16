@@ -13,7 +13,7 @@ const starPath = "M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 
 ---
 
 <figure
-  class="flex w-[78%] shrink-0 snap-start flex-col border border-black/15 bg-white px-5 py-4 md:w-[340px]"
+  class="review-card flex w-[78%] shrink-0 cursor-pointer snap-start touch-manipulation flex-col border border-black/15 bg-white px-5 py-4 md:w-[340px]"
   data-reviewer={review.author}
   data-rating={review.rating}
   data-photos={JSON.stringify(review.photos)}
@@ -28,22 +28,33 @@ const starPath = "M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 
     }
   </div>
   <blockquote class="review-quote mt-2.5 text-base leading-tight text-foreground">{excerpt ? `"${excerpt}"` : ""}</blockquote>
-  {
-    hasPhotos && (
-      <div class="review-photo-row mt-2.5 flex gap-2 overflow-hidden">
-        {review.photos.map((src, index) => (
-          <button type="button" class="review-thumb relative shrink-0" data-index={index} aria-label={`${photoAlt}, ${index + 1} of ${review.photos.length}`}>
-            <img src={src} alt="" class="h-[84px] w-auto max-w-none rounded-md border border-black/15 bg-white md:h-24" loading="eager" />
-            <span class="review-more pointer-events-none absolute inset-0 z-10 hidden items-center justify-center rounded-md bg-black/60 text-sm font-medium text-white"></span>
-          </button>
-        ))}
-      </div>
-    )
-  }
-  <figcaption class="mt-2.5 flex items-center">
+  <div class="mt-1 h-11 shrink-0">
+    <button type="button" class="review-read-more hidden h-11 touch-manipulation text-left text-sm font-medium text-black underline" hidden>Read more</button>
+  </div>
+  <figcaption class="mt-2.5 flex h-10 shrink-0 items-center overflow-hidden">
     <span class="min-w-0">
       {review.author && <span class="block truncate text-sm font-medium text-foreground">{review.author}</span>}
       {review.verified && <span class="mt-0.5 block text-xs text-foreground/60">Verified buyer</span>}
     </span>
   </figcaption>
+  <div class="review-photo-row mt-2.5 flex h-[84px] shrink-0 items-start gap-2 overflow-hidden md:h-24">
+    {
+      hasPhotos && review.photos.map((src, index) => (
+        <button type="button" class="review-thumb relative shrink-0" data-index={index} aria-label={`${photoAlt}, ${index + 1} of ${review.photos.length}`}>
+          <img src={src} alt="" class="h-[84px] w-auto max-w-none rounded-md border border-black/15 bg-white md:h-24" loading="eager" />
+          <span class="review-more pointer-events-none absolute inset-0 z-10 hidden items-center justify-center rounded-md bg-black/60 text-sm font-medium text-white"></span>
+        </button>
+      ))
+    }
+  </div>
 </figure>
+
+<style>
+  .review-quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 10;
+    height: calc(10 * 1.25rem);
+    overflow: hidden;
+  }
+</style>

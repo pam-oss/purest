@@ -46,7 +46,7 @@ const cards = featured.length > 0;
           </button>
         </div>
         <div
-          class="review-carousel flex snap-x snap-mandatory items-start gap-4 overflow-x-auto scroll-smooth"
+          class="review-carousel flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-smooth"
           tabindex="0"
           aria-label="Reviews"
         >
@@ -67,6 +67,18 @@ const cards = featured.length > 0;
     data-id={productId}
   >
     <div class="jdgm-all-reviews__body"></div>
+  </div>
+
+  <div id="review-dialog" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="Review" hidden>
+    <div data-backdrop class="absolute inset-0"></div>
+    <div data-panel class="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain border border-black bg-white px-5 py-4 text-foreground" style="-webkit-overflow-scrolling:touch">
+      <button type="button" data-close class="absolute right-3 top-3 z-10 flex h-11 w-11 touch-manipulation items-center justify-center border border-black bg-white text-2xl leading-none text-black" aria-label="Close">×</button>
+      <div data-stars class="flex gap-0.5 pr-12"></div>
+      <p data-body class="mt-2.5 text-base leading-tight text-foreground"></p>
+      <div data-photos class="mt-2.5 flex flex-col items-start gap-2"></div>
+      <p data-name class="mt-2.5 text-sm font-medium text-foreground"></p>
+      <p data-verified class="mt-0.5 text-xs text-foreground/60" hidden>Verified buyer</p>
+    </div>
   </div>
 
   <div id="review-lightbox" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="Review photo" hidden>
@@ -258,6 +270,7 @@ const cards = featured.length > 0;
         }
         if (!nextPhotos.length) return;
         event.preventDefault();
+        event.stopPropagation();
         open(nextPhotos, Number(thumb.dataset.index || 0), card.dataset.reviewer || "", Number(card.dataset.rating || 5));
       });
 
@@ -293,6 +306,8 @@ const cards = featured.length > 0;
         }
       });
       document.addEventListener("keydown", (event) => {
+        const reviewDialog = document.getElementById("review-dialog");
+        if (reviewDialog && !reviewDialog.hidden) return;
         if (lightbox.hidden) return;
         if (event.key === "Escape") close();
         if (event.key === "ArrowLeft" && index > 0) {
@@ -302,6 +317,196 @@ const cards = featured.length > 0;
         if (event.key === "ArrowRight" && index < photos.length - 1) {
           index += 1;
           show();
+        }
+      });
+    }
+  </script>
+
+  <script>
+    const reviewDialog = document.getElementById("review-dialog");
+    const reviewCards = [...document.querySelectorAll<HTMLElement>("figure[data-reviewer]")];
+    const TEXT_LINES = 10;
+
+    function quoteLimit(quote: HTMLElement) {
+      const line = parseFloat(getComputedStyle(quote).lineHeight) || 20;
+      return line * TEXT_LINES;
+    }
+
+    function quoteOverflows(quote: HTMLElement) {
+      const probe = document.createElement("div");
+      const style = getComputedStyle(quote);
+      probe.textContent = quote.textContent;
+      probe.style.position = "absolute";
+      probe.style.visibility = "hidden";
+      probe.style.pointerEvents = "none";
+      probe.style.left = "-9999px";
+      probe.style.width = `${quote.clientWidth}px`;
+      probe.style.fontFamily = style.fontFamily;
+      probe.style.fontSize = style.fontSize;
+      probe.style.fontWeight = style.fontWeight;
+      probe.style.fontStyle = style.fontStyle;
+      probe.style.lineHeight = style.lineHeight;
+      probe.style.letterSpacing = style.letterSpacing;
+      document.body.appendChild(probe);
+      const over = probe.scrollHeight > quoteLimit(quote) + 1;
+      probe.remove();
+      return over;
+    }
+
+    function markTruncatedReviews() {
+      reviewCards.forEach((card) => {
+        const quote = card.querySelector<HTMLElement>(".review-quote");
+        const button = card.querySelector<HTMLButtonElement>(".review-read-more");
+        if (!quote || !button || quote.clientWidth < 1) return;
+        const over = quoteOverflows(quote);
+        button.hidden = !over;
+        button.classList.toggle("hidden", !over);
+        card.dataset.truncated = over ? "true" : "false";
+      });
+    }
+
+    markTruncatedReviews();
+    requestAnimationFrame(markTruncatedReviews);
+    document.fonts?.ready.then(markTruncatedReviews);
+    window.addEventListener("resize", markTruncatedReviews);
+
+    if (reviewDialog) {
+      const panel = reviewDialog.querySelector<HTMLElement>("[data-panel]");
+      const backdrop = reviewDialog.querySelector<HTMLElement>("[data-backdrop]");
+      const closeButton = reviewDialog.querySelector<HTMLButtonElement>("[data-close]");
+      const body = reviewDialog.querySelector<HTMLElement>("[data-body]");
+      const name = reviewDialog.querySelector<HTMLElement>("[data-name]");
+      const verified = reviewDialog.querySelector<HTMLElement>("[data-verified]");
+      const stars = reviewDialog.querySelector<HTMLElement>("[data-stars]");
+      const photos = reviewDialog.querySelector<HTMLElement>("[data-photos]");
+      const starPath = "M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.563.563 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z";
+      let returnFocus: HTMLElement | null = null;
+      let scrollY = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      let dragged = false;
+      let tracking = false;
+
+      function drawStars(rating: number) {
+        if (!stars) return;
+        stars.innerHTML = "";
+        stars.setAttribute("aria-label", `${rating} out of 5 stars`);
+        for (let i = 0; i < 5; i += 1) {
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("aria-hidden", "true");
+          svg.setAttribute("class", `h-4 w-4 ${i < rating ? "fill-foreground" : "fill-neutral-300"}`);
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", starPath);
+          svg.appendChild(path);
+          stars.appendChild(svg);
+        }
+      }
+
+      function lockPage() {
+        scrollY = window.scrollY;
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+      }
+
+      function unlockPage() {
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        window.scrollTo(0, scrollY);
+      }
+
+      function openReview(card: HTMLElement, focusTarget: HTMLElement | null) {
+        const quote = card.querySelector(".review-quote");
+        if (body) body.textContent = quote?.textContent?.trim() || "";
+        if (name) name.textContent = card.dataset.reviewer || "";
+        if (verified) verified.hidden = !card.querySelector("figcaption")?.textContent?.includes("Verified buyer");
+        drawStars(Number(card.dataset.rating || 5));
+        if (photos) {
+          photos.innerHTML = "";
+          let sources: string[] = [];
+          try {
+            sources = JSON.parse(card.dataset.photos || "[]");
+          } catch {
+            sources = [];
+          }
+          sources.forEach((src, index) => {
+            const image = document.createElement("img");
+            image.src = src;
+            image.alt = card.dataset.reviewer ? `Photo ${index + 1} from ${card.dataset.reviewer}` : `Photo ${index + 1}`;
+            image.className = "h-auto max-h-[70vh] w-auto max-w-full bg-white object-contain";
+            photos.appendChild(image);
+          });
+        }
+        if (panel) panel.scrollTop = 0;
+        returnFocus = focusTarget;
+        reviewDialog.classList.remove("hidden");
+        reviewDialog.classList.add("flex");
+        reviewDialog.hidden = false;
+        lockPage();
+        closeButton?.focus();
+      }
+
+      function closeReview() {
+        if (reviewDialog.hidden) return;
+        reviewDialog.classList.add("hidden");
+        reviewDialog.classList.remove("flex");
+        reviewDialog.hidden = true;
+        unlockPage();
+        returnFocus?.focus();
+        returnFocus = null;
+      }
+
+      reviewCards.forEach((card) => {
+        const button = card.querySelector<HTMLButtonElement>(".review-read-more");
+        button?.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openReview(card, button);
+        });
+        card.addEventListener("click", (event) => {
+          const target = event.target as Element | null;
+          if (!target || dragged) return;
+          if (target.closest(".review-thumb") || target.closest(".review-read-more")) return;
+          openReview(card, button);
+        });
+      });
+
+      document.addEventListener("pointerdown", (event) => {
+        const target = event.target as Element | null;
+        if (!target?.closest("figure[data-reviewer]")) {
+          tracking = false;
+          return;
+        }
+        tracking = true;
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        dragged = false;
+      });
+      document.addEventListener("pointermove", (event) => {
+        if (!tracking) return;
+        if (Math.abs(event.clientX - pointerX) > 8 || Math.abs(event.clientY - pointerY) > 8) dragged = true;
+      });
+      document.addEventListener("pointerup", () => {
+        tracking = false;
+      });
+
+      closeButton?.addEventListener("click", closeReview);
+      backdrop?.addEventListener("click", closeReview);
+      backdrop?.addEventListener("touchend", (event) => {
+        event.preventDefault();
+        closeReview();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (reviewDialog.hidden) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeReview();
         }
       });
     }
