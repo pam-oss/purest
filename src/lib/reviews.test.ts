@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { featuredReviews, formatAverage, parseAllReviewsHtml, photosFirst, summaryFromHeader, type StoreReview } from "./reviews.ts";
+import { applyLocalReviews, featuredReviews, formatAverage, parseAllReviewsHtml, photosFirst, summaryFromHeader, type StoreReview } from "./reviews.ts";
 
 const html = `
 <div class='jdgm-rev jdgm-divider-top' data-review-id='text-only' data-thumb-up-count='0'>
@@ -75,6 +75,65 @@ test("J.B. Chocolate review stays a carousel card without a duplicate", () => {
   assert.equal(selected.length, 11);
   assert.equal(selected[0]?.verified, false);
   assert.deepEqual(selected[0]?.photos, []);
+});
+
+const PAIGE_BODY =
+  "I got my electrolytes yesterday and holy WOW!! I'm OBSESSED. Like actually the best electrolytes I've ever had. This hibiscus lime is unbelievable.";
+const PAIGE_PHOTO =
+  "https://cdn.shopify.com/s/files/1/0658/9864/3644/files/Paige_Wildermuth_Hibiscus_Lime.jpg?v=1797388712";
+
+test("Paige's photo review is pinned after Lauren and ahead of other photos", () => {
+  const jb = review("jb", [], JB_BODY);
+  jb.author = "J.B.";
+  const lauren = review(
+    "lauren",
+    [],
+    "We met Pam at her booth at the La Jolla Half Marathon expo and bought more after the race.",
+  );
+  lauren.author = "Lauren";
+  const paige = review("paige", [PAIGE_PHOTO], PAIGE_BODY);
+  paige.author = "Paige W.";
+  paige.title = "Obsessed";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture of the jar.");
+  const selected = featuredReviews([photo, paige, lauren, jb]);
+  assert.deepEqual(selected.map((item) => item.id), ["jb", "lauren", "paige", "photo"]);
+  assert.equal(selected[2]?.title, "Obsessed");
+  assert.equal(selected[2]?.rating, 5);
+  assert.equal(selected[2]?.productTitle, "");
+  assert.deepEqual(selected[2]?.photos, [PAIGE_PHOTO]);
+  assert.equal(selected.filter((item) => item.id === "paige").length, 1);
+});
+
+test("another review from Paige W. is not pinned", () => {
+  const other = review("other", ["https://example.com/other.jpg"], "I like the ginger lime jar and I drink it after every long run.");
+  other.author = "Paige W.";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture.");
+  assert.deepEqual(featuredReviews([other, photo]).map((item) => item.id), ["other", "photo"]);
+});
+
+test("Paige's local store review is merged once and counted", () => {
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture of the jar.");
+  const feed = applyLocalReviews({ summary: { average: 4.8, count: 89 }, reviews: [photo] });
+  const paige = feed.reviews.find((item) => item.author === "Paige W.");
+  assert.equal(paige?.title, "Obsessed");
+  assert.equal(paige?.rating, 5);
+  assert.equal(paige?.productTitle, "");
+  assert.equal(paige?.verified, false);
+  assert.deepEqual(paige?.photos, [PAIGE_PHOTO]);
+  assert.match(paige?.body ?? "", /hibiscus lime is unbelievable/);
+  assert.equal(feed.summary?.count, 90);
+  assert.ok(Math.abs((feed.summary?.average ?? 0) - (4.8 * 89 + 5) / 90) < 1e-9);
+  const again = applyLocalReviews(feed);
+  assert.equal(again.reviews.filter((item) => item.author === "Paige W.").length, 1);
+  assert.equal(again.summary?.count, 90);
+});
+
+test("an imported Paige review is not duplicated", () => {
+  const imported = review("jm-paige", [PAIGE_PHOTO], PAIGE_BODY);
+  imported.author = "Paige W.";
+  const feed = applyLocalReviews({ summary: { average: 5, count: 90 }, reviews: [imported] });
+  assert.deepEqual(feed.reviews.map((item) => item.id), ["jm-paige"]);
+  assert.equal(feed.summary?.count, 90);
 });
 
 test("Lauren's La Jolla review is pinned right after J.B.", () => {

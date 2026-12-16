@@ -100,13 +100,35 @@ export function photosFirst(reviews: StoreReview[]): StoreReview[] {
 }
 
 /**
- * Imported reviews that must lead the carousel on every page. Matched by
- * reviewer and review text, not the Judge.me id, so a new import still lands
- * in this order once it is in the feed.
+ * Approved store review that is not in Judge.me yet. The token in this file is
+ * the public widget token, which cannot publish a review. Once the same
+ * reviewer and text are in the feed, this copy is left out.
+ */
+const LOCAL_REVIEWS: readonly StoreReview[] = [
+  {
+    id: "local-paige-w",
+    rating: 5,
+    title: "Obsessed",
+    body: "I got my electrolytes yesterday and holy WOW!! I'm OBSESSED. Like actually the best electrolytes I've ever had. This hibiscus lime is unbelievable.",
+    author: "Paige W.",
+    location: "",
+    productTitle: "",
+    photos: [
+      "https://cdn.shopify.com/s/files/1/0658/9864/3644/files/Paige_Wildermuth_Hibiscus_Lime.jpg?v=1797388712",
+    ],
+    verified: false,
+  },
+];
+
+/**
+ * Reviews that must lead the carousel on every page. Matched by reviewer and
+ * review text, not the Judge.me id, so a new import still lands in this order.
+ * J.B. and Lauren stay first. Paige follows them, ahead of the other photos.
  */
 const PINNED_REVIEWS = [
   { author: "j.b.", body: "muscle spasms and charlie horses" },
   { author: "lauren", body: "la jolla half marathon" },
+  { author: "paige w.", body: "hibiscus lime is unbelievable" },
 ] as const;
 
 function normalized(value: string): string {
@@ -119,8 +141,9 @@ function matchesPin(review: StoreReview, pin: { author: string; body: string }):
 
 /**
  * Every published review, on the homepage and on every product page.
- * J.B. leads, then Lauren when her import is in the feed, then photo reviews,
- * then the rest. Nothing is dropped for length or for which product it belongs to.
+ * J.B. leads, then Lauren, then Paige's photo review, then the other photo
+ * reviews, then the rest. Nothing is dropped for length or for which product
+ * it belongs to. J.B.'s Chocolate review stays in that same list.
  */
 export function featuredReviews(reviews: StoreReview[]): StoreReview[] {
   const pinned: StoreReview[] = [];
@@ -131,6 +154,30 @@ export function featuredReviews(reviews: StoreReview[]): StoreReview[] {
   const pinnedIds = new Set(pinned.map((review) => review.id));
   const rest = reviews.filter((review) => !pinnedIds.has(review.id));
   return [...pinned, ...photosFirst(rest)];
+}
+
+/**
+ * Adds approved local reviews that are missing from the Judge.me feed and
+ * counts them in the store total. A review already in the feed is kept as is.
+ */
+export function applyLocalReviews(feed: StoreReviewFeed): StoreReviewFeed {
+  const reviews = [...feed.reviews];
+  const added: StoreReview[] = [];
+  for (const local of LOCAL_REVIEWS) {
+    const pin = PINNED_REVIEWS.find((item) => item.author === normalized(local.author));
+    const needle = pin?.body ?? normalized(local.body);
+    const present = reviews.some(
+      (review) => normalized(review.author) === normalized(local.author) && normalized(review.body).includes(needle),
+    );
+    if (present) continue;
+    reviews.push(local);
+    added.push(local);
+  }
+  if (added.length === 0 || !feed.summary) return { summary: feed.summary, reviews };
+  const previous = feed.summary.count;
+  const count = previous + added.length;
+  const ratingTotal = feed.summary.average * previous + added.reduce((total, review) => total + review.rating, 0);
+  return { summary: { average: ratingTotal / count, count }, reviews };
 }
 
 export function formatAverage(average: number): string {
@@ -198,13 +245,15 @@ async function loadStoreReviewFeed(): Promise<StoreReviewFeed> {
       seen.add(review.id);
       return true;
     });
-    const ordered = photosFirst(unique);
-    if (!summary && ordered.length > 0) {
+    const merged = applyLocalReviews({ summary, reviews: unique });
+    const ordered = photosFirst(merged.reviews);
+    let nextSummary = merged.summary;
+    if (!nextSummary && ordered.length > 0) {
       const count = ordered.length;
       const average = ordered.reduce((total, review) => total + review.rating, 0) / count;
-      summary = { average, count };
+      nextSummary = { average, count };
     }
-    return { summary, reviews: ordered };
+    return { summary: nextSummary, reviews: ordered };
   } catch {
     return { summary: null, reviews: [] };
   }
