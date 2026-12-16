@@ -40,6 +40,26 @@
       "source": "/bfcm",
       "destination": "/thirsty",
       "permanent": false
+    },
+    {
+      "source": "/apps",
+      "destination": "https://checkout.purestelectrolyte.com/apps",
+      "permanent": false
+    },
+    {
+      "source": "/apps/:path*",
+      "destination": "https://checkout.purestelectrolyte.com/apps/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/account",
+      "destination": "https://checkout.purestelectrolyte.com/account",
+      "permanent": false
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "https://checkout.purestelectrolyte.com/account/:path*",
+      "permanent": false
     }
   ]
 }
