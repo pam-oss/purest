@@ -329,7 +329,7 @@ const cards = featured.length > 0;
   <script>
     const reviewDialog = document.getElementById("review-dialog");
     const reviewCards = [...document.querySelectorAll<HTMLElement>("figure[data-reviewer]")];
-    const TEXT_LINES = 10;
+    const TEXT_LINES = 9;
 
     function quoteLimit(quote: HTMLElement) {
       const line = parseFloat(getComputedStyle(quote).lineHeight) || 20;
