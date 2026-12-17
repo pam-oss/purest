@@ -57,6 +57,22 @@ const citricIngredientList = ingredientListFromImages(product.images ?? []);
 // leading size (`20-servings-ginger-lime`, "20 Servings Ginger Lime") and a
 // trailing size (`ginger-lime-20-servings`, "Ginger Lime 20 Servings").
 const editorial = flavorCopyFor(handle ?? "", product?.title);
+const pageDescription = editorial?.metaDescription ?? withoutDashes(product.description);
+
+const TASTE_ANSWERS: Record<string, string> = {
+  "Ginger Lime": "Bright and citrusy with a warm ginger finish. Not sweet. Refreshing. The flavor comes from freeze dried organic lime and organic ginger, not natural flavors.",
+  "Hibiscus Lime": "Floral and tart with a hint of sweetness. Light and refreshing. The flavor comes from organic hibiscus flower and organic freeze dried lime, not natural flavors.",
+  "Passion Cherry": "Smooth and fruity with a natural sweetness. The most approachable flavor. Made with freeze dried organic cherry and freeze dried organic passion fruit, not natural flavors.",
+  Cranberry: "Bright and lightly tart with a clean finish. Made with organic freeze dried cranberry, not natural flavors.",
+  Chocolate: "Rich and chocolatey with earthy depth. Satisfying, not sweet. Made with organic cacao and organic cordyceps mushroom, not natural flavors.",
+};
+const SALTY_ANSWER = "Purest is a sea salt electrolyte with 700+ mg sodium per serving from French gray sea salt. Real fruit balances the salt, so it tastes bright and refreshing, not like plain salt water. Use more water for a lighter taste.";
+const MONK_FRUIT_SUGAR = "Zero added sugar. The sweetness comes from two sources: real freeze dried fruit, and organic monk fruit only. Organic monk fruit comes from a melon. It is not an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab made synthetic sweetener. Just plants.";
+for (const line of [editorial?.metaDescription, ...Object.values(TASTE_ANSWERS), SALTY_ANSWER, MONK_FRUIT_SUGAR]) {
+  if (line && /[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(line)) {
+    throw new Error(`New product copy contains a dash: ${line}`);
+  }
+}
 
 // The 5 Day Kit is single serve vials, not a scooped jar. Keep its existing answer.
 const vialProduct = handle === "5-day-hydration-kit" || handle === "20-count-variety-pack";
@@ -184,6 +200,29 @@ if (flavorMatch) {
   if (metaViewContent) metaViewContent.content_name = flavorMatch.name;
 }
 
+const tasteAnswer = flavorMatch ? TASTE_ANSWERS[flavorMatch.name] : undefined;
+if (flavorMatch && !tasteAnswer) throw new Error(`Missing taste answer for ${flavorMatch.name}`);
+const monkFruitOnly = flavorMatch?.name === "Ginger Lime" || flavorMatch?.name === "Hibiscus Lime";
+const sugarAnswer = isChocolate
+  ? "Zero added sugar. The sweetness comes from stevia and monk fruit. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab-made synthetic sweetener. Just plants."
+  : monkFruitOnly
+    ? MONK_FRUIT_SUGAR
+    : "Zero added sugar. The sweetness comes from two sources: real freeze-dried fruit, and a small amount of stevia and monk fruit. Both are completely natural. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab-made synthetic sweetener. Just plants.";
+const commonQuestions = [
+  { q: "How much should I use?", a: vialProduct ? "One serving mixed into 8 to 16 oz of cold water. Most people drink 1 to 2 servings per day. More if you're active, sweating, or at altitude." : jarUsage },
+  ...(!vialProduct ? [{ q: "How many servings are in a jar?", a: "Dose it your way. 1 scoop. Light day. 2 scoops. Hard training day. Original jar gives you 10 to 20 servings, and a Large jar gives you 20 to 40. No wasted packets, just what your body needs." }] : []),
+  ...(flavorMatch && tasteAnswer
+    ? [
+        { q: "What does it taste like?", a: tasteAnswer },
+        { q: "Is it salty?", a: SALTY_ANSWER },
+      ]
+    : []),
+  { q: "Is there any sugar in this?", a: sugarAnswer },
+  { q: "How is this different from other brands?", a: isChocolate ? "Most electrolyte brands use 3 synthetic minerals and artificial flavors. Purest delivers 85+ trace minerals from natural sun-dried sea salt, plus organic cacao and organic cordyceps. No artificial anything." : "Most electrolyte brands use 3 synthetic minerals and artificial flavors. Purest delivers 85+ trace minerals from natural sun-dried sea salt, plus real freeze-dried fruit. No artificial anything." },
+  ...(oneTimeProduct ? [] : [{ q: "Does the subscription renew on its own?", a: "Yes. Your subscription ships on your chosen schedule and can be paused or cancelled anytime with no fees. Manage it directly from your account or email us." }]),
+  { q: "What's the free shipping threshold?", a: oneTimeProduct ? "Free shipping on US orders over $45." : "Free shipping on US orders over $45. Most single jars qualify. Subscribe and it's always free." },
+];
+
 // Jar pages compose this inside FlavorProduct. The 5 Day Kit uses the gallery
 // below, so the same missing info slides are added there and nowhere else.
 const gallerySlides =
@@ -257,7 +296,7 @@ const productSchema = flavorView
     };
 ---
 
-<Layout title={pageTitle} description={withoutDashes(product.description)}>
+<Layout title={pageTitle} description={pageDescription}>
 
 <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />
   {flavorView ? (
@@ -549,14 +588,7 @@ const productSchema = flavorView
   <section class="container py-12">
     <h2 class="font-serif text-2xl mb-6">Common questions</h2>
     <div class="divide-y divide-border max-w-2xl" id="faq-list">
-      {[
-        { q: "How much should I use?", a: vialProduct ? "One serving mixed into 8 to 16 oz of cold water. Most people drink 1 to 2 servings per day. More if you're active, sweating, or at altitude." : jarUsage },
-        ...(!vialProduct ? [{ q: "How many servings are in a jar?", a: "Dose it your way. 1 scoop. Light day. 2 scoops. Hard training day. Original jar gives you 10 to 20 servings, and a Large jar gives you 20 to 40. No wasted packets, just what your body needs." }] : []),
-        { q: "Is there any sugar in this?", a: isChocolate ? "Zero added sugar. The sweetness comes from stevia and monk fruit. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab-made synthetic sweetener. Just plants." : "Zero added sugar. The sweetness comes from two sources: real freeze-dried fruit, and a small amount of stevia and monk fruit. Both are completely natural. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab-made synthetic sweetener. Just plants." },
-        { q: "How is this different from other brands?", a: isChocolate ? "Most electrolyte brands use 3 synthetic minerals and artificial flavors. Purest delivers 85+ trace minerals from natural sun-dried sea salt, plus organic cacao and organic cordyceps. No artificial anything." : "Most electrolyte brands use 3 synthetic minerals and artificial flavors. Purest delivers 85+ trace minerals from natural sun-dried sea salt, plus real freeze-dried fruit. No artificial anything." },
-        ...(oneTimeProduct ? [] : [{ q: "Does the subscription renew on its own?", a: "Yes. Your subscription ships on your chosen schedule and can be paused or cancelled anytime with no fees. Manage it directly from your account or email us." }]),
-        { q: "What's the free shipping threshold?", a: oneTimeProduct ? "Free shipping on US orders over $45." : "Free shipping on US orders over $45. Most single jars qualify. Subscribe and it's always free." },
-      ].map((item, i) => (
+      {commonQuestions.map((item, i) => (
         <div class="faq-item py-4 cursor-pointer" data-index={String(i)}>
           <button class="w-full text-left flex justify-between items-center gap-4 font-medium">
             <span>{withoutDashes(item.q)}</span>

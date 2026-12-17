@@ -94,6 +94,46 @@ export function withoutDashes(value: string): string {
   return value.replace(DASHES, " ").replace(/\s+/g, " ").trim();
 }
 
+/** Repo override for Shopify jar photo alt text. Does not change Shopify. */
+export function flavorJarAltText(flavorName: string): string {
+  return `Purest Electrolyte ${flavorName} real fruit electrolyte powder in a clear glass jar`;
+}
+
+const SHOPIFY_JAR_ALT = /jar and glass|serving glass jar|jar with prepared drink/i;
+
+/** Lifestyle and front jar photos. Labels, infographics, and info slides stay as they are. */
+export function isFlavorJarPhoto(url: string, altText?: string | null): boolean {
+  const file = fileName(url);
+  if (/ingredient|nutrition|how-to-use|how_to_use|whats-not|trace-minerals|us-vs-them|infographic/.test(file)) {
+    return false;
+  }
+  if (isLifestyleImage(url) || isPlainJarImage(url) || /serving[_-]jar/.test(file)) return true;
+  return Boolean(altText && SHOPIFY_JAR_ALT.test(altText));
+}
+
+export function withFlavorJarAlt<T extends { url: string; altText: string | null }>(
+  image: T,
+  flavorName: string,
+): T {
+  if (!isFlavorJarPhoto(image.url, image.altText)) return image;
+  const altText = flavorJarAltText(flavorName);
+  return image.altText === altText ? image : { ...image, altText };
+}
+
+export function applyFlavorJarAlts<
+  T extends { handle: string; image: { url: string; altText: string | null } | null; images?: { url: string; altText: string | null }[] },
+>(product: T): T {
+  const flavor = matchFlavor(product.handle);
+  if (!flavor) return product;
+  const image = product.image ? withFlavorJarAlt(product.image, flavor.name) : product.image;
+  if (!product.images) return image === product.image ? product : { ...product, image };
+  return {
+    ...product,
+    image,
+    images: product.images.map((item) => withFlavorJarAlt(item, flavor.name)),
+  };
+}
+
 export function matchFlavor(handle: string): (FlavorGroup & { servings: 10 | 20 }) | null {
   for (const group of FLAVOR_GROUPS) {
     if (group.handles[10] === handle) return { ...group, servings: 10 };

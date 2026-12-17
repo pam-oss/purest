@@ -11,7 +11,7 @@
 import mockProducts from "@/data/products.json";
 import { applyProductClaims, rewriteApprovedClaims } from "@/lib/claims";
 import { editedLabelUrl } from "@/lib/edited-labels";
-import { FLAVOR_SHOP_PATH } from "@/lib/flavors";
+import { applyFlavorJarAlts, FLAVOR_SHOP_PATH } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
 import { replaceLegacyScienceHref, withScienceDisplayTitle, withoutPreviewScienceArticles } from "@/lib/science-overrides";
 
@@ -155,7 +155,7 @@ export async function getProducts(): Promise<Product[]> {
     }
     return (mockProducts as Product[]).map((product) => {
       const copy = applyProductClaims(product.handle, product.description, product.descriptionHtml ?? "");
-      return withDisplayTitle({ ...product, ...copy });
+      return applyFlavorJarAlts(withDisplayTitle({ ...product, ...copy }));
     });
   }
   const query = `{
@@ -224,7 +224,7 @@ export async function getProducts(): Promise<Product[]> {
   }
   return data.products.edges.map(({ node }) => {
     const copy = applyProductClaims(node.handle, node.description, "");
-    return applyCurrentPrice(withDisplayTitle({
+    return applyFlavorJarAlts(applyCurrentPrice(withDisplayTitle({
       id: node.id,
       title: node.title,
       description: copy.description,
@@ -238,7 +238,7 @@ export async function getProducts(): Promise<Product[]> {
         name: g.node.name,
         sellingPlans: g.node.sellingPlans.edges.map((s: any) => s.node),
       })),
-    }));
+    })));
   });
 }
 
@@ -476,7 +476,7 @@ export async function getProduct(handle: string): Promise<Product & { images: Pr
     const p = (mockProducts as Product[]).find(p => p.handle === handle);
     if (!p) return null;
     const copy = applyProductClaims(p.handle, p.description, "");
-    return withDisplayTitle({ ...p, ...copy, images: p.image ? [p.image] : [] });
+    return applyFlavorJarAlts(withDisplayTitle({ ...p, ...copy, images: p.image ? [p.image] : [] }));
   }
   const query = `{
     product(handle: "${handle}") {
@@ -520,7 +520,7 @@ export async function getProduct(handle: string): Promise<Product & { images: Pr
   const p = data.product;
   const images = p.images.edges.map((e: any) => ({ ...e.node, url: editedLabelUrl(e.node.url) }));
   const copy = applyProductClaims(p.handle, p.description, p.descriptionHtml ?? "");
-  return applyCurrentPrice(withDisplayTitle({
+  return applyFlavorJarAlts(applyCurrentPrice(withDisplayTitle({
     id: p.id, title: p.title, description: copy.description, descriptionHtml: copy.descriptionHtml, handle: p.handle,
     priceRange: p.priceRange,
     image: images[0] ?? null,
@@ -530,5 +530,5 @@ export async function getProduct(handle: string): Promise<Product & { images: Pr
       name: g.node.name,
       sellingPlans: g.node.sellingPlans.edges.map((s: any) => s.node),
     })),
-  }));
+  })));
 }
