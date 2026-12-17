@@ -5,6 +5,7 @@
  */
 import { applyProductClaims } from "@/lib/claims";
 import { editedLabelUrl } from "@/lib/edited-labels";
+import { applyFlavorJarAlts } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
 import type { Money, Product, ProductImage, SellingPlanGroup } from "@/lib/shopify";
 
@@ -113,7 +114,7 @@ async function mapProduct(shop: string, raw: RawProduct): Promise<CatalogProduct
     product.priceRange = { minVariantPrice: price };
     product.variants = product.variants.map((variant) => ({ ...variant, price }));
   }
-  return product;
+  return applyFlavorJarAlts(product);
 }
 
 async function sellingPlans(shop: string, handle: string, currency: string): Promise<SellingPlanGroup[]> {

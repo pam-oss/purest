@@ -8,11 +8,10 @@ import { displayProductTitle, flavorNameFromCatalogTitle } from "@/lib/product-t
 
 const DASHES = /[\u2010\u2011\u2012\u2013\u2014\u2212-]+/g;
 
-export const BEST_DRINK_MIX = "The Best Real Fruit Electrolyte Drink Mix";
-export const PREMIUM_SALT_JAR = "Premium French Sea Salt Hydration in a Glass Jar";
-const ORGANIC_INGREDIENTS = "Organic Ingredients";
-
-export const HOME_TITLE = `Purest Electrolyte | ${BEST_DRINK_MIX} | ${PREMIUM_SALT_JAR} | ${ORGANIC_INGREDIENTS}`;
+export const HOME_TITLE =
+  "Purest Electrolyte | Best Tasting Real Fruit Electrolyte Powder | Sea Salt in a Glass Jar";
+const FLAVOR_PAGE_TITLE =
+  "Best Tasting Real Fruit Electrolyte Powder | Sea Salt Glass Jar";
 export const PRODUCTS_INDEX_TITLE = "Purest Electrolyte | Shop Real Fruit Electrolytes in Glass Jars";
 
 export function stripTitleDashes(value: string): string {
@@ -56,7 +55,7 @@ export function productPageTitle(product: { title: string; handle: string }): st
   // a jar whose handle is not in the flavor map yet.
   const flavor = matchFlavor(product.handle)?.name ?? flavorFromTitle(product.title);
   if (flavor) {
-    return `Purest ${flavor} | ${BEST_DRINK_MIX} | ${PREMIUM_SALT_JAR} | ${ORGANIC_INGREDIENTS}`;
+    return `Purest ${flavor} | ${FLAVOR_PAGE_TITLE}`;
   }
 
   const name = display.replace(/^Purest\s+/i, "");

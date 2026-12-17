@@ -8,6 +8,8 @@ export interface FlavorCopy {
   howToUse?: string;
   flavorNote?: string;
   badge?: string;
+  /** Search meta description. Not the Shopify product description. */
+  metaDescription?: string;
 }
 
 const copyByHandle = flavorCopy as Record<string, FlavorCopy>;
