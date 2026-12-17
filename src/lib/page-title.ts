@@ -9,9 +9,9 @@ import { displayProductTitle, flavorNameFromCatalogTitle } from "@/lib/product-t
 const DASHES = /[\u2010\u2011\u2012\u2013\u2014\u2212-]+/g;
 
 export const HOME_TITLE =
-  "Purest Electrolyte | Best Tasting Real Fruit Electrolyte Powder | Sea Salt in a Glass Jar";
+  "Purest Electrolyte | BEST Tasting Real Fruit Electrolyte Powder with Sea Salt in a Glass Jar";
 const FLAVOR_PAGE_TITLE =
-  "Best Tasting Real Fruit Electrolyte Powder | Sea Salt Glass Jar";
+  "BEST Tasting Real Fruit Electrolyte Powder with Sea Salt in a Glass Jar";
 export const PRODUCTS_INDEX_TITLE = "Purest Electrolyte | Shop Real Fruit Electrolytes in Glass Jars";
 
 export function stripTitleDashes(value: string): string {
