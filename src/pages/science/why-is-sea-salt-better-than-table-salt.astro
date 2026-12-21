@@ -13,8 +13,8 @@ export const SEA_SALT_TABLE_PUBLISHED_AT = "2026-12-21T12:00:00.000Z";
 export const SEA_SALT_TABLE_IMAGE = {
   url: "/images/blog/purest-chocolate-jar-sea-salt-crystals.webp",
   altText: "A hand holding a Purest Electrolyte Chocolate jar with real chocolate chunks and coarse white sea salt crystals in natural sunlight",
-  width: 1086,
-  height: 1448,
+  width: 1200,
+  height: 800,
 };
 
 const visibleCopy = [
@@ -97,17 +97,15 @@ const breadcrumbs = {
   <article class="bg-white">
     <section class="container max-w-3xl bg-white py-16 md:py-20">
       <a href="/science" class="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground">← The Science</a>
-      <div class="mb-8 flex justify-center bg-white">
-        <img
-          src={SEA_SALT_TABLE_IMAGE.url}
-          alt={SEA_SALT_TABLE_IMAGE.altText}
-          width={SEA_SALT_TABLE_IMAGE.width}
-          height={SEA_SALT_TABLE_IMAGE.height}
-          class="h-auto max-h-[600px] w-auto max-w-full rounded-xl bg-white object-contain"
-          loading="eager"
-          fetchpriority="high"
-        />
-      </div>
+      <img
+        src={SEA_SALT_TABLE_IMAGE.url}
+        alt={SEA_SALT_TABLE_IMAGE.altText}
+        width={SEA_SALT_TABLE_IMAGE.width}
+        height={SEA_SALT_TABLE_IMAGE.height}
+        class="mb-8 w-full rounded-xl"
+        loading="eager"
+        fetchpriority="high"
+      />
       <p class="text-xs text-muted-foreground">
         <time datetime={SEA_SALT_TABLE_PUBLISHED_AT}>{publishedLabel}</time>
       </p>
