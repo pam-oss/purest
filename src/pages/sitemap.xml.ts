@@ -16,6 +16,7 @@ const staticPaths = [
   "/science/sea-salt-heavy-metal-test-results",
   "/science/water-follows-sugar-and-salt",
   "/science/why-is-sea-salt-better-than-table-salt",
+  "/science/best-tasting-electrolyte",
   "/faq",
   "/contact",
   "/returns",
@@ -33,7 +34,7 @@ export const GET: APIRoute = async () => {
 
   const urls = paths.map((path) => {
     const loc = new URL(path, "https://www.purestelectrolyte.com").toString();
-    const lastmod = path === "/science/why-is-sea-salt-better-than-table-salt" || path === "/science"
+    const lastmod = path === "/science/best-tasting-electrolyte" || path === "/science/why-is-sea-salt-better-than-table-salt" || path === "/science"
       ? "<lastmod>2026-12-21</lastmod>"
       : path === "/science/water-follows-sugar-and-salt"
         ? "<lastmod>2026-12-01</lastmod>"
