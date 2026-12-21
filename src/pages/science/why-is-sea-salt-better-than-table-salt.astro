@@ -1,0 +1,186 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { brandPageTitle } from "@/lib/page-title";
+import { formatScienceDate } from "@/lib/science-overrides";
+
+export const SEA_SALT_TABLE_HANDLE = "why-is-sea-salt-better-than-table-salt";
+export const SEA_SALT_TABLE_TITLE = "Why is sea salt better than table salt";
+export const SEA_SALT_TABLE_DESCRIPTION =
+  "If an electrolyte label only says salt or sodium chloride, you are almost certainly drinking refined table salt. Here is why unrefined solar harvested sea salt is better.";
+export const SEA_SALT_TABLE_EXCERPT =
+  "Flip over your electrolyte and read the ingredients. If it only says \"salt\" or \"sodium chloride\" without naming the type of salt, you are almost certainly drinking refined table salt.";
+export const SEA_SALT_TABLE_PUBLISHED_AT = "2026-12-21T12:00:00.000Z";
+export const SEA_SALT_TABLE_IMAGE = {
+  url: "/images/blog/purest-chocolate-jar-sea-salt-crystals.webp",
+  altText: "A hand holding a Purest Electrolyte Chocolate jar with real chocolate chunks and coarse white sea salt crystals in natural sunlight",
+  width: 1086,
+  height: 724,
+};
+
+const visibleCopy = [
+  SEA_SALT_TABLE_TITLE,
+  SEA_SALT_TABLE_DESCRIPTION,
+  SEA_SALT_TABLE_EXCERPT,
+  SEA_SALT_TABLE_IMAGE.altText,
+  "Two independent salt farmers raking the coastal salt pans with long rakes",
+  "Two independent salt farmers working the coastal salt pans",
+  "Independent salt farmers harvesting sea salt from the coastal pans.",
+  "What happens to refined table salt",
+  "Why unrefined solar harvested sea salt is better",
+  "Why it matters",
+  "By Purest Electrolyte",
+];
+if (visibleCopy.some((value) => /[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(value))) {
+  throw new Error("Science article copy uses a dash");
+}
+
+const publishedLabel = formatScienceDate(SEA_SALT_TABLE_PUBLISHED_AT);
+const canonical = `https://www.purestelectrolyte.com/science/${SEA_SALT_TABLE_HANDLE}`;
+const imageUrl = `https://www.purestelectrolyte.com${SEA_SALT_TABLE_IMAGE.url}`;
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: SEA_SALT_TABLE_TITLE,
+  description: SEA_SALT_TABLE_DESCRIPTION,
+  mainEntityOfPage: canonical,
+  datePublished: SEA_SALT_TABLE_PUBLISHED_AT,
+  dateModified: SEA_SALT_TABLE_PUBLISHED_AT,
+  author: { "@type": "Organization", name: "Purest Electrolyte", url: "https://www.purestelectrolyte.com/about" },
+  publisher: {
+    "@type": "Organization",
+    name: "Purest Electrolyte",
+    url: "https://www.purestelectrolyte.com",
+    logo: { "@type": "ImageObject", url: "https://www.purestelectrolyte.com/images/purest-logo.png" },
+  },
+    image: [
+    imageUrl,
+    "https://www.purestelectrolyte.com/images/blog/salt-farmers-raking-pans.webp",
+    "https://www.purestelectrolyte.com/images/blog/salt-farmers-working-pans.webp",
+  ],
+  keywords: [
+    "sea salt",
+    "table salt",
+    "solar harvested sea salt",
+    "unrefined sea salt",
+    "electrolyte salt",
+    "Purest Electrolyte",
+  ],
+};
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.purestelectrolyte.com/" },
+    { "@type": "ListItem", position: 2, name: "Science", item: "https://www.purestelectrolyte.com/science" },
+    { "@type": "ListItem", position: 3, name: SEA_SALT_TABLE_TITLE, item: canonical },
+  ],
+};
+---
+
+<Layout
+  title={brandPageTitle(SEA_SALT_TABLE_TITLE)}
+  description={SEA_SALT_TABLE_DESCRIPTION}
+  canonical={canonical}
+  type="article"
+  publishedTime={SEA_SALT_TABLE_PUBLISHED_AT}
+  modifiedTime={SEA_SALT_TABLE_PUBLISHED_AT}
+  image={SEA_SALT_TABLE_IMAGE.url}
+  imageWidth={SEA_SALT_TABLE_IMAGE.width}
+  imageHeight={SEA_SALT_TABLE_IMAGE.height}
+>
+  <Fragment slot="head">
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Purest Electrolyte" />
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema).replace(/</g, "\\u003c")} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, "\\u003c")} />
+  </Fragment>
+  <article class="bg-white">
+    <section class="container max-w-3xl bg-white py-16 md:py-20">
+      <a href="/science" class="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground">← The Science</a>
+      <div class="mb-8 aspect-[3/2] overflow-hidden rounded-xl bg-stone-100">
+        <img
+          src={SEA_SALT_TABLE_IMAGE.url}
+          alt={SEA_SALT_TABLE_IMAGE.altText}
+          width={SEA_SALT_TABLE_IMAGE.width}
+          height={SEA_SALT_TABLE_IMAGE.height}
+          class="h-full w-full object-cover"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <p class="text-xs text-muted-foreground">
+        <time datetime={SEA_SALT_TABLE_PUBLISHED_AT}>{publishedLabel}</time>
+      </p>
+      <p class="mt-2 text-sm text-muted-foreground">By Purest Electrolyte</p>
+      <h1 class="mt-3 font-serif text-3xl tracking-tight text-foreground md:text-4xl">{SEA_SALT_TABLE_TITLE}</h1>
+      <div class="science-copy mt-8 space-y-6 text-base leading-relaxed text-foreground">
+        <p>Flip over your electrolyte and read the ingredients. If it only says "salt" or "sodium chloride" without naming the type of salt, you are almost certainly drinking refined table salt.</p>
+        <p>Refined table salt is washed, heated at extreme temperatures, stripped of its natural minerals, bleached, and treated with anti caking chemicals. By the time it reaches your glass, it is closer to an industrial chemical than a real whole food.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">What happens to refined table salt</h2>
+        <p>When a brand uses real sea salt, they put it on the label. When a label just says "salt" or "sodium chloride," it usually means heavily processed table salt built for uniformity and shelf life:</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>Extreme heat and bleaching strip away natural trace minerals.</li>
+          <li>Anti caking agents like sodium aluminosilicate, silicon dioxide, or magnesium carbonate are added so it flows through factory machines.</li>
+          <li>Chemical stabilizers like dextrose are often added, leaving a sharp, harsh taste.</li>
+        </ul>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <figure class="mx-auto w-full max-w-[360px]">
+            <img
+              src="/images/blog/salt-farmers-raking-pans.webp"
+              alt="Two independent salt farmers raking the coastal salt pans with long rakes"
+              width="360"
+              height="640"
+              class="h-auto w-full rounded-lg"
+              loading="lazy"
+            />
+          </figure>
+          <figure class="mx-auto w-full max-w-[360px]">
+            <img
+              src="/images/blog/salt-farmers-working-pans.webp"
+              alt="Two independent salt farmers working the coastal salt pans"
+              width="360"
+              height="640"
+              class="h-auto w-full rounded-lg"
+              loading="lazy"
+            />
+          </figure>
+        </div>
+        <p class="text-center text-sm text-muted-foreground">Independent salt farmers harvesting sea salt from the coastal pans.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Why unrefined solar harvested sea salt is better</h2>
+        <p>Unrefined sea salt takes a much simpler path. Seawater evaporates naturally in coastal ponds using only sun and wind, and independent salt farmers harvest the crystals in the summer months. Our sea salt dries for 3 years naturally. We don’t add anything.</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>Keeps companion trace minerals: Naturally retains magnesium, potassium, and calcium alongside sodium, which work together in your body to support fluid balance, nerve signaling, and muscle function.</li>
+          <li>Zero chemical additives: No bleach, no synthetic flow agents, and no anti caking coatings, so it dissolves cleanly in water.</li>
+          <li>Smoother, cleaner taste: Natural minerals give sea salt a rounder, gentler flavor without the harsh bite of table salt.</li>
+        </ul>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Why it matters</h2>
+        <p>When you drink electrolytes every day, the salt in your glass matters. That is why Purest Electrolyte uses solar harvested sea salts from independent salt farmers, paired with real organic freeze dried fruit.</p>
+        <p>Purest comes in clear glass jars so you can see our ingredients. Customize every glass to your day: mix 1 scoop for a lighter everyday drink, or 2 scoops for active, sweaty days.</p>
+        <p>Check your label. Know what you are drinking.</p>
+        <p class="font-medium">Real Fruit, Real Salt, Real Hydration.</p>
+      </div>
+      <div class="mt-16 border-t border-foreground/15 pt-8">
+        <p class="mb-4 text-sm leading-relaxed">
+          <a href="/science/sea-salt-heavy-metal-test-results" class="text-foreground underline underline-offset-4">See our French sea salt sourcing and heavy metal test results</a>
+        </p>
+        <a href="/science" class="text-sm text-muted-foreground hover:text-foreground">← Back to The Science</a>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .science-copy :global(a),
+  .science-copy :global(a:visited),
+  .science-copy :global(a:hover) {
+    color: #171717;
+  }
+  .science-copy :global(h2),
+  .science-copy :global(strong) {
+    color: #171717;
+  }
+</style>
