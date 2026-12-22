@@ -68,9 +68,10 @@ const TASTE_ANSWERS: Record<string, string> = {
 };
 const SALTY_ANSWER = "Purest is a sea salt electrolyte with 700+ mg sodium per serving from French gray sea salt. Real fruit balances the salt, so it tastes bright and refreshing, not like plain salt water. Use more water for a lighter taste.";
 const MONK_FRUIT_SUGAR = "Zero added sugar. The sweetness comes from two sources: real freeze dried fruit, and organic monk fruit only. Organic monk fruit comes from a melon. It is not an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab made synthetic sweetener. Just plants.";
+const MONK_AND_STEVIA_SUGAR = "Zero added sugar. The sweetness comes from two sources: real freeze dried fruit, and organic monk fruit and stevia leaf extract. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab made synthetic sweetener. Just plants.";
 const STEVIA_LEAF_SUGAR = "Zero added sugar. The sweetness comes from two sources: real freeze dried fruit, and stevia leaf extract only. Stevia is extracted from a leaf. It is not an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab made synthetic sweetener. Just plants.";
 const bestTastingArticleLink = "Read why Purest is the best tasting electrolyte";
-for (const line of [editorial?.metaDescription, ...Object.values(TASTE_ANSWERS), SALTY_ANSWER, MONK_FRUIT_SUGAR, STEVIA_LEAF_SUGAR, bestTastingArticleLink]) {
+for (const line of [editorial?.metaDescription, ...Object.values(TASTE_ANSWERS), SALTY_ANSWER, MONK_FRUIT_SUGAR, MONK_AND_STEVIA_SUGAR, STEVIA_LEAF_SUGAR, bestTastingArticleLink]) {
   if (line && /[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(line)) {
     throw new Error(`New product copy contains a dash: ${line}`);
   }
@@ -204,15 +205,18 @@ if (flavorMatch) {
 
 const tasteAnswer = flavorMatch ? TASTE_ANSWERS[flavorMatch.name] : undefined;
 if (flavorMatch && !tasteAnswer) throw new Error(`Missing taste answer for ${flavorMatch.name}`);
-const monkFruitOnly = flavorMatch?.name === "Ginger Lime" || flavorMatch?.name === "Hibiscus Lime";
+const monkFruitOnly = flavorMatch?.name === "Ginger Lime";
+const monkAndStevia = flavorMatch?.name === "Hibiscus Lime";
 const steviaLeafOnly = flavorMatch?.name === "Cranberry";
 const sugarAnswer = isChocolate
   ? "Zero added sugar. The sweetness comes from stevia and monk fruit. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab-made synthetic sweetener. Just plants."
   : monkFruitOnly
     ? MONK_FRUIT_SUGAR
-    : steviaLeafOnly
-      ? STEVIA_LEAF_SUGAR
-      : "Zero added sugar. The sweetness comes from two sources: real freeze-dried fruit, and a small amount of stevia and monk fruit. Both are completely natural. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab-made synthetic sweetener. Just plants.";
+    : monkAndStevia
+      ? MONK_AND_STEVIA_SUGAR
+      : steviaLeafOnly
+        ? STEVIA_LEAF_SUGAR
+        : "Zero added sugar. The sweetness comes from two sources: real freeze-dried fruit, and a small amount of stevia and monk fruit. Both are completely natural. Stevia is extracted from a leaf, and monk fruit comes from a melon. Neither is an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab-made synthetic sweetener. Just plants.";
 const commonQuestions = [
   { q: "How much should I use?", a: vialProduct ? "One serving mixed into 8 to 16 oz of cold water. Most people drink 1 to 2 servings per day. More if you're active, sweating, or at altitude." : jarUsage },
   ...(!vialProduct ? [{ q: "How many servings are in a jar?", a: "Dose it your way. 1 scoop. Light day. 2 scoops. Hard training day. Original jar gives you 10 to 20 servings, and a Large jar gives you 20 to 40. No wasted packets, just what your body needs." }] : []),
