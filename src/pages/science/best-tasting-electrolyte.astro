@@ -6,9 +6,9 @@ import { formatScienceDate } from "@/lib/science-overrides";
 export const BEST_TASTING_HANDLE = "best-tasting-electrolyte";
 export const BEST_TASTING_TITLE = "The Best Tasting Electrolyte";
 export const BEST_TASTING_DESCRIPTION =
-  "Purest is the best tasting electrolyte on the market because it is made with real ingredients. Real freeze dried fruit, real sea salt, nothing synthetic.";
+  "Purest is the best tasting electrolyte powder on the market because it is made with real ingredients. Real freeze dried fruit, real sea salt, nothing synthetic.";
 export const BEST_TASTING_EXCERPT =
-  "Purest is the best tasting electrolyte on the market, and the reason is simple. We use real ingredients. It is that simple.";
+  "Purest is the best tasting electrolyte powder on the market, and the reason is simple. We use real ingredients. It is that simple.";
 export const BEST_TASTING_PUBLISHED_AT = "2026-12-21T12:00:00.000Z";
 export const BEST_TASTING_IMAGE = {
   url: "/images/blog/purest-passion-cherry-jar.webp",
@@ -27,7 +27,7 @@ const visibleCopy = [
   "What we leave out",
   "Why freeze dried tastes better",
   "Taste the difference",
-  "Purest is the best tasting electrolyte on the market, and the reason is simple. We use real ingredients. It is that simple.",
+  "Purest is the best tasting electrolyte powder on the market, and the reason is simple. We use real ingredients. It is that simple.",
   "We don’t add chemicals. We don’t mix in synthetic minerals or synthetic anything. We just use what is real, and that is why it tastes so good.",
   "Most electrolyte powders get their flavor from flavorings. Purest gets its flavor from real food:",
   "Real hibiscus flower",
@@ -49,7 +49,13 @@ const visibleCopy = [
   "Our fruit is freeze dried whole. Freeze drying removes the water from fruit at very low temperatures, which locks in the real flavor, the vitamins and the minerals.",
   "Heat processing cooks a lot of that away, and lab made flavorings replace it with something that tastes like a copy. Freeze dried fruit still tastes intensely like itself, so it mixes into water as a drink that tastes like real fruit, not a candy version of fruit.",
   "An electrolyte that tastes real has to be made from real ingredients. That is the whole secret.",
-  "Explore our five flavors: Ginger Lime, Hibiscus Lime, Passion Cherry, Cranberry and Chocolate. Mix 1 scoop for a lighter everyday drink, or 2 scoops for active, sweaty days.",
+  "Explore our five flavors. Mix 1 scoop for a lighter everyday drink, or 2 scoops for active, sweaty days.",
+  "Ginger Lime is bright and citrusy with a warm ginger finish, and not sweet.",
+  "Hibiscus Lime is floral and tart.",
+  "Passion Cherry is smooth, fruity, and the sweetest.",
+  "Cranberry is light and lightly tart.",
+  "Chocolate is rich and not sweet.",
+  "Shop all flavors",
   "Real Fruit, Real Salt, Real Hydration.",
 ];
 if (visibleCopy.some((value) => /[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(value))) {
@@ -77,6 +83,8 @@ const articleSchema = {
   image: [imageUrl],
   keywords: [
     "best tasting electrolyte",
+    "best tasting electrolyte powder",
+    "electrolyte powder",
     "real fruit electrolyte",
     "freeze dried fruit",
     "sea salt electrolyte",
@@ -129,7 +137,7 @@ const breadcrumbs = {
       <p class="mt-2 text-sm text-muted-foreground">By Purest Electrolyte</p>
       <h1 class="mt-3 font-serif text-3xl tracking-tight text-foreground md:text-4xl">{BEST_TASTING_TITLE}</h1>
       <div class="science-copy mt-8 space-y-6 text-base leading-relaxed text-foreground">
-        <p>Purest is the best tasting electrolyte on the market, and the reason is simple. We use real ingredients. It is that simple.</p>
+        <p>Purest is the best tasting electrolyte powder on the market, and the reason is simple. We use real ingredients. It is that simple.</p>
         <p>We don’t add chemicals. We don’t mix in synthetic minerals or synthetic anything. We just use what is real, and that is why it tastes so good.</p>
 
         <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Real ingredients taste like themselves</h2>
@@ -163,7 +171,15 @@ const breadcrumbs = {
 
         <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Taste the difference</h2>
         <p>An electrolyte that tastes real has to be made from real ingredients. That is the whole secret.</p>
-        <p>Explore our five flavors: Ginger Lime, Hibiscus Lime, Passion Cherry, Cranberry and Chocolate. Mix 1 scoop for a lighter everyday drink, or 2 scoops for active, sweaty days.</p>
+        <p>Explore our five flavors. Mix 1 scoop for a lighter everyday drink, or 2 scoops for active, sweaty days.</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li><a href="/products/10-count-ginger-limeaid" class="underline underline-offset-4">Ginger Lime</a> is bright and citrusy with a warm ginger finish, and not sweet.</li>
+          <li><a href="/products/10-count-hibiscus-lime" class="underline underline-offset-4">Hibiscus Lime</a> is floral and tart.</li>
+          <li><a href="/products/10-serving-passion-cherry" class="underline underline-offset-4">Passion Cherry</a> is smooth, fruity, and the sweetest.</li>
+          <li><a href="/products/10-servings-cranberry" class="underline underline-offset-4">Cranberry</a> is light and lightly tart.</li>
+          <li><a href="/products/10-count-chocolate-cordyceps-1" class="underline underline-offset-4">Chocolate</a> is rich and not sweet.</li>
+        </ul>
+        <p><a href="/products" class="underline underline-offset-4">Shop all flavors</a></p>
         <p class="font-medium">Real Fruit, Real Salt, Real Hydration.</p>
       </div>
       <div class="mt-16 border-t border-foreground/15 pt-8">
