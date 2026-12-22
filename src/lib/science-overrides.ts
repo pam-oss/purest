@@ -69,6 +69,7 @@ const HIDDEN_FROM_SHOPIFY_INDEX = new Set([
   WATER_FOLLOWS_HANDLE,
   "why-is-sea-salt-better-than-table-salt",
   "best-tasting-electrolyte",
+  "5-best-tasting-electrolyte-powders",
 ]);
 
 export function formatScienceDate(iso: string): string {

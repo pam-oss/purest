@@ -1,0 +1,316 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { brandPageTitle } from "@/lib/page-title";
+import { formatScienceDate } from "@/lib/science-overrides";
+
+export const FIVE_FLAVORS_HANDLE = "5-best-tasting-electrolyte-powders";
+export const FIVE_FLAVORS_TITLE = "The 5 Best Tasting Electrolyte Powders on the Market";
+export const FIVE_FLAVORS_H1 =
+  "The 5 Best Tasting Electrolyte Powders on the Market: Each Flavor Has Its Own Personality";
+export const FIVE_FLAVORS_DESCRIPTION =
+  "Meet the 5 best tasting electrolyte powders on the market. Every Purest Electrolyte jar has its own personality, made with real fruit and real sun dried sea salt from France.";
+export const FIVE_FLAVORS_EXCERPT =
+  "Friends ask me all the time which Purest Electrolyte flavor tastes best, and I always laugh because I can't just pick one for you without knowing what you actually like to drink.";
+export const FIVE_FLAVORS_PUBLISHED_AT = "2026-12-21T18:00:00.000Z";
+export const FIVE_FLAVORS_IMAGE = {
+  url: "/images/blog/purest-electrolyte-five-flavors.webp",
+  altText:
+    "Five Purest Electrolyte flavor jars and drinks lined up together: Ginger Lime, Hibiscus Lime, Cranberry, Chocolate, and Passion Cherry",
+  width: 1200,
+  height: 800,
+};
+
+const flavorImages = {
+  gingerLime: {
+    url: "/images/blog/purest-ginger-lime-drink.webp",
+    altText:
+      "Purest Electrolyte Ginger Lime jar beside a glass of ginger lime drink with fresh ginger, lime, and a scoop of powder",
+  },
+  hibiscusLime: {
+    url: "/images/blog/purest-hibiscus-lime-drink.webp",
+    altText:
+      "Purest Electrolyte Hibiscus Lime jar beside a glass of hibiscus lime drink with a hibiscus flower, lime, and a scoop of powder",
+  },
+  passionCherry: {
+    url: "/images/blog/purest-passion-cherry-drink.webp",
+    altText:
+      "Purest Electrolyte Passion Cherry jar beside a glass of passion cherry drink with real fruit and a scoop of powder",
+  },
+  cranberry: {
+    url: "/images/blog/purest-cranberry-drink.webp",
+    altText:
+      "Purest Electrolyte Cranberry jar beside a glass of cranberry drink with fresh cranberries and a scoop of powder",
+  },
+  chocolate: {
+    url: "/images/blog/purest-chocolate-drink.webp",
+    altText:
+      "Purest Electrolyte Chocolate jar beside a glass of chocolate drink with chocolate pieces and a scoop of powder",
+  },
+};
+
+const visibleCopy = [
+  FIVE_FLAVORS_TITLE,
+  FIVE_FLAVORS_H1,
+  FIVE_FLAVORS_DESCRIPTION,
+  FIVE_FLAVORS_EXCERPT,
+  FIVE_FLAVORS_IMAGE.altText,
+  flavorImages.gingerLime.altText,
+  flavorImages.hibiscusLime.altText,
+  flavorImages.passionCherry.altText,
+  flavorImages.cranberry.altText,
+  flavorImages.chocolate.altText,
+  "By Purest Electrolyte",
+  "Friends ask me all the time which Purest Electrolyte flavor tastes best, and I always laugh because I can't just pick one for you without knowing what you actually like to drink.",
+  "Each of our five flavors has its own personality. None of them taste like a generic sports drink with a different label slapped on the front. When I started Purest up here in Aspen at 8,900 feet, I was tired of choking down powders that tasted like lab chemicals, or straight salt water. I wanted real hydration I'd genuinely crave every single day. So we built every jar around real freeze dried fruit, and sun dried French grey sea salt, packed into a clear glass jar where you can actually see what you're drinking. If you want the backstory on why real food changes everything about the taste, read our post on the best tasting electrolyte.",
+  "our post on the best tasting electrolyte",
+  "Every single flavor gives you 700+ mg of sodium and 85+ trace minerals from French grey sea salt, with zero natural flavors and zero artificial flavors. You scoop it your way too: 1 scoop for a lighter everyday glass, or 2 scoops when you're sweating hard.",
+  "Let me walk you through all 5 best tasting electrolyte powders on the market so you can figure out which jar belongs on your counter first.",
+  "1. Ginger Lime: Bright, Crisp, and My Go To Every Morning",
+  "Ginger Lime",
+  "Ginger Lime is our #1 seller, and honestly it's the jar I grab first thing every morning before coffee. You get bright, snappy citrus from real freeze dried lime, then this warm ginger kick on the finish that wakes you right up without tasting sweet.",
+  "How it tastes: Bright citrus, very light ginger, not sweet at all.",
+  "Sugar and sweetener: 0 g total sugar, sweetened with organic monk fruit only. It has no added stevia.",
+  "Who loves it: Morning hydrators, runners, hikers, anyone living at high altitude, and people who can't stand sugary sports drinks or stevia.",
+  "If you want something crisp, zero sugar, and stevia free, start right here.",
+  "2. Hibiscus Lime: Floral, Tart, and Like Summer in a Glass",
+  "Hibiscus Lime",
+  "Hibiscus Lime is the flavor that always makes people stop mid sip and go, wait, what is in this? Real hibiscus flower turns your glass this gorgeous deep ruby color, and paired with real lime it's floral, tart, and crazy refreshing on a warm afternoon.",
+  "How it tastes: Floral, bright, tart, and super refreshing.",
+  "Sugar and sweetener: Less than 1 g sugar, sweetened with organic monk fruit and stevia.",
+  "Who loves it: Hot summer days, after yoga or pilates, afternoon pick me ups, and anyone who loves bold, tart botanical drinks.",
+  "3. Passion Cherry: Sweet, Juicy, and the One That Wins Over Skeptics",
+  "Passion Cherry",
+  "Passion Cherry is the jar I hand to someone who has never tried a sea salt electrolyte and is a little nervous about the salt. Real freeze dried passion fruit and cherry make it smooth, ripe, and fruity, and it's our sweetest flavor.",
+  "How it tastes: Sweet, fruity, juicy, and our sweetest electrolyte flavor.",
+  "Sugar and sweetener: 4 g natural fruit sugar, sweetened with organic monk fruit and stevia leaf extract.",
+  "Who loves it: Anyone with a sweet tooth. First timers, kids and teens, and anyone who loves a fruit forward drink that still delivers real minerals.",
+  "4. Cranberry: Light, Crisp, and Easy to Sip All Day",
+  "Cranberry",
+  "Cranberry has always been one of my personal favorites. It's the lightest, easiest Purest to sip from morning straight through the afternoon. Real freeze dried cranberry brings a gentle tartness that makes the sea salt taste super bright and refreshing.",
+  "How it tastes: Light, crisp, and lightly tart.",
+  "Sugar and sweetener: 2 g natural fruit sugar, sweetened with stevia leaf extract.",
+  "Who loves it: All day desk sippers, cranberry fans, and anyone who wants a lighter flavor in their water bottle.",
+  "5. Chocolate: Sea Salt Dark Chocolate Bar Meets Aspen Ski Patrol",
+  "Chocolate",
+  "Chocolate is our wild card, and people are obsessed with it. We pair organic cacao and organic cordyceps mushroom with French grey sea salt so it tastes like a rich sea salt dark chocolate bar, not overly sweet at all. It's been the Aspen Ski Patrol's #1 favorite electrolyte for years. Drink it hot like cozy cocoa (try a splash of milk if you want your mind blown) or cold like chocolate milk.",
+  "How it tastes: Rich sea salt dark chocolate, satisfying, not sweet.",
+  "Sugar and sweetener: Less than 1 g sugar, sweetened with stevia leaf extract and organic monk fruit.",
+  "Who loves it: Skiers, post workout recovery, afternoon slumps, and anyone craving cozy chocolate instead of fruit.",
+  "Which Personality Sounds Like You?",
+  "Crisp, not sweet, and our ONLY flavor with no stevia: grab Ginger Lime.",
+  "Tart, floral, and bold: grab Hibiscus Lime.",
+  "Smooth, juicy, and approachable: grab Passion Cherry.",
+  "Light and easy to sip all day: grab Cranberry.",
+  "Rich sea salt dark chocolate with organic cordyceps: grab Chocolate.",
+  "Every flavor comes in a 10 serving glass jar for $25.99, or a 20 serving glass jar for $51.99 once you're hooked. You can see all five jars side by side on the Purest Electrolyte shop page at purestelectrolyte.com.",
+  "Purest Electrolyte shop page",
+  "Real fruit, real salt, real hydration.",
+  "See our French sea salt sourcing and heavy metal test results",
+  "← The Science",
+  "← Back to The Science",
+];
+if (visibleCopy.some((value) => /[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(value))) {
+  throw new Error("Science article copy uses a dash");
+}
+
+const publishedLabel = formatScienceDate(FIVE_FLAVORS_PUBLISHED_AT);
+const canonical = `https://www.purestelectrolyte.com/science/${FIVE_FLAVORS_HANDLE}`;
+const imageUrl = `https://www.purestelectrolyte.com${FIVE_FLAVORS_IMAGE.url}`;
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: FIVE_FLAVORS_H1,
+  description: FIVE_FLAVORS_DESCRIPTION,
+  mainEntityOfPage: canonical,
+  datePublished: FIVE_FLAVORS_PUBLISHED_AT,
+  dateModified: FIVE_FLAVORS_PUBLISHED_AT,
+  author: { "@type": "Organization", name: "Purest Electrolyte", url: "https://www.purestelectrolyte.com/about" },
+  publisher: {
+    "@type": "Organization",
+    name: "Purest Electrolyte",
+    url: "https://www.purestelectrolyte.com",
+    logo: { "@type": "ImageObject", url: "https://www.purestelectrolyte.com/images/purest-logo.png" },
+  },
+  image: [
+    imageUrl,
+    `https://www.purestelectrolyte.com${flavorImages.gingerLime.url}`,
+    `https://www.purestelectrolyte.com${flavorImages.hibiscusLime.url}`,
+    `https://www.purestelectrolyte.com${flavorImages.passionCherry.url}`,
+    `https://www.purestelectrolyte.com${flavorImages.cranberry.url}`,
+    `https://www.purestelectrolyte.com${flavorImages.chocolate.url}`,
+  ],
+  keywords: [
+    "best tasting electrolyte powders",
+    "electrolyte powder flavors",
+    "Ginger Lime electrolyte",
+    "Hibiscus Lime electrolyte",
+    "Passion Cherry electrolyte",
+    "Cranberry electrolyte",
+    "Chocolate electrolyte",
+    "Purest Electrolyte",
+  ],
+};
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.purestelectrolyte.com/" },
+    { "@type": "ListItem", position: 2, name: "Science", item: "https://www.purestelectrolyte.com/science" },
+    { "@type": "ListItem", position: 3, name: FIVE_FLAVORS_H1, item: canonical },
+  ],
+};
+---
+
+<Layout
+  title={brandPageTitle(FIVE_FLAVORS_TITLE)}
+  description={FIVE_FLAVORS_DESCRIPTION}
+  canonical={canonical}
+  type="article"
+  publishedTime={FIVE_FLAVORS_PUBLISHED_AT}
+  modifiedTime={FIVE_FLAVORS_PUBLISHED_AT}
+  image={FIVE_FLAVORS_IMAGE.url}
+  imageWidth={FIVE_FLAVORS_IMAGE.width}
+  imageHeight={FIVE_FLAVORS_IMAGE.height}
+>
+  <Fragment slot="head">
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Purest Electrolyte" />
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema).replace(/</g, "\\u003c")} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, "\\u003c")} />
+  </Fragment>
+  <article class="bg-white">
+    <section class="container max-w-3xl bg-white py-16 md:py-20">
+      <a href="/science" class="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground">← The Science</a>
+      <img
+        src={FIVE_FLAVORS_IMAGE.url}
+        alt={FIVE_FLAVORS_IMAGE.altText}
+        width={FIVE_FLAVORS_IMAGE.width}
+        height={FIVE_FLAVORS_IMAGE.height}
+        class="mb-8 aspect-[3/2] w-full rounded-xl object-cover"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <p class="text-xs text-muted-foreground">
+        <time datetime={FIVE_FLAVORS_PUBLISHED_AT}>{publishedLabel}</time>
+      </p>
+      <p class="mt-2 text-sm text-muted-foreground">By Purest Electrolyte</p>
+      <h1 class="mt-3 font-serif text-3xl tracking-tight text-foreground md:text-4xl">{FIVE_FLAVORS_H1}</h1>
+      <div class="science-copy mt-8 space-y-6 text-base leading-relaxed text-foreground">
+        <p>Friends ask me all the time which Purest Electrolyte flavor tastes best, and I always laugh because I can't just pick one for you without knowing what you actually like to drink.</p>
+        <p>Each of our five flavors has its own personality. None of them taste like a generic sports drink with a different label slapped on the front. When I started Purest up here in Aspen at 8,900 feet, I was tired of choking down powders that tasted like lab chemicals, or straight salt water. I wanted real hydration I'd genuinely crave every single day. So we built every jar around real freeze dried fruit, and sun dried French grey sea salt, packed into a clear glass jar where you can actually see what you're drinking. If you want the backstory on why real food changes everything about the taste, read <a href="/science/best-tasting-electrolyte" class="underline underline-offset-4">our post on the best tasting electrolyte</a>.</p>
+        <p>Every single flavor gives you 700+ mg of sodium and 85+ trace minerals from French grey sea salt, with zero natural flavors and zero artificial flavors. You scoop it your way too: 1 scoop for a lighter everyday glass, or 2 scoops when you're sweating hard.</p>
+        <p>Let me walk you through all 5 best tasting electrolyte powders on the market so you can figure out which jar belongs on your counter first.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">1. <a href="/products/10-count-ginger-limeaid" class="underline underline-offset-4">Ginger Lime</a>: Bright, Crisp, and My Go To Every Morning</h2>
+        <img
+          src={flavorImages.gingerLime.url}
+          alt={flavorImages.gingerLime.altText}
+          width="1200"
+          height="800"
+          class="aspect-[3/2] w-full rounded-xl object-cover"
+          loading="lazy"
+        />
+        <p>Ginger Lime is our #1 seller, and honestly it's the jar I grab first thing every morning before coffee. You get bright, snappy citrus from real freeze dried lime, then this warm ginger kick on the finish that wakes you right up without tasting sweet.</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>How it tastes: Bright citrus, very light ginger, not sweet at all.</li>
+          <li>Sugar and sweetener: 0 g total sugar, sweetened with organic monk fruit only. It has no added stevia.</li>
+          <li>Who loves it: Morning hydrators, runners, hikers, anyone living at high altitude, and people who can't stand sugary sports drinks or stevia.</li>
+        </ul>
+        <p>If you want something crisp, zero sugar, and stevia free, start right here.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">2. <a href="/products/10-count-hibiscus-lime" class="underline underline-offset-4">Hibiscus Lime</a>: Floral, Tart, and Like Summer in a Glass</h2>
+        <img
+          src={flavorImages.hibiscusLime.url}
+          alt={flavorImages.hibiscusLime.altText}
+          width="1200"
+          height="800"
+          class="aspect-[3/2] w-full rounded-xl object-cover"
+          loading="lazy"
+        />
+        <p>Hibiscus Lime is the flavor that always makes people stop mid sip and go, wait, what is in this? Real hibiscus flower turns your glass this gorgeous deep ruby color, and paired with real lime it's floral, tart, and crazy refreshing on a warm afternoon.</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>How it tastes: Floral, bright, tart, and super refreshing.</li>
+          <li>Sugar and sweetener: Less than 1 g sugar, sweetened with organic monk fruit and stevia.</li>
+          <li>Who loves it: Hot summer days, after yoga or pilates, afternoon pick me ups, and anyone who loves bold, tart botanical drinks.</li>
+        </ul>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">3. <a href="/products/10-serving-passion-cherry" class="underline underline-offset-4">Passion Cherry</a>: Sweet, Juicy, and the One That Wins Over Skeptics</h2>
+        <img
+          src={flavorImages.passionCherry.url}
+          alt={flavorImages.passionCherry.altText}
+          width="1200"
+          height="800"
+          class="aspect-[3/2] w-full rounded-xl object-cover"
+          loading="lazy"
+        />
+        <p>Passion Cherry is the jar I hand to someone who has never tried a sea salt electrolyte and is a little nervous about the salt. Real freeze dried passion fruit and cherry make it smooth, ripe, and fruity, and it's our sweetest flavor.</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>How it tastes: Sweet, fruity, juicy, and our sweetest electrolyte flavor.</li>
+          <li>Sugar and sweetener: 4 g natural fruit sugar, sweetened with organic monk fruit and stevia leaf extract.</li>
+          <li>Who loves it: Anyone with a sweet tooth. First timers, kids and teens, and anyone who loves a fruit forward drink that still delivers real minerals.</li>
+        </ul>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">4. <a href="/products/10-servings-cranberry" class="underline underline-offset-4">Cranberry</a>: Light, Crisp, and Easy to Sip All Day</h2>
+        <img
+          src={flavorImages.cranberry.url}
+          alt={flavorImages.cranberry.altText}
+          width="1200"
+          height="800"
+          class="aspect-[3/2] w-full rounded-xl object-cover"
+          loading="lazy"
+        />
+        <p>Cranberry has always been one of my personal favorites. It's the lightest, easiest Purest to sip from morning straight through the afternoon. Real freeze dried cranberry brings a gentle tartness that makes the sea salt taste super bright and refreshing.</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>How it tastes: Light, crisp, and lightly tart.</li>
+          <li>Sugar and sweetener: 2 g natural fruit sugar, sweetened with stevia leaf extract.</li>
+          <li>Who loves it: All day desk sippers, cranberry fans, and anyone who wants a lighter flavor in their water bottle.</li>
+        </ul>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">5. <a href="/products/10-count-chocolate-cordyceps-1" class="underline underline-offset-4">Chocolate</a>: Sea Salt Dark Chocolate Bar Meets Aspen Ski Patrol</h2>
+        <img
+          src={flavorImages.chocolate.url}
+          alt={flavorImages.chocolate.altText}
+          width="1200"
+          height="800"
+          class="aspect-[3/2] w-full rounded-xl object-cover"
+          loading="lazy"
+        />
+        <p>Chocolate is our wild card, and people are obsessed with it. We pair organic cacao and organic cordyceps mushroom with French grey sea salt so it tastes like a rich sea salt dark chocolate bar, not overly sweet at all. It's been the Aspen Ski Patrol's #1 favorite electrolyte for years. Drink it hot like cozy cocoa (try a splash of milk if you want your mind blown) or cold like chocolate milk.</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>How it tastes: Rich sea salt dark chocolate, satisfying, not sweet.</li>
+          <li>Sugar and sweetener: Less than 1 g sugar, sweetened with stevia leaf extract and organic monk fruit.</li>
+          <li>Who loves it: Skiers, post workout recovery, afternoon slumps, and anyone craving cozy chocolate instead of fruit.</li>
+        </ul>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Which Personality Sounds Like You?</h2>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>Crisp, not sweet, and our ONLY flavor with no stevia: grab <a href="/products/10-count-ginger-limeaid" class="underline underline-offset-4">Ginger Lime</a>.</li>
+          <li>Tart, floral, and bold: grab <a href="/products/10-count-hibiscus-lime" class="underline underline-offset-4">Hibiscus Lime</a>.</li>
+          <li>Smooth, juicy, and approachable: grab <a href="/products/10-serving-passion-cherry" class="underline underline-offset-4">Passion Cherry</a>.</li>
+          <li>Light and easy to sip all day: grab <a href="/products/10-servings-cranberry" class="underline underline-offset-4">Cranberry</a>.</li>
+          <li>Rich sea salt dark chocolate with organic cordyceps: grab <a href="/products/10-count-chocolate-cordyceps-1" class="underline underline-offset-4">Chocolate</a>.</li>
+        </ul>
+        <p>Every flavor comes in a 10 serving glass jar for $25.99, or a 20 serving glass jar for $51.99 once you're hooked. You can see all five jars side by side on the <a href="/products" class="underline underline-offset-4">Purest Electrolyte shop page</a> at purestelectrolyte.com.</p>
+        <p class="font-medium">Real fruit, real salt, real hydration.</p>
+      </div>
+      <div class="mt-16 border-t border-foreground/15 pt-8">
+        <p class="mb-4 text-sm leading-relaxed">
+          <a href="/science/sea-salt-heavy-metal-test-results" class="text-foreground underline underline-offset-4">See our French sea salt sourcing and heavy metal test results</a>
+        </p>
+        <a href="/science" class="text-sm text-muted-foreground hover:text-foreground">← Back to The Science</a>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .science-copy :global(a),
+  .science-copy :global(a:visited),
+  .science-copy :global(a:hover) {
+    color: #171717;
+  }
+  .science-copy :global(h2),
+  .science-copy :global(strong) {
+    color: #171717;
+  }
+</style>
