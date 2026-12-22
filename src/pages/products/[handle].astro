@@ -68,7 +68,8 @@ const TASTE_ANSWERS: Record<string, string> = {
 };
 const SALTY_ANSWER = "Purest is a sea salt electrolyte with 700+ mg sodium per serving from French gray sea salt. Real fruit balances the salt, so it tastes bright and refreshing, not like plain salt water. Use more water for a lighter taste.";
 const MONK_FRUIT_SUGAR = "Zero added sugar. The sweetness comes from two sources: real freeze dried fruit, and organic monk fruit only. Organic monk fruit comes from a melon. It is not an artificial sweetener. What you won't find here is sucralose, aspartame, or any lab made synthetic sweetener. Just plants.";
-for (const line of [editorial?.metaDescription, ...Object.values(TASTE_ANSWERS), SALTY_ANSWER, MONK_FRUIT_SUGAR]) {
+const bestTastingArticleLink = "Read why Purest is the best tasting electrolyte";
+for (const line of [editorial?.metaDescription, ...Object.values(TASTE_ANSWERS), SALTY_ANSWER, MONK_FRUIT_SUGAR, bestTastingArticleLink]) {
   if (line && /[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(line)) {
     throw new Error(`New product copy contains a dash: ${line}`);
   }
@@ -594,7 +595,14 @@ const productSchema = flavorView
             <span>{withoutDashes(item.q)}</span>
             <span class="faq-icon flex-shrink-0 text-black transition-transform">+</span>
           </button>
-          <div class="faq-answer hidden mt-3 text-sm text-black leading-relaxed pr-8">{withoutDashes(item.a)}</div>
+          <div class="faq-answer hidden mt-3 text-sm text-black leading-relaxed pr-8">
+            {withoutDashes(item.a)}
+            {item.q === "What does it taste like?" && (
+              <p class="mt-3">
+                <a href="/science/best-tasting-electrolyte" class="text-black underline underline-offset-4">{bestTastingArticleLink}</a>.
+              </p>
+            )}
+          </div>
         </div>
       ))}
     </div>
@@ -611,7 +619,8 @@ const productSchema = flavorView
 <script>
   // FAQ accordion
   document.querySelectorAll('.faq-item').forEach(item => {
-    item.addEventListener('click', () => {
+    item.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) return;
       const answer = item.querySelector('.faq-answer') as HTMLElement;
       const icon = item.querySelector('.faq-icon') as HTMLElement;
       const isOpen = !answer.classList.contains('hidden');

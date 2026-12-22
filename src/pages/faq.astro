@@ -128,10 +128,14 @@ const faqs = [
     a: "Purest was developed and tested at 8,900 feet in Aspen, Colorado, by Pam Sweeney and her four high level athlete kids who needed real hydration at altitude."
   },
 ];
+const bestTastingLinkText = "Read why Purest is the best tasting electrolyte";
 for (const faq of faqs) {
   if (/[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(`${faq.q} ${faq.a}`)) {
     throw new Error(`FAQ copy contains a dash: ${faq.q}`);
   }
+}
+if (/[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(bestTastingLinkText)) {
+  throw new Error("FAQ link copy contains a dash");
 }
 const schemaFaqs = [
   "Is your sea salt tested for heavy metals?",
@@ -167,7 +171,15 @@ const faqSchema = {
             {faq.q}
             <span class="text-muted-foreground transition-transform group-open:rotate-45">+</span>
           </summary>
-          <p class="mt-3 text-muted-foreground leading-relaxed">{faq.a}</p>
+          <p class="mt-3 text-muted-foreground leading-relaxed">
+            {faq.a}
+            {faq.q === "What does Purest taste like? Is it one of the best tasting electrolytes?" && (
+              <>
+                {" "}
+                <a href="/science/best-tasting-electrolyte" class="text-foreground underline underline-offset-4">{bestTastingLinkText}</a>.
+              </>
+            )}
+          </p>
           {faq.traceLink && (<p class="mt-3 text-sm"><a href="/science/trace-minerals-in-electrolytes" class="underline underline-offset-4">Read the trace minerals Science article</a></p>)}
           {(faq.featured || faq.testingLink) && (
             <p class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
