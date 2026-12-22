@@ -1,0 +1,215 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { formatScienceDate } from "@/lib/science-overrides";
+
+export const GINGER_LIME_HANDLE = "best-tasting-electrolyte-without-stevia-ginger-lime";
+export const GINGER_LIME_TITLE = "Best Tasting Electrolyte Without Stevia: Ginger Lime";
+export const GINGER_LIME_H1 = "The Best Tasting Electrolyte Without Stevia: Ginger Lime";
+export const GINGER_LIME_DESCRIPTION =
+  "Hunting for the best tasting electrolyte without stevia? Purest Ginger Lime uses organic monk fruit, real lime, ginger, and French grey sea salt.";
+export const GINGER_LIME_EXCERPT =
+  "If you've ever stood in the grocery aisle flipping over electrolyte tubs, spotted stevia and \"natural flavors\" right there on the back, and put every single one back on the shelf, trust me, I get it.";
+export const GINGER_LIME_PUBLISHED_AT = "2026-12-21T12:00:00.000Z";
+export const GINGER_LIME_IMAGE = {
+  url: "/images/blog/purest-ginger-lime-electrolyte.webp",
+  altText:
+    "Purest Electrolyte Ginger Lime glass jar held in hand with fresh cut lime against a bright blue sky",
+  width: 1200,
+  height: 800,
+};
+
+const keywords = [
+  "best tasting electrolyte without stevia",
+  "electrolyte powder without stevia",
+  "best tasting electrolyte no artificial flavors",
+  "best tasting electrolyte not too salty",
+  "Purest Electrolyte",
+];
+
+const visibleCopy = [
+  GINGER_LIME_TITLE,
+  GINGER_LIME_H1,
+  GINGER_LIME_DESCRIPTION,
+  GINGER_LIME_EXCERPT,
+  GINGER_LIME_IMAGE.altText,
+  ...keywords,
+  "Home",
+  "Science",
+  "By Purest Electrolyte",
+  "December 21, 2026",
+  "If you've ever stood in the grocery aisle flipping over electrolyte tubs, spotted stevia and \"natural flavors\" right there on the back, and put every single one back on the shelf, trust me, I get it.",
+  "That's literally how Purest Electrolyte started. I live in Aspen at 8,900 feet, and up here at high altitude you drink electrolytes every single day. You can't fake your way through daily hydration with something that leaves a weird sweetener aftertaste in your mouth, tastes like lab flavoring, or feels like you're chugging warm ocean water.",
+  "If you're looking for the best tasting electrolyte without stevia, let me point you straight to our #1 selling flavor: Purest Electrolyte Ginger Lime. It's the jar I reach for every morning before anything else, and it's also the ONLY Purest Electrolyte flavor made with zero stevia.",
+  "Purest Electrolyte Ginger Lime",
+  "Let me tell you what's actually in the jar, why we're totally upfront about our other four flavors, and why real lime, real ginger, and French grey sea salt never taste overly salty.",
+  "Why Ginger Lime Is Our #1 Seller (and Our Only Stevia Free Jar)",
+  "I'm slightly obsessed with Ginger Lime, and clearly our customers are too because it outsells everything else. The first sip hits you with bright, snappy citrus from real freeze dried organic lime, and then you get this warm, lively ginger finish that makes you want to take another sip right away. It's crisp and thirst quenching, not sweet and syrupy.",
+  "Ginger Lime",
+  "Here's everything inside a clear glass jar of Ginger Lime:",
+  "Real freeze dried organic lime and organic ginger",
+  "Sun dried French grey sea salt with 700+ mg of sodium and 85+ trace minerals per full 2 scoop serving",
+  "0 g total sugar and zero added sugar",
+  "Sweetened with organic monk fruit only, with zero stevia",
+  "Non GMO citric acid and sodium bicarbonate",
+  "Zero natural flavors, zero artificial flavors, zero synthetic dyes, zero anti caking agents, and zero maltodextrin",
+  "Organic monk fruit comes from a real melon, not a chemistry lab. In Ginger Lime, we use just a tiny touch of it to take the sharp edge off pure lime and ginger without turning your water into candy. If stevia always leaves a bitter or lingering taste on your tongue, Ginger Lime is going to feel like a huge breath of fresh air.",
+  "Real Talk About Our Other Four Flavors",
+  "I never want you guessing about what's in your glass, so I'll give it to you straight: Ginger Lime is the ONLY Purest Electrolyte flavor with zero stevia.",
+  "Ginger Lime is the ONLY Purest Electrolyte flavor with zero stevia",
+  "Most companies hide behind \"natural flavors\" because lab built flavorings are way cheaper than real food. We went the opposite direction and used real freeze dried fruit, real hibiscus flower, real ginger, and organic cacao. Freeze drying pulls the water out at super low temperatures, so the fruit keeps its real smell, real color, and real punchy taste. That's why we put Purest in a clear glass jar. You can look right through the glass and see the actual fruit and ginger powder inside. If you want to geek out on why whole ingredients taste so much better than flavorings, read our post on the best tasting electrolyte.",
+  "the best tasting electrolyte",
+  "Why Real Fruit and French Grey Sea Salt Never Taste Too Salty",
+  "Almost everyone who asks me for an electrolyte that's not too salty has the same horror story: they mixed up a popular powder, took one big gulp, and felt like they'd just swallowed a wave at the beach.",
+  "Usually it isn't the amount of sodium that ruined it. It's the salt itself. Think about salt the way a wine lover thinks about grapes and soil. Heavily refined table salt or synthetic isolated sodium hits your tongue like a brick. It tastes sharp, harsh, and flat because all the natural minerals have been stripped out, so brands have to drown it in heavy sweeteners and fake flavors to mask it.",
+  "Sun dried French grey sea salt is a whole different experience. It's harvested from coastal salt marshes with its natural mineral profile intact, giving you 700+ mg of sodium alongside 85+ trace minerals in every full serving. Our salt is dried for 3 years. This is a big deal because all other salts they add chemicals to dry them faster. Those chemicals can range from arsenic to silicon dioxide and other anti caking agents. We do not add anything to our sea salt. Those trace minerals soften the saltiness so it tastes round, smooth, and balanced on your palate instead of harsh or metallic.",
+  "Then real freeze dried lime and organic ginger pull everything together. Bright lime lifts the minerals, and warm ginger gives the whole glass a crisp, lively finish. You don't taste plain salt water. You taste fresh ginger lime with a subtle mineral snap that actually quenches your thirst.",
+  "Scoop It Exactly How You Like It",
+  "One thing I love about packing Purest in a reusable glass jar with a scoop instead of tear open packets is that you're in charge of every single glass, with zero wasted product:",
+  "Drop 1 scoop into cold water for a light, crisp morning drink before coffee, or an easy afternoon refresher.",
+  "Go with 2 scoops for full 700+ mg sodium and 85+ trace mineral hydration on long runs, hikes, hot days, or high altitude adventures.",
+  "Toss in extra cold water and ice anytime you want a milder mineral taste.",
+  "Grab a Jar of Ginger Lime and Taste It Yourself",
+  "If you've been waiting for an electrolyte powder without stevia, natural flavors, or artificial flavors that you'll actually look forward to drinking, start with the 10 serving Ginger Lime glass jar. Once it takes over your morning routine, grab the 20 serving Ginger Lime glass jar.",
+  "10 serving Ginger Lime glass jar",
+  "20 serving Ginger Lime glass jar",
+  "Want to check out all five real food flavors side by side? Head over to the Purest Electrolyte products page at purestelectrolyte.com.",
+  "Purest Electrolyte products page",
+  "Real fruit, real salt, real hydration.",
+  "See our French sea salt sourcing and heavy metal test results",
+  "← The Science",
+  "← Back to The Science",
+];
+if (visibleCopy.some((value) => /[\u2010\u2011\u2012\u2013\u2014\u2212-]/.test(value))) {
+  throw new Error("Science article copy uses a dash");
+}
+
+const publishedLabel = formatScienceDate(GINGER_LIME_PUBLISHED_AT);
+const canonical = `https://www.purestelectrolyte.com/science/${GINGER_LIME_HANDLE}`;
+const imageUrl = `https://www.purestelectrolyte.com${GINGER_LIME_IMAGE.url}`;
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: GINGER_LIME_H1,
+  description: GINGER_LIME_DESCRIPTION,
+  mainEntityOfPage: canonical,
+  datePublished: GINGER_LIME_PUBLISHED_AT,
+  dateModified: GINGER_LIME_PUBLISHED_AT,
+  author: { "@type": "Organization", name: "Purest Electrolyte", url: "https://www.purestelectrolyte.com/about" },
+  publisher: {
+    "@type": "Organization",
+    name: "Purest Electrolyte",
+    url: "https://www.purestelectrolyte.com",
+    logo: { "@type": "ImageObject", url: "https://www.purestelectrolyte.com/images/purest-logo.png" },
+  },
+  image: [imageUrl],
+  keywords,
+};
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.purestelectrolyte.com/" },
+    { "@type": "ListItem", position: 2, name: "Science", item: "https://www.purestelectrolyte.com/science" },
+    { "@type": "ListItem", position: 3, name: GINGER_LIME_H1, item: canonical },
+  ],
+};
+---
+
+<Layout
+  title={GINGER_LIME_TITLE}
+  description={GINGER_LIME_DESCRIPTION}
+  canonical={canonical}
+  type="article"
+  publishedTime={GINGER_LIME_PUBLISHED_AT}
+  modifiedTime={GINGER_LIME_PUBLISHED_AT}
+  image={GINGER_LIME_IMAGE.url}
+  imageWidth={GINGER_LIME_IMAGE.width}
+  imageHeight={GINGER_LIME_IMAGE.height}
+>
+  <Fragment slot="head">
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Purest Electrolyte" />
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema).replace(/</g, "\\u003c")} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, "\\u003c")} />
+  </Fragment>
+  <article class="bg-white">
+    <section class="container max-w-3xl bg-white py-16 md:py-20">
+      <a href="/science" class="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground">← The Science</a>
+      <img
+        src={GINGER_LIME_IMAGE.url}
+        alt={GINGER_LIME_IMAGE.altText}
+        width={GINGER_LIME_IMAGE.width}
+        height={GINGER_LIME_IMAGE.height}
+        class="mb-8 aspect-[3/2] w-full rounded-xl object-cover"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <p class="text-xs text-muted-foreground">
+        <time datetime={GINGER_LIME_PUBLISHED_AT}>{publishedLabel}</time>
+      </p>
+      <p class="mt-2 text-sm text-muted-foreground">By Purest Electrolyte</p>
+      <h1 class="mt-3 font-serif text-3xl tracking-tight text-foreground md:text-4xl">{GINGER_LIME_H1}</h1>
+      <div class="science-copy mt-8 space-y-6 text-base leading-relaxed text-foreground">
+        <p>If you've ever stood in the grocery aisle flipping over electrolyte tubs, spotted stevia and "natural flavors" right there on the back, and put every single one back on the shelf, trust me, I get it.</p>
+        <p>That's literally how Purest Electrolyte started. I live in Aspen at 8,900 feet, and up here at high altitude you drink electrolytes every single day. You can't fake your way through daily hydration with something that leaves a weird sweetener aftertaste in your mouth, tastes like lab flavoring, or feels like you're chugging warm ocean water.</p>
+        <p>If you're looking for the best tasting electrolyte without stevia, let me point you straight to our #1 selling flavor: <a href="/products/10-count-ginger-limeaid" class="underline underline-offset-4">Purest Electrolyte Ginger Lime</a>. It's the jar I reach for every morning before anything else, and it's also the ONLY Purest Electrolyte flavor made with zero stevia.</p>
+        <p>Let me tell you what's actually in the jar, why we're totally upfront about our other four flavors, and why real lime, real ginger, and French grey sea salt never taste overly salty.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Why Ginger Lime Is Our #1 Seller (and Our Only Stevia Free Jar)</h2>
+        <p>I'm slightly obsessed with <a href="/products/10-count-ginger-limeaid" class="underline underline-offset-4">Ginger Lime</a>, and clearly our customers are too because it outsells everything else. The first sip hits you with bright, snappy citrus from real freeze dried organic lime, and then you get this warm, lively ginger finish that makes you want to take another sip right away. It's crisp and thirst quenching, not sweet and syrupy.</p>
+        <p>Here's everything inside a clear glass jar of Ginger Lime:</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>Real freeze dried organic lime and organic ginger</li>
+          <li>Sun dried French grey sea salt with 700+ mg of sodium and 85+ trace minerals per full 2 scoop serving</li>
+          <li>0 g total sugar and zero added sugar</li>
+          <li>Sweetened with organic monk fruit only, with zero stevia</li>
+          <li>Non GMO citric acid and sodium bicarbonate</li>
+          <li>Zero natural flavors, zero artificial flavors, zero synthetic dyes, zero anti caking agents, and zero maltodextrin</li>
+        </ul>
+        <p>Organic monk fruit comes from a real melon, not a chemistry lab. In Ginger Lime, we use just a tiny touch of it to take the sharp edge off pure lime and ginger without turning your water into candy. If stevia always leaves a bitter or lingering taste on your tongue, Ginger Lime is going to feel like a huge breath of fresh air.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Real Talk About Our Other Four Flavors</h2>
+        <p>I never want you guessing about what's in your glass, so I'll give it to you straight: <strong>Ginger Lime is the ONLY Purest Electrolyte flavor with zero stevia</strong>.</p>
+        <p>Most companies hide behind "natural flavors" because lab built flavorings are way cheaper than real food. We went the opposite direction and used real freeze dried fruit, real hibiscus flower, real ginger, and organic cacao. Freeze drying pulls the water out at super low temperatures, so the fruit keeps its real smell, real color, and real punchy taste. That's why we put Purest in a clear glass jar. You can look right through the glass and see the actual fruit and ginger powder inside. If you want to geek out on why whole ingredients taste so much better than flavorings, read our post on <a href="/science/best-tasting-electrolyte" class="underline underline-offset-4">the best tasting electrolyte</a>.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Why Real Fruit and French Grey Sea Salt Never Taste Too Salty</h2>
+        <p>Almost everyone who asks me for an electrolyte that's not too salty has the same horror story: they mixed up a popular powder, took one big gulp, and felt like they'd just swallowed a wave at the beach.</p>
+        <p>Usually it isn't the amount of sodium that ruined it. It's the salt itself. Think about salt the way a wine lover thinks about grapes and soil. Heavily refined table salt or synthetic isolated sodium hits your tongue like a brick. It tastes sharp, harsh, and flat because all the natural minerals have been stripped out, so brands have to drown it in heavy sweeteners and fake flavors to mask it.</p>
+        <p>Sun dried French grey sea salt is a whole different experience. It's harvested from coastal salt marshes with its natural mineral profile intact, giving you 700+ mg of sodium alongside 85+ trace minerals in every full serving. Our salt is dried for 3 years. This is a big deal because all other salts they add chemicals to dry them faster. Those chemicals can range from arsenic to silicon dioxide and other anti caking agents. We do not add anything to our sea salt. Those trace minerals soften the saltiness so it tastes round, smooth, and balanced on your palate instead of harsh or metallic.</p>
+        <p>Then real freeze dried lime and organic ginger pull everything together. Bright lime lifts the minerals, and warm ginger gives the whole glass a crisp, lively finish. You don't taste plain salt water. You taste fresh ginger lime with a subtle mineral snap that actually quenches your thirst.</p>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Scoop It Exactly How You Like It</h2>
+        <p>One thing I love about packing Purest in a reusable glass jar with a scoop instead of tear open packets is that you're in charge of every single glass, with zero wasted product:</p>
+        <ul class="list-disc space-y-3 pl-5">
+          <li>Drop 1 scoop into cold water for a light, crisp morning drink before coffee, or an easy afternoon refresher.</li>
+          <li>Go with 2 scoops for full 700+ mg sodium and 85+ trace mineral hydration on long runs, hikes, hot days, or high altitude adventures.</li>
+          <li>Toss in extra cold water and ice anytime you want a milder mineral taste.</li>
+        </ul>
+
+        <h2 class="pt-8 font-serif text-2xl tracking-tight text-foreground md:text-3xl">Grab a Jar of Ginger Lime and Taste It Yourself</h2>
+        <p>If you've been waiting for an electrolyte powder without stevia, natural flavors, or artificial flavors that you'll actually look forward to drinking, start with the <a href="/products/10-count-ginger-limeaid" class="underline underline-offset-4">10 serving Ginger Lime glass jar</a>. Once it takes over your morning routine, grab the <a href="/products/20-servings-ginger-lime" class="underline underline-offset-4">20 serving Ginger Lime glass jar</a>.</p>
+        <p>Want to check out all five real food flavors side by side? Head over to the <a href="/products" class="underline underline-offset-4">Purest Electrolyte products page</a> at purestelectrolyte.com.</p>
+        <p class="font-medium">Real fruit, real salt, real hydration.</p>
+      </div>
+      <div class="mt-16 border-t border-foreground/15 pt-8">
+        <p class="mb-4 text-sm leading-relaxed">
+          <a href="/science/sea-salt-heavy-metal-test-results" class="text-foreground underline underline-offset-4">See our French sea salt sourcing and heavy metal test results</a>
+        </p>
+        <a href="/science" class="text-sm text-muted-foreground hover:text-foreground">← Back to The Science</a>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .science-copy :global(a),
+  .science-copy :global(a:visited),
+  .science-copy :global(a:hover) {
+    color: #171717;
+  }
+  .science-copy :global(h2),
+  .science-copy :global(h3),
+  .science-copy :global(strong) {
+    color: #171717;
+  }
+</style>

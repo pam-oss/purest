@@ -71,6 +71,7 @@ const HIDDEN_FROM_SHOPIFY_INDEX = new Set([
   "best-tasting-electrolyte",
   "5-best-tasting-electrolyte-powders",
   "best-tasting-chocolate-electrolyte",
+  "best-tasting-electrolyte-without-stevia-ginger-lime",
 ]);
 
 export function formatScienceDate(iso: string): string {
