@@ -39,6 +39,43 @@ const description = "Real fruit, real salt electrolytes. Enter your email and we
       rel="stylesheet"
     />
     <title>{title}</title>
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PJ3W3KJBLF"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-PJ3W3KJBLF', {
+        'send_page_view': true,
+        'allow_enhanced_conversions': true
+      });
+      // GA4 ecommerce helper — fires view_item on product pages
+      window.gtagViewItem = function(product) {
+        gtag('event', 'view_item', {
+          currency: 'USD',
+          value: parseFloat(product.price) || 0,
+          items: [{
+            item_id: product.id,
+            item_name: product.title,
+            price: parseFloat(product.price) || 0,
+            quantity: 1
+          }]
+        });
+      };
+      window.gtagAddToCart = function(product, quantity) {
+        gtag('event', 'add_to_cart', {
+          currency: 'USD',
+          value: (parseFloat(product.price) || 0) * (quantity || 1),
+          items: [{
+            item_id: product.id,
+            item_name: product.title,
+            price: parseFloat(product.price) || 0,
+            quantity: quantity || 1
+          }]
+        });
+      };
+    </script>
   </head>
   <body class="min-h-dvh bg-white text-neutral-900">
     <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-10 pt-8 sm:px-6 sm:pt-12">
