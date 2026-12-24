@@ -11,9 +11,10 @@
 import mockProducts from "@/data/products.json";
 import { applyProductClaims, rewriteApprovedClaims } from "@/lib/claims";
 import { editedLabelUrl } from "@/lib/edited-labels";
-import { applyFlavorJarAlts, FLAVOR_SHOP_PATH } from "@/lib/flavors";
+import { applyFlavorJarAlts } from "@/lib/flavors";
 import { displayProductTitle } from "@/lib/product-title";
-import { replaceLegacyScienceHref, withScienceDisplayTitle, withoutPreviewScienceArticles } from "@/lib/science-overrides";
+import { repairArticleLinks } from "@/lib/article-links";
+import { withScienceDisplayTitle, withoutPreviewScienceArticles } from "@/lib/science-overrides";
 
 const domain = import.meta.env.PUBLIC_SHOPIFY_STORE_DOMAIN;
 const token = import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN;
@@ -89,34 +90,6 @@ function applyCurrentPrice<T extends Product>(product: T): T {
     priceRange: { ...product.priceRange, minVariantPrice: price },
     variants: product.variants.map((variant) => ({ ...variant, price })),
   };
-}
-
-/**
- * Repairs known stale or malformed links embedded in Shopify blog HTML.
- * Keeping this at the content boundary also protects rebuilt pages when an old
- * Shopify article has not yet been edited in the Shopify admin.
- */
-export function repairArticleLinks(html: string): string {
-  return html.replace(/\bhref=(['"])(.*?)\1/gi, (match, quote: string, rawHref: string) => {
-    const href = rawHref.trim();
-
-    if (href.startsWith('/article-preview')) {
-      return `href=${quote}/science${quote}`;
-    }
-
-    if (href === 'undefined' || href === 'www.purestelectrolyte.com') {
-      return `href=${quote}${FLAVOR_SHOP_PATH}${quote}`;
-    }
-
-    if (/^\/products\/cranberry-mint\/?(?:[?#].*)?$/.test(href)) {
-      return `href=${quote}/products/10-servings-cranberry${quote}`;
-    }
-
-    const scienceHref = replaceLegacyScienceHref(href);
-    if (scienceHref) return `href=${quote}${scienceHref}${quote}`;
-
-    return match;
-  });
 }
 
 // --- API client ------------------------------------------------------------

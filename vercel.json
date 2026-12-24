@@ -7,18 +7,33 @@
       "permanent": true
     },
     {
+      "source": "/science/the-synergy-of-nature-how-glucose-from-freeze-dried-fruit-enhances-mineral-absorption",
+      "destination": "/science/water-follows-sugar-and-salt",
+      "permanent": true
+    },
+    {
       "source": "/blog",
-      "destination": "/science",
+      "destination": "/science/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "/science/",
       "permanent": true
     },
     {
       "source": "/blog/electrolyte-in-a-glass-jar",
-      "destination": "/science/electrolyte-in-a-glass-jar",
+      "destination": "/science/electrolyte-in-a-glass-jar/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/electrolyte-in-a-glass-jar/",
+      "destination": "/science/electrolyte-in-a-glass-jar/",
       "permanent": true
     },
     {
       "source": "/article-preview",
-      "destination": "/science",
+      "destination": "/science/",
       "permanent": true
     },
     {
@@ -33,7 +48,112 @@
     },
     {
       "source": "/products/cranberry-mint",
-      "destination": "/products/10-servings-cranberry",
+      "destination": "/products/10-servings-cranberry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/cranberry-mint/",
+      "destination": "/products/10-servings-cranberry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/cherry-passion",
+      "destination": "/products/10-serving-passion-cherry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/cherry-passion/",
+      "destination": "/products/10-serving-passion-cherry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/passion-cherry",
+      "destination": "/products/10-serving-passion-cherry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/passion-cherry/",
+      "destination": "/products/10-serving-passion-cherry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/hibiscus-lime",
+      "destination": "/products/10-count-hibiscus-lime/",
+      "permanent": true
+    },
+    {
+      "source": "/products/hibiscus-lime/",
+      "destination": "/products/10-count-hibiscus-lime/",
+      "permanent": true
+    },
+    {
+      "source": "/products/chocolate-cordyceps",
+      "destination": "/products/10-count-chocolate-cordyceps-1/",
+      "permanent": true
+    },
+    {
+      "source": "/products/chocolate-cordyceps/",
+      "destination": "/products/10-count-chocolate-cordyceps-1/",
+      "permanent": true
+    },
+    {
+      "source": "/products/chocolate-cordyceps-1",
+      "destination": "/products/10-count-chocolate-cordyceps-1/",
+      "permanent": true
+    },
+    {
+      "source": "/products/chocolate-cordyceps-1/",
+      "destination": "/products/10-count-chocolate-cordyceps-1/",
+      "permanent": true
+    },
+    {
+      "source": "/products/ginger-lime",
+      "destination": "/products/10-count-ginger-limeaid/",
+      "permanent": true
+    },
+    {
+      "source": "/products/ginger-lime/",
+      "destination": "/products/10-count-ginger-limeaid/",
+      "permanent": true
+    },
+    {
+      "source": "/products/ginger-limeaid",
+      "destination": "/products/10-count-ginger-limeaid/",
+      "permanent": true
+    },
+    {
+      "source": "/products/ginger-limeaid/",
+      "destination": "/products/10-count-ginger-limeaid/",
+      "permanent": true
+    },
+    {
+      "source": "/products/cranberry",
+      "destination": "/products/10-servings-cranberry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/cranberry/",
+      "destination": "/products/10-servings-cranberry/",
+      "permanent": true
+    },
+    {
+      "source": "/products/20-count-variety-pack",
+      "destination": "/products/5-day-hydration-kit/",
+      "permanent": true
+    },
+    {
+      "source": "/products/20-count-variety-pack/",
+      "destination": "/products/5-day-hydration-kit/",
+      "permanent": true
+    },
+    {
+      "source": "/products/the-hydration-ritual-kit",
+      "destination": "/#flavors",
+      "permanent": true
+    },
+    {
+      "source": "/products/the-hydration-ritual-kit/",
+      "destination": "/#flavors",
       "permanent": true
     },
     {
@@ -60,6 +180,191 @@
       "source": "/account/:path*",
       "destination": "https://checkout.purestelectrolyte.com/account/:path*",
       "permanent": false
+    },
+    {
+      "source": "/faq/",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/science/sea-salt-heavy-metal-test-results/",
+      "destination": "/science/sea-salt-heavy-metal-test-results",
+      "permanent": true
+    },
+    {
+      "source": "/science/water-follows-sugar-and-salt/",
+      "destination": "/science/water-follows-sugar-and-salt",
+      "permanent": true
+    },
+    {
+      "source": "/science/why-is-sea-salt-better-than-table-salt/",
+      "destination": "/science/why-is-sea-salt-better-than-table-salt",
+      "permanent": true
+    },
+    {
+      "source": "/science/best-tasting-electrolyte/",
+      "destination": "/science/best-tasting-electrolyte",
+      "permanent": true
+    },
+    {
+      "source": "/science/5-best-tasting-electrolyte-powders/",
+      "destination": "/science/5-best-tasting-electrolyte-powders",
+      "permanent": true
+    },
+    {
+      "source": "/science/best-tasting-chocolate-electrolyte/",
+      "destination": "/science/best-tasting-chocolate-electrolyte",
+      "permanent": true
+    },
+    {
+      "source": "/science/best-tasting-electrolyte-without-stevia-ginger-lime/",
+      "destination": "/science/best-tasting-electrolyte-without-stevia-ginger-lime",
+      "permanent": true
+    },
+    {
+      "source": "/science/trace-minerals-in-electrolytes/",
+      "destination": "/science/trace-minerals-in-electrolytes",
+      "permanent": true
+    },
+    {
+      "source": "/real-ingredients",
+      "destination": "/real-ingredients/",
+      "permanent": true
+    },
+    {
+      "source": "/why-french-gray-sea-salt",
+      "destination": "/why-french-gray-sea-salt/",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/science",
+      "destination": "/science/",
+      "permanent": true
+    },
+    {
+      "source": "/science/our-test-results",
+      "destination": "/science/our-test-results/",
+      "permanent": true
+    },
+    {
+      "source": "/science/electrolyte-in-a-glass-jar",
+      "destination": "/science/electrolyte-in-a-glass-jar/",
+      "permanent": true
+    },
+    {
+      "source": "/science/why-water-doesnt-hydrate-you",
+      "destination": "/science/why-water-doesnt-hydrate-you/",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/returns",
+      "destination": "/returns/",
+      "permanent": true
+    },
+    {
+      "source": "/news",
+      "destination": "/news/",
+      "permanent": true
+    },
+    {
+      "source": "/affiliate",
+      "destination": "/affiliate/",
+      "permanent": true
+    },
+    {
+      "source": "/lajolla",
+      "destination": "/lajolla/",
+      "permanent": true
+    },
+    {
+      "source": "/aspenmarathon",
+      "destination": "/aspenmarathon/",
+      "permanent": true
+    },
+    {
+      "source": "/thank-you",
+      "destination": "/thank-you/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-thank-you",
+      "destination": "/contact-thank-you/",
+      "permanent": true
+    },
+    {
+      "source": "/science/say-goodbye-to-cramps",
+      "destination": "/science/say-goodbye-to-cramps/",
+      "permanent": true
+    },
+    {
+      "source": "/science/are-you-worried-about-drinking-too-much-salt",
+      "destination": "/science/are-you-worried-about-drinking-too-much-salt/",
+      "permanent": true
+    },
+    {
+      "source": "/science/the-mighty-trace-minerals-that-get-overlooked",
+      "destination": "/science/the-mighty-trace-minerals-that-get-overlooked/",
+      "permanent": true
+    },
+    {
+      "source": "/science/gatorade",
+      "destination": "/science/gatorade/",
+      "permanent": true
+    },
+    {
+      "source": "/science/the-salty-solution-how-sea-salt-electrolytes-enhance-sleep-quality",
+      "destination": "/science/the-salty-solution-how-sea-salt-electrolytes-enhance-sleep-quality/",
+      "permanent": true
+    },
+    {
+      "source": "/science/why-ez-water-might-be-your-cells-new-best-friend",
+      "destination": "/science/why-ez-water-might-be-your-cells-new-best-friend/",
+      "permanent": true
+    },
+    {
+      "source": "/science/the-power-of-organic-freeze-dried-cranberries-and-mint-for-hydration",
+      "destination": "/science/the-power-of-organic-freeze-dried-cranberries-and-mint-for-hydration/",
+      "permanent": true
+    },
+    {
+      "source": "/science/the-hidden-heroes-of-hydration-why-trace-minerals-matter",
+      "destination": "/science/the-hidden-heroes-of-hydration-why-trace-minerals-matter/",
+      "permanent": true
+    },
+    {
+      "source": "/science/understanding-electrolytes-and-salt-in-your-drinks-a-complete-guide",
+      "destination": "/science/understanding-electrolytes-and-salt-in-your-drinks-a-complete-guide/",
+      "permanent": true
+    },
+    {
+      "source": "/science/natural-vs-synthetic-flavoring",
+      "destination": "/science/natural-vs-synthetic-flavoring/",
+      "permanent": true
+    },
+    {
+      "source": "/science/what-happens-when-your-body-becomes-dehydrated",
+      "destination": "/science/what-happens-when-your-body-becomes-dehydrated/",
+      "permanent": true
+    },
+    {
+      "source": "/science/natures-glp-1-how-chocolate-cordyceps-is-revolutionizing-metabolic-health",
+      "destination": "/science/natures-glp-1-how-chocolate-cordyceps-is-revolutionizing-metabolic-health/",
+      "permanent": true
+    },
+    {
+      "source": "/products/:handle",
+      "destination": "/products/:handle/",
+      "permanent": true
     }
   ]
 }
