@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { canonicalUrl, stripTrailingSlash } from "@/lib/canonical-url";
 import { getProducts, getBlogArticles } from "@/lib/shopify";
 
 export const prerender = true;
@@ -36,12 +37,13 @@ export const GET: APIRoute = async () => {
   ])];
 
   const urls = paths.map((path) => {
-    const loc = new URL(path, "https://www.purestelectrolyte.com").toString();
-    const lastmod = path === "/science/best-tasting-electrolyte-without-stevia-ginger-lime" || path === "/science/best-tasting-chocolate-electrolyte" || path === "/science/5-best-tasting-electrolyte-powders" || path === "/science/best-tasting-electrolyte" || path === "/science/why-is-sea-salt-better-than-table-salt" || path === "/science"
+    const loc = canonicalUrl(path);
+    const key = stripTrailingSlash(path);
+    const lastmod = key === "/science/best-tasting-electrolyte-without-stevia-ginger-lime" || key === "/science/best-tasting-chocolate-electrolyte" || key === "/science/5-best-tasting-electrolyte-powders" || key === "/science/best-tasting-electrolyte" || key === "/science/why-is-sea-salt-better-than-table-salt" || key === "/science"
       ? "<lastmod>2026-12-21</lastmod>"
-      : path === "/science/water-follows-sugar-and-salt"
+      : key === "/science/water-follows-sugar-and-salt"
         ? "<lastmod>2026-12-01</lastmod>"
-        : ["/science/sea-salt-heavy-metal-test-results", "/faq"].includes(path)
+        : ["/science/sea-salt-heavy-metal-test-results", "/faq"].includes(key)
           ? "<lastmod>2026-11-08</lastmod>"
           : "";
     return `  <url><loc>${loc}</loc>${lastmod}</url>`;
