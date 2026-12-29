@@ -121,19 +121,79 @@ test("Paige's local store review is merged once and counted", () => {
   assert.equal(paige?.verified, false);
   assert.deepEqual(paige?.photos, [PAIGE_PHOTO]);
   assert.match(paige?.body ?? "", /hibiscus lime is unbelievable/);
-  assert.equal(feed.summary?.count, 90);
-  assert.ok(Math.abs((feed.summary?.average ?? 0) - (4.8 * 89 + 5) / 90) < 1e-9);
+  assert.equal(feed.summary?.count, 91);
+  assert.ok(Math.abs((feed.summary?.average ?? 0) - (4.8 * 89 + 5 + 5) / 91) < 1e-9);
   const again = applyLocalReviews(feed);
   assert.equal(again.reviews.filter((item) => item.author === "Paige W.").length, 1);
-  assert.equal(again.summary?.count, 90);
+  assert.equal(again.summary?.count, 91);
 });
 
 test("an imported Paige review is not duplicated", () => {
   const imported = review("jm-paige", [PAIGE_PHOTO], PAIGE_BODY);
   imported.author = "Paige W.";
   const feed = applyLocalReviews({ summary: { average: 5, count: 90 }, reviews: [imported] });
-  assert.deepEqual(feed.reviews.map((item) => item.id), ["jm-paige"]);
-  assert.equal(feed.summary?.count, 90);
+  assert.equal(feed.reviews.filter((item) => item.author === "Paige W.").length, 1);
+  assert.equal(feed.reviews[0]?.id, "jm-paige");
+  assert.equal(feed.summary?.count, 91);
+});
+
+const TYLER_BODY = "Chocolate Purest is the best in the world.";
+const TYLER_PHOTO = "/images/reviews/tyler-chocolate.jpg";
+
+test("Tyler's photo review is pinned after Paige and ahead of other photos", () => {
+  const jb = review("jb", [], JB_BODY);
+  jb.author = "J.B.";
+  const lauren = review(
+    "lauren",
+    [],
+    "We met Pam at her booth at the La Jolla Half Marathon expo and bought more after the race.",
+  );
+  lauren.author = "Lauren";
+  const paige = review("paige", [PAIGE_PHOTO], PAIGE_BODY);
+  paige.author = "Paige W.";
+  paige.title = "Obsessed";
+  const tyler = review("tyler", [TYLER_PHOTO], TYLER_BODY);
+  tyler.author = "Tyler";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture of the jar.");
+  const selected = featuredReviews([photo, tyler, paige, lauren, jb]);
+  assert.deepEqual(selected.map((item) => item.id), ["jb", "lauren", "paige", "tyler", "photo"]);
+  assert.equal(selected[3]?.title, "");
+  assert.equal(selected[3]?.rating, 5);
+  assert.equal(selected[3]?.productTitle, "");
+  assert.deepEqual(selected[3]?.photos, [TYLER_PHOTO]);
+  assert.equal(selected.filter((item) => item.id === "tyler").length, 1);
+});
+
+test("another review from Tyler is not pinned", () => {
+  const other = review("other", ["https://example.com/other.jpg"], "I like the ginger lime jar and I drink it after every long run.");
+  other.author = "Tyler";
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture.");
+  assert.deepEqual(featuredReviews([other, photo]).map((item) => item.id), ["other", "photo"]);
+});
+
+test("Tyler's local store review is merged once and counted", () => {
+  const photo = review("photo", ["https://example.com/a.jpg"], "A picture of the jar.");
+  const feed = applyLocalReviews({ summary: { average: 4.8, count: 89 }, reviews: [photo] });
+  const tyler = feed.reviews.find((item) => item.author === "Tyler");
+  assert.equal(tyler?.title, "");
+  assert.equal(tyler?.rating, 5);
+  assert.equal(tyler?.productTitle, "");
+  assert.equal(tyler?.verified, false);
+  assert.deepEqual(tyler?.photos, [TYLER_PHOTO]);
+  assert.equal(tyler?.body, TYLER_BODY);
+  assert.equal(feed.summary?.count, 91);
+  const again = applyLocalReviews(feed);
+  assert.equal(again.reviews.filter((item) => item.author === "Tyler").length, 1);
+  assert.equal(again.summary?.count, 91);
+});
+
+test("an imported Tyler review is not duplicated", () => {
+  const imported = review("jm-tyler", [TYLER_PHOTO], TYLER_BODY);
+  imported.author = "Tyler";
+  const feed = applyLocalReviews({ summary: { average: 5, count: 90 }, reviews: [imported] });
+  assert.equal(feed.reviews.filter((item) => item.author === "Tyler").length, 1);
+  assert.equal(feed.reviews.find((item) => item.author === "Tyler")?.id, "jm-tyler");
+  assert.equal(feed.summary?.count, 91);
 });
 
 test("Lauren's La Jolla review is pinned right after J.B.", () => {
