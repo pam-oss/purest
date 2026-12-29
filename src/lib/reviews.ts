@@ -118,17 +118,29 @@ const LOCAL_REVIEWS: readonly StoreReview[] = [
     ],
     verified: false,
   },
+  {
+    id: "local-tyler",
+    rating: 5,
+    title: "",
+    body: "Chocolate Purest is the best in the world.",
+    author: "Tyler",
+    location: "",
+    productTitle: "",
+    photos: ["/images/reviews/tyler-chocolate.jpg"],
+    verified: false,
+  },
 ];
 
 /**
  * Reviews that must lead the carousel on every page. Matched by reviewer and
  * review text, not the Judge.me id, so a new import still lands in this order.
- * J.B. and Lauren stay first. Paige follows them, ahead of the other photos.
+ * J.B. and Lauren stay first. Paige and Tyler follow them, ahead of the other photos.
  */
 const PINNED_REVIEWS = [
   { author: "j.b.", body: "muscle spasms and charlie horses" },
   { author: "lauren", body: "la jolla half marathon" },
   { author: "paige w.", body: "hibiscus lime is unbelievable" },
+  { author: "tyler", body: "chocolate purest is the best in the world" },
 ] as const;
 
 function normalized(value: string): string {
@@ -141,9 +153,10 @@ function matchesPin(review: StoreReview, pin: { author: string; body: string }):
 
 /**
  * Every published review, on the homepage and on every product page.
- * J.B. leads, then Lauren, then Paige's photo review, then the other photo
- * reviews, then the rest. Nothing is dropped for length or for which product
- * it belongs to. J.B.'s Chocolate review stays in that same list.
+ * J.B. leads, then Lauren, then Paige's photo review, then Tyler's photo
+ * review, then the other photo reviews, then the rest. Nothing is dropped for
+ * length or for which product it belongs to. J.B.'s Chocolate review stays in
+ * that same list.
  */
 export function featuredReviews(reviews: StoreReview[]): StoreReview[] {
   const pinned: StoreReview[] = [];
