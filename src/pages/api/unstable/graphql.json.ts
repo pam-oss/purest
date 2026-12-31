@@ -1,7 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from "astro";
-import { rewriteShopifySetCookie } from "@/lib/shopify-analytics";
+import { publicRequestHost, rewriteShopifySetCookie } from "@/lib/shopify-analytics";
 
 const MAX_BODY_BYTES = 20_000;
 const FORWARD_HEADERS = [
@@ -75,7 +75,7 @@ export const POST: APIRoute = async ({ request }) => {
   const timing = upstream.headers.get("server-timing");
   if (timing) responseHeaders.set("Server-Timing", timing);
 
-  const host = new URL(request.url).hostname;
+  const host = publicRequestHost(request);
   const setCookies = typeof upstream.headers.getSetCookie === "function" ? upstream.headers.getSetCookie() : [];
   for (const cookieValue of setCookies) {
     responseHeaders.append("Set-Cookie", rewriteShopifySetCookie(cookieValue, host));
