@@ -4,6 +4,7 @@ import {
   analyticsPageType,
   cookieDomainForHost,
   monorailBatchUrl,
+  publicRequestHost,
   rewriteShopifySetCookie,
 } from "./shopify-analytics.ts";
 
@@ -11,6 +12,17 @@ test("shares Shopify cookies across www and checkout", () => {
   assert.equal(cookieDomainForHost("www.purestelectrolyte.com"), ".purestelectrolyte.com");
   assert.equal(cookieDomainForHost("checkout.purestelectrolyte.com"), ".purestelectrolyte.com");
   assert.equal(cookieDomainForHost("purest-git-preview.vercel.app"), null);
+});
+
+test("reads the browser host when Astro rewrites request.url to localhost", () => {
+  const request = new Request("https://localhost/api/unstable/graphql.json", {
+    headers: {
+      host: "www.purestelectrolyte.com",
+      "x-forwarded-host": "www.purestelectrolyte.com",
+    },
+  });
+  assert.equal(publicRequestHost(request), "www.purestelectrolyte.com");
+  assert.equal(cookieDomainForHost(publicRequestHost(request)), ".purestelectrolyte.com");
 });
 
 test("rewrites a myshopify Set-Cookie onto the storefront parent domain", () => {

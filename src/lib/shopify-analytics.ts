@@ -19,6 +19,25 @@ export const SHOPIFY_ANALYTICS_ASSET_VERSION = "purest-headless-1";
 
 const PARENT_COOKIE_DOMAIN = ".purestelectrolyte.com";
 
+/**
+ * Astro builds `request.url` from the Host header only when that host is listed
+ * in `security.allowedDomains`. This site leaves that list empty, so on Vercel
+ * `request.url` becomes `https://localhost/...` even when the visitor opened
+ * www.purestelectrolyte.com. Cookie Domain has to follow the host the browser
+ * actually requested.
+ */
+export function publicRequestHost(request: Request): string {
+  const host = request.headers.get("host")?.trim();
+  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const raw = host || forwarded || "";
+  if (raw) return raw.split(":")[0]?.toLowerCase() ?? "";
+  try {
+    return new URL(request.url).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
 export function cookieDomainForHost(hostname: string): string | null {
   const host = hostname.toLowerCase().replace(/\.$/, "");
   if (host === "purestelectrolyte.com" || host.endsWith(".purestelectrolyte.com")) {
